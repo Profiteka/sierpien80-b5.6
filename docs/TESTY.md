@@ -13,7 +13,7 @@ Polecenie `npm run check:texts` porównuje aplikację z dokumentacją znak po zn
 | Data | Punkt | Kontrola | Wynik |
 | --- | --- | --- | --- |
 | 24.12.2026 | K0 | Kontrola typów i 21 testów jednostkowych | zaliczone |
-| 24.12.2026 | K0 | Przejście w emulatorze Quest 3: ekran startowy, wejście do VR, głos lektora z napisami, zmiana sceny, powrót, drugie wejście, zamknięcie sesji z zewnątrz | zaliczone, konsola bez błędów, brak połączeń poza aplikację |
+| 24.12.2026 | K0 | Przejście w emulatorze Quest 3: ekran startowy, wejście do VR z boku pokoju i tyłem do środka, głos lektora z napisami, pauza w menu gogli, wyśrodkowanie widoku, zmiana sceny, powrót, drugie wejście, zamknięcie sesji z zewnątrz | zaliczone, konsola bez błędów, brak połączeń poza aplikację |
 | 24.12.2026 | K0 | Scena testowa w emulatorze: wywołania rysowania i trójkąty | najwyżej 38 wywołań i 10 276 trójkątów, z tabliczką diagnostyczną |
 | 24.12.2026 | K0 | Rozmiar aplikacji | 6,2 MB (limit 80 MB) |
 

@@ -43,7 +43,7 @@ Otwórz adres `https://localhost:5173/`. Serwer używa własnego certyfikatu, wi
 
 ## Wdrożenie
 
-Wdrożenie jest automatyczne. Każdy push do gałęzi `main` uruchamia [.github/workflows/wdrozenie.yml](.github/workflows/wdrozenie.yml): kontrole, budowanie, przejście w emulatorze i publikację na GitHub Pages. Trwa to ok. 2 minut. Gdy któraś kontrola nie przejdzie, pod adresem zostaje poprzednia wersja. Skrót wdrożonego commita widać w `?debug=1` jako „Kompilacja”.
+Wdrożenie jest automatyczne. Każdy push do gałęzi `main` uruchamia [.github/workflows/wdrozenie.yml](.github/workflows/wdrozenie.yml): kontrole, budowanie, przejście w emulatorze i publikację na GitHub Pages. Trwa to zwykle 1–2 minuty. Gdy któraś kontrola nie przejdzie, pod adresem zostaje poprzednia wersja. Skrót wdrożonego commita widać w `?debug=1` jako „Kompilacja”.
 
 W nowym repozytorium trzeba raz wybrać źródło: Settings → Pages → Build and deployment → Source: GitHub Actions. Aplikacja używa adresów względnych, więc działa pod każdą ścieżką. Folder `dist/` można też położyć na dowolnym serwerze HTTPS.
 

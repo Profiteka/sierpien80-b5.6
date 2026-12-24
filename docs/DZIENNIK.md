@@ -22,7 +22,7 @@
 **Czego jeszcze nie wiemy**
 
 - Płynność, komfort i czytelność na prawdziwych goglach. Emulator tego nie pokazuje.
-- Jak aplikacja zachowuje się po wyśrodkowaniu widoku i po otwarciu menu gogli. Oba przypadki są w teście dla studenta.
+- Czy wyśrodkowanie widoku i menu gogli działają na goglach tak samo jak w emulatorze. Oba przypadki są w teście dla studenta.
 
 **Dalej**
 
