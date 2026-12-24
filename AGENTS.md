@@ -30,4 +30,16 @@ Budujesz demo VR (WebXR, Meta Quest 3) o strajku w Stoczni Gdańskiej w sierpniu
 
 ## Polecenia
 
-Po założeniu projektu wpisz tutaj polecenia: instalacja, serwer deweloperski, budowanie, wdrożenie.
+Wymagany Node.js 22.18 lub nowszy.
+
+| Co | Polecenie |
+| --- | --- |
+| Instalacja | `npm ci` |
+| Serwer deweloperski z emulatorem gogli | `npm run dev`, potem `https://localhost:5173/` |
+| Kontrole: typy, testy jednostkowe, teksty | `npm run check` |
+| Budowanie do `dist/` | `npm run build` |
+| Przejście zbudowanej aplikacji w emulatorze | `npm run test:walkthrough`; bez Chrome podaj przeglądarkę w `CHROMIUM_PATH` |
+| Tabela tekstów w `docs/FAKTY_UZYTE.md` | `npm run make:facts` po każdej zmianie w `content/scena*.json` |
+| Wdrożenie | push do `main`; resztę robi `.github/workflows/wdrozenie.yml` |
+
+Przed każdym pushem: `npm run check`, `npm run build`, `npm run test:walkthrough`.
