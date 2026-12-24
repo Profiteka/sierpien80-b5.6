@@ -46,3 +46,13 @@ Tabelę tworzy polecenie `npm run make:facts` z plików `content/scena1.json` i 
 | Scena 2, plansza, „Zobacz” | historyczną Bramę nr 2 Stoczni Gdańskiej i tablice z 21 postulatami na wystawie stałej ECS. | F2-10, F2-13 |
 
 <!-- tabela tekstów: koniec -->
+
+## Elementy widoczne bez tekstu
+
+| Miejsce w aplikacji | Co widać | Podstawa |
+| --- | --- | --- |
+| Ekran startowy, scena 1 | Żuraw, hala i statek o świcie | F1-01, wygląd: fikcja |
+| Ekran startowy, scena 2 | Zamknięta brama z kwiatami i wiankiem z kolorowych żarówek, tłum przed bramą | F1-07, F2-06, F2-07, wygląd: fikcja |
+| Scena testowa | Tablice, miarka i podłoga w kratkę | nie dotyczy, brak treści historycznej |
+
+Teksty przycisków i instrukcji z `content/interfejs.json` nie zawierają informacji historycznych.
