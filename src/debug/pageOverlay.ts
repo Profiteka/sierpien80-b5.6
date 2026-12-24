@@ -21,7 +21,7 @@ export class PageOverlay {
     copy.type = 'button';
     copy.textContent = COPY_LABEL;
     copy.addEventListener('click', async () => {
-      await navigator.clipboard.writeText(this.text());
+      await navigator.clipboard.writeText(`${this.text()}\nPrzeglądarka: ${navigator.userAgent}`);
       copy.textContent = 'Skopiowano';
       setTimeout(() => (copy.textContent = COPY_LABEL), 2000);
     });
@@ -48,7 +48,6 @@ export class PageOverlay {
       `VR w tej przeglądarce: ${this.vrSupported ? 'tak' : 'nie'}`,
       ...(this.monitor?.lines() ?? []),
       ...this.errors.latest.map(({ text, count }) => `Błąd ×${count}: ${text}`),
-      `Przeglądarka: ${navigator.userAgent}`,
     ].join('\n');
   }
 }
