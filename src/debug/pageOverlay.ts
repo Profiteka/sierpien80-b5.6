@@ -7,8 +7,8 @@ const COPY_LABEL = 'Kopiuj raport';
 
 /** Nakładka diagnostyczna na ekranie startowym. Po wyjściu z VR pokazuje pomiary ostatniej sceny. */
 export class PageOverlay {
-  monitor: Monitor | null = null;
-
+  private monitor: Monitor | null = null;
+  private loadedAfterS: number | null = null;
   private readonly errors: ErrorLog;
   private readonly vrSupported: boolean;
   private readonly report = document.createElement('pre');
@@ -35,12 +35,20 @@ export class PageOverlay {
     setInterval(refresh, REFRESH_MS);
   }
 
+  /** Wywołaj, gdy aplikacja jest gotowa do wejścia do VR. */
+  showLoaded(monitor: Monitor): void {
+    this.monitor = monitor;
+    this.loadedAfterS = performance.now() / 1000;
+  }
+
   private text(): string {
     return [
       `Kompilacja: ${__BUILD_ID__}`,
+      `Ładowanie: ${this.loadedAfterS?.toLocaleString('pl-PL', { maximumFractionDigits: 1 }) ?? '–'} s`,
       `VR w tej przeglądarce: ${this.vrSupported ? 'tak' : 'nie'}`,
       ...(this.monitor?.lines() ?? []),
       ...this.errors.latest.map(({ text, count }) => `Błąd ×${count}: ${text}`),
+      `Przeglądarka: ${navigator.userAgent}`,
     ].join('\n');
   }
 }

@@ -35,9 +35,7 @@ async function start(): Promise<void> {
       },
       onRefused: () => page.showRefused(),
     });
-    if (overlay) {
-      overlay.monitor = app.monitor;
-    }
+    overlay?.showLoaded(app.monitor);
     page.onEnter = (scene) => void app.enter(scene);
     page.showReady();
   } catch (error) {
