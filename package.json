@@ -15,7 +15,7 @@
     "check": "npm run typecheck && npm run test && npm run check:texts",
     "build": "vite build",
     "preview": "vite preview",
-    "test:walkthrough": "node tests/walkthrough/walkthrough.ts",
+    "test:walkthrough": "node --test \"tests/walkthrough/*.test.ts\"",
     "make:facts": "node scripts/make-facts-table.ts",
     "make:controllers": "node scripts/make-controllers.ts"
   },

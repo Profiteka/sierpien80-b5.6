@@ -1,0 +1,199 @@
+import assert from 'node:assert/strict';
+import { mkdirSync } from 'node:fs';
+import { join } from 'node:path';
+import type { TestContext } from 'node:test';
+import type { XRDevice } from 'iwer';
+import { chromium, type Page } from 'playwright-core';
+import { preview } from 'vite';
+
+export interface EmulatedWindow extends Window {
+  headset: XRDevice;
+  /** Kierunek, w którym zwrócony jest gracz, w stopniach. Względem niego celują kontrolery. */
+  bodyYawDeg: number;
+  startedRecordings: number;
+  /** Kontekst dźwięku, w którym mówi lektor. */
+  voice: BaseAudioContext;
+}
+declare const window: EmulatedWindow;
+declare const IWER: typeof import('iwer');
+
+export type Hand = 'left' | 'right';
+export type Place = readonly [x: number, y: number, z: number];
+
+/** Gdzie w pokoju jest gracz, gdy zakłada gogle, i w którą stronę jest zwrócony. */
+export interface Pose {
+  xM: number;
+  zM: number;
+  yawDeg: number;
+  eyesM: number;
+  handsM: number;
+}
+
+export const WAIT_MS = 10_000;
+
+/** Zbudowana aplikacja w przeglądarce z emulatorem gogli. Każdy test ma własną. */
+export class EmulatedApp {
+  readonly page: Page;
+  private readonly problems: string[] = [];
+
+  /** Otwiera aplikację, a po teście ją zamyka. */
+  static async open(test: TestContext, query: string, pose: Pose): Promise<EmulatedApp> {
+    const server = await preview({ preview: { port: 0 }, logLevel: 'error' });
+    test.after(() => server.close());
+    const browser = await chromium.launch({
+      executablePath: process.env.CHROMIUM_PATH,
+      channel: process.env.CHROMIUM_PATH ? undefined : 'chrome',
+      args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'],
+    });
+    test.after(() => browser.close());
+    // Lokalny serwer podglądu używa własnego, niepodpisanego certyfikatu.
+    const page = await browser.newPage({ viewport: { width: 1000, height: 560 }, ignoreHTTPSErrors: true });
+    const address = server.resolvedUrls!.local[0];
+    const app = new EmulatedApp(page, address);
+    await page.addInitScript({ path: 'node_modules/iwer/build/iwer.min.js' });
+    await page.addInitScript(putOnHeadset, pose);
+    await page.goto(address + query);
+    return app;
+  }
+
+  private constructor(page: Page, address: string) {
+    this.page = page;
+    page.on('pageerror', (error) => this.problems.push(error.message));
+    page.on('console', (message) => {
+      if (message.type() === 'error') {
+        this.problems.push(message.text());
+      }
+    });
+    page.on('request', (request) => {
+      const url = request.url();
+      if (/^https?:/.test(url) && !url.startsWith(address)) {
+        this.problems.push(`Zapytanie poza aplikację: ${url}`);
+      }
+    });
+  }
+
+  async enterVr(): Promise<void> {
+    await this.page.getByRole('button', { name: 'Wejdź do VR' }).click();
+    await this.page.locator('html[data-vr]').waitFor({ state: 'attached', timeout: WAIT_MS });
+  }
+
+  /** Czeka na etap, którego nazwę podaje nakładka diagnostyczna. */
+  async waitForStage(stage: string, timeoutMs = WAIT_MS): Promise<void> {
+    await this.page.waitForFunction((name) => document.body.innerText.includes(`Etap: ${name}`), stage, {
+      timeout: timeoutMs,
+    });
+  }
+
+  async waitForStartPage(): Promise<void> {
+    await this.page.locator('html:not([data-vr])').waitFor({ state: 'attached', timeout: WAIT_MS });
+    await this.page.getByRole('button', { name: 'Wejdź do VR' }).waitFor({ timeout: WAIT_MS });
+  }
+
+  /** Obraca głowę albo kontroler w podanym kierunku. */
+  async turn(device: 'head' | Hand, yawDeg: number, pitchDeg: number): Promise<void> {
+    await this.page.evaluate(
+      ([device, yawDeg, pitchDeg]) => {
+        const yaw = ((window.bodyYawDeg + yawDeg) * Math.PI) / 360;
+        const pitch = (pitchDeg * Math.PI) / 360;
+        const { quaternion } = device === 'head' ? window.headset : window.headset.controllers[device]!;
+        quaternion.set(
+          Math.cos(yaw) * Math.sin(pitch),
+          Math.sin(yaw) * Math.cos(pitch),
+          -Math.sin(yaw) * Math.sin(pitch),
+          Math.cos(yaw) * Math.cos(pitch),
+        );
+      },
+      [device, yawDeg, pitchDeg] as const,
+    );
+    await this.waitForFrames();
+  }
+
+  /** Przenosi kontroler w podane miejsce pokoju. */
+  async moveHand(hand: Hand, place: Place): Promise<void> {
+    await this.page.evaluate(
+      ([hand, place]) => void window.headset.controllers[hand]!.position.set(...place),
+      [hand, place] as const,
+    );
+    await this.waitForFrames();
+  }
+
+  /** Naciska albo puszcza spust. */
+  async trigger(hand: Hand, isPressed: boolean): Promise<void> {
+    await this.page.evaluate(
+      ([hand, isPressed]) => window.headset.controllers[hand]!.updateButtonValue('trigger', isPressed ? 1 : 0),
+      [hand, isPressed] as const,
+    );
+    await this.waitForFrames();
+  }
+
+  /**
+   * Prowadzi promień prawego kontrolera z góry na dół w podanym kierunku i co krok naciska spust,
+   * aż stanie się to, na co czekamy. Dzięki temu test nie zna dokładnych położeń przycisków.
+   */
+  async pressAlong(yawDeg: number, fromPitchDeg: number, isDone: () => boolean): Promise<void> {
+    for (let pitchDeg = fromPitchDeg; pitchDeg > fromPitchDeg - 30; pitchDeg -= 2) {
+      await this.turn('right', yawDeg, pitchDeg);
+      await this.trigger('right', true);
+      await this.trigger('right', false);
+      if (await this.page.evaluate(isDone)) {
+        return;
+      }
+    }
+    await this.page.waitForFunction(isDone, undefined, { timeout: 5000 });
+  }
+
+  /** Zapisuje obraz do katalogu ze zmiennej SCREENSHOTS. Bez niej nic nie robi. */
+  async screenshot(name: string): Promise<void> {
+    const directory = process.env.SCREENSHOTS;
+    if (directory) {
+      mkdirSync(directory, { recursive: true });
+      await this.page.screenshot({ path: join(directory, `${name}.png`) });
+    }
+  }
+
+  async checkNoProblems(): Promise<void> {
+    assert.match(await this.page.locator('.diagnostics pre').innerText(), /Błędy: brak/);
+    assert.deepEqual(this.problems, []);
+  }
+
+  /** Czeka, aż aplikacja zobaczy zmianę i na nią odpowie. Po wyjściu z VR nie ma na co czekać. */
+  private async waitForFrames(): Promise<void> {
+    await this.page.evaluate(
+      (count) =>
+        new Promise<void>((resolve) => {
+          const tick = () => (count-- > 0 ? window.headset.activeSession?.requestAnimationFrame(tick) : resolve());
+          tick();
+          setTimeout(resolve, 1000);
+        }),
+      2,
+    );
+  }
+}
+
+/** Działa na stronie, zanim ruszy aplikacja: podstawia emulator gogli i liczy odtworzone nagrania. */
+function putOnHeadset(pose: Pose): void {
+  const headset = new IWER.XRDevice(IWER.metaQuest3, { stereoEnabled: false, frameClearEnabled: false });
+  headset.installRuntime({ forceInstall: true });
+  headset.fovy = (55 * Math.PI) / 180;
+  const yaw = (pose.yawDeg * Math.PI) / 180;
+  const placeInFront = (object: { position: XRDevice['position'] }, rightM: number, heightM: number, forwardM: number) =>
+    object.position.set(
+      pose.xM + rightM * Math.cos(yaw) - forwardM * Math.sin(yaw),
+      heightM,
+      pose.zM - rightM * Math.sin(yaw) - forwardM * Math.cos(yaw),
+    );
+  placeInFront(headset, 0, pose.eyesM, 0);
+  placeInFront(headset.controllers.left!, -0.22, pose.handsM, 0.35);
+  placeInFront(headset.controllers.right!, 0, pose.handsM, 0.1);
+  headset.quaternion.set(0, Math.sin(yaw / 2), 0, Math.cos(yaw / 2));
+  window.headset = headset;
+  window.bodyYawDeg = pose.yawDeg;
+
+  window.startedRecordings = 0;
+  const start = AudioBufferSourceNode.prototype.start;
+  AudioBufferSourceNode.prototype.start = function (...when) {
+    window.startedRecordings++;
+    window.voice = this.context;
+    start.apply(this, when);
+  };
+}
