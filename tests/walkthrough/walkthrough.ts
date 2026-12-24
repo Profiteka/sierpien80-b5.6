@@ -1,7 +1,8 @@
 /**
  * Przejście zbudowanej aplikacji w emulatorze gogli: ekran startowy, wejście do VR, głos lektora,
- * zmiana sceny, wyjście i ponowne wejście. Zrzuty ekranu trafiają do katalogu podanego
- * w zmiennej SCREENSHOTS. Uruchomienie: `npm run build`, potem `npm run test:walkthrough`.
+ * menu gogli, wyśrodkowanie widoku, zmiana sceny, wyjście i ponowne wejście. Zrzuty ekranu trafiają
+ * do katalogu podanego w zmiennej SCREENSHOTS.
+ * Uruchomienie: `npm run build`, potem `npm run test:walkthrough`.
  */
 import assert from 'node:assert/strict';
 import { mkdirSync } from 'node:fs';
@@ -12,13 +13,17 @@ import { preview } from 'vite';
 
 interface EmulatedWindow extends Window {
   headset: XRDevice;
+  /** Kierunek, w którym stoi gracz, w stopniach. Względem niego celują kontrolery. */
+  bodyYawDeg: number;
   startedRecordings: number;
+  /** Kontekst dźwięku, w którym mówi lektor. */
+  voice: BaseAudioContext;
 }
 declare const window: EmulatedWindow;
 declare const IWER: typeof import('iwer');
 
-const EYES_M = 1.65;
-const HAND_M = 1.25;
+/** Gracz zakłada gogle z boku pokoju i jest odwrócony. Scena i tak ma się ustawić przed nim. */
+const START_POSE = { xM: 1.2, eyesM: 1.65, handM: 1.25, zM: 0.8, yawDeg: 100 };
 const WAIT_MS = 10_000;
 
 const screenshots = process.env.SCREENSHOTS;
@@ -43,6 +48,20 @@ try {
   await pressAlong(page, -41, () => window.startedRecordings === 1);
   await page.waitForTimeout(1500);
   await screenshot(page, 'napisy');
+
+  // Menu gogli wstrzymuje głos, powrót do aplikacji go wznawia.
+  await page.evaluate(() => window.headset.updateVisibilityState('visible-blurred'));
+  await page.waitForFunction(() => window.voice.state === 'suspended', undefined, { timeout: WAIT_MS });
+  await page.evaluate(() => window.headset.updateVisibilityState('visible'));
+  await page.waitForFunction(() => window.voice.state === 'running', undefined, { timeout: WAIT_MS });
+
+  // Wyśrodkowanie widoku zmienia układ odniesienia. Tablica ma dalej być przed graczem.
+  await page.evaluate(() => {
+    window.headset.recenter();
+    window.bodyYawDeg = 0;
+  });
+  await page.waitForTimeout(1500);
+  await screenshot(page, 'po-wysrodkowaniu');
 
   await pressAlong(page, -10, () => document.body.innerText.includes('TEST-1'));
   await screenshot(page, 'scena-testowa-1');
@@ -80,25 +99,32 @@ async function openPage(query: string): Promise<Page> {
     }
   });
   await page.addInitScript({ path: 'node_modules/iwer/build/iwer.min.js' });
-  await page.addInitScript(
-    ([eyes, hand]) => {
-      const headset = new IWER.XRDevice(IWER.metaQuest3, { stereoEnabled: false, frameClearEnabled: false });
-      headset.installRuntime({ forceInstall: true });
-      headset.fovy = (55 * Math.PI) / 180;
-      headset.position.set(0, eyes, 0);
-      headset.controllers.left!.position.set(-0.22, hand, -0.35);
-      headset.controllers.right!.position.set(0, hand, -0.1);
-      window.headset = headset;
+  await page.addInitScript((pose) => {
+    const headset = new IWER.XRDevice(IWER.metaQuest3, { stereoEnabled: false, frameClearEnabled: false });
+    headset.installRuntime({ forceInstall: true });
+    headset.fovy = (55 * Math.PI) / 180;
+    const yaw = (pose.yawDeg * Math.PI) / 180;
+    const placeInFront = (object: { position: XRDevice['position'] }, rightM: number, heightM: number, forwardM: number) =>
+      object.position.set(
+        pose.xM + rightM * Math.cos(yaw) - forwardM * Math.sin(yaw),
+        heightM,
+        pose.zM - rightM * Math.sin(yaw) - forwardM * Math.cos(yaw),
+      );
+    placeInFront(headset, 0, pose.eyesM, 0);
+    placeInFront(headset.controllers.left!, -0.22, pose.handM, 0.35);
+    placeInFront(headset.controllers.right!, 0, pose.handM, 0.1);
+    headset.quaternion.set(0, Math.sin(yaw / 2), 0, Math.cos(yaw / 2));
+    window.headset = headset;
+    window.bodyYawDeg = pose.yawDeg;
 
-      window.startedRecordings = 0;
-      const start = AudioBufferSourceNode.prototype.start;
-      AudioBufferSourceNode.prototype.start = function (...when) {
-        window.startedRecordings++;
-        start.apply(this, when);
-      };
-    },
-    [EYES_M, HAND_M],
-  );
+    window.startedRecordings = 0;
+    const start = AudioBufferSourceNode.prototype.start;
+    AudioBufferSourceNode.prototype.start = function (...when) {
+      window.startedRecordings++;
+      window.voice = this.context;
+      start.apply(this, when);
+    };
+  }, START_POSE);
   await page.goto(address + query);
   return page;
 }
@@ -131,7 +157,9 @@ async function waitForStage(page: Page, stage: string): Promise<void> {
 async function pressAlong(page: Page, yawDeg: number, isDone: () => boolean): Promise<void> {
   for (let pitchDeg = 6; pitchDeg > -35; pitchDeg -= 2) {
     await page.evaluate(
-      async ([yaw, pitch]) => {
+      async ([yawDeg, pitchDeg]) => {
+        const yaw = ((window.bodyYawDeg + yawDeg) * Math.PI) / 360;
+        const pitch = (pitchDeg * Math.PI) / 360;
         const hand = window.headset.controllers.right!;
         const frames = (count: number) =>
           new Promise<void>((resolve) => {
@@ -151,7 +179,7 @@ async function pressAlong(page: Page, yawDeg: number, isDone: () => boolean): Pr
         hand.updateButtonValue('trigger', 0);
         await frames(2);
       },
-      [(yawDeg * Math.PI) / 360, (pitchDeg * Math.PI) / 360],
+      [yawDeg, pitchDeg],
     );
     if (await page.evaluate(isDone)) {
       return;
