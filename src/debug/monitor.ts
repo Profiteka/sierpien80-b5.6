@@ -1,11 +1,11 @@
 import type { WebGLRenderer } from '@iwsdk/core';
-import type { FrameRateInfo } from '../xr/frameRate.ts';
 import type { ErrorLog } from './errorLog.ts';
 import { FrameStats, type FrameSummary } from './frameStats.ts';
 
 /** Zbiera pomiary jednej sceny i podaje je jako wiersze tekstu dla obu nakładek diagnostycznych. */
 export class Monitor {
-  frameRate: FrameRateInfo | null = null;
+  /** Częstotliwość odświeżania sesji w hercach. */
+  frameRateHz: number | null = null;
 
   private readonly renderer: WebGLRenderer;
   private readonly errors: ErrorLog;
@@ -45,22 +45,34 @@ export class Monitor {
     this.lastFrameAt = null;
   }
 
+  /** Wynik całej sceny na planszę końcową. Pusty, gdy scena zaczęła się od planszy. */
+  summary(): string[] {
+    const { frames, averageFps, worstFps } = this.frames.totalSummary();
+    if (frames === 0) {
+      return [];
+    }
+    return [
+      `Średnio ${format(averageFps, 1)} klatek na sekundę.`,
+      `Najgorszy 1%: ${format(worstFps, 1)}. Rysowanie: najwyżej ${format(this.drawCalls.max)}.`,
+    ];
+  }
+
   lines(): string[] {
     const [error] = this.errors.latest;
     return [
       `Etap: ${this.stageName}`,
-      `Kl./s teraz: ${formatFrames(this.frames.recentSummary())}`,
-      `Kl./s cała scena: ${formatFrames(this.frames.totalSummary())}`,
+      `Klatki teraz: ${formatFrames(this.frames.recentSummary())}`,
+      `Cała scena: ${formatFrames(this.frames.totalSummary())}`,
       `Rysowanie: ${format(this.drawCalls.now)} (maks. ${format(this.drawCalls.max)})`,
       `Trójkąty: ${format(this.triangles.now)} (maks. ${format(this.triangles.max)})`,
-      `Odświeżanie: ${this.frameRate?.current ?? '–'} Hz (gogle: ${this.frameRate?.supported.join(', ') || '–'})`,
+      `Odświeżanie: ${this.frameRateHz ?? '–'} Hz`,
       `Błędy: ${error ? `${error.text} (×${error.count})` : 'brak'}`,
     ];
   }
 }
 
 function formatFrames({ frames, averageFps, worstFps }: FrameSummary): string {
-  return frames === 0 ? '–' : `${format(averageFps, 1)} śr., ${format(worstFps, 1)} najgorszy 1%`;
+  return frames === 0 ? '–' : `${format(averageFps, 1)}, najgorszy 1%: ${format(worstFps, 1)}`;
 }
 
 function format(value: number, digits = 0): string {

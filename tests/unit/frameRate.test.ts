@@ -16,8 +16,7 @@ test('ustawia częstotliwość sesji i podaje tę, która obowiązuje', async ()
       this.frameRate = rate;
     },
   };
-  const info = await applyFrameRate(session as unknown as XRSession, [90, 72]);
-  assert.deepEqual(info, { current: 90, supported: [72, 90] });
+  assert.equal(await applyFrameRate(session as unknown as XRSession, [90, 72]), 90);
 });
 
 test('odmowa zmiany częstotliwości nie przerywa sesji', async () => {
@@ -26,6 +25,5 @@ test('odmowa zmiany częstotliwości nie przerywa sesji', async () => {
     frameRate: 72,
     updateTargetFrameRate: () => Promise.reject(new Error('odmowa')),
   };
-  const info = await applyFrameRate(session as unknown as XRSession, [90]);
-  assert.equal(info.current, 72);
+  assert.equal(await applyFrameRate(session as unknown as XRSession, [90]), 72);
 });

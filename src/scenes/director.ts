@@ -1,8 +1,9 @@
 import type { World } from '@iwsdk/core';
-import { FADE_IN_S, FADE_OUT_S } from '../config.ts';
+import { BLINK_IN_S, BLINK_OUT_S, FADE_IN_S, FADE_OUT_S } from '../config.ts';
 import type { SceneNumber } from '../content/scenes.ts';
 import { placePlayer } from '../xr/playerStart.ts';
 import type { ScreenFade } from '../xr/screenFade.ts';
+import { clearLevel } from './clearLevel.ts';
 import type { SceneActions, VrScene } from './scene.ts';
 
 type Phase = 'off' | 'loading' | 'aligning' | 'running' | 'leaving';
@@ -45,11 +46,12 @@ export class SceneDirector {
     void this.load(scene);
   }
 
-  /** Sprząta po sesji, także po zamknięciu jej z menu gogli. */
+  /** Sprząta po scenie, także gdy gracz zamknął sesję z menu gogli. */
   close(): void {
     this.scene?.dispose();
     this.scene = null;
     this.phase = 'off';
+    clearLevel(this.world.activeLevel.value.object3D!);
   }
 
   update(deltaS: number): void {
@@ -77,12 +79,20 @@ export class SceneDirector {
       this.scene = this.build(scene, {
         goTo: (next) => this.leaveScene(() => void this.load(next)),
         leaveVr: () => this.leaveScene(() => this.world.exitXR()),
+        blink: (onDark) => this.blink(onDark),
       });
       this.align();
     } catch (error) {
       console.error(error);
       this.world.exitXR();
     }
+  }
+
+  private blink(onDark: () => void): void {
+    this.fade.fadeOut(BLINK_OUT_S, () => {
+      onDark();
+      this.fade.fadeIn(BLINK_IN_S);
+    });
   }
 
   private leaveScene(onDark: () => void): void {
@@ -97,6 +107,8 @@ export class SceneDirector {
   }
 
   private align(): void {
+    // Wyśrodkowanie widoku może wypaść w trakcie zmiany etapu. Ta zmiana nie może przepaść.
+    this.fade.finish();
     this.fade.cover();
     this.waitedS = 0;
     this.phase = 'aligning';

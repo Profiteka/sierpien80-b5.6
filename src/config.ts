@@ -17,14 +17,19 @@ export const VIEW_RANGE_M = { near: 0.1, far: 1000 } as const;
 /** Czas wygaszenia i rozjaśnienia obrazu przy zmianie sceny. */
 export const FADE_OUT_S = 0.5;
 export const FADE_IN_S = 0.8;
+/** Krótsze wygaszenie przy zmianie etapu tej samej sceny. */
+export const BLINK_OUT_S = 0.25;
+export const BLINK_IN_S = 0.35;
 
 /**
  * Wielkość pisma w VR jako kąt widzenia w stopniach (wysokość firetu).
- * Dolna granica wygodnego czytania to 1 stopień.
+ * W teście K0 w goglach bez wysiłku dało się czytać od 1,25 stopnia w górę i to jest dolna granica.
  */
 export const TEXT_DEG = {
   title: 2.1,
   heading: 1.5,
-  body: 1.25,
   subtitle: 1.5,
+  sign: 1.35,
+  button: 1.3,
+  body: 1.25,
 } as const;

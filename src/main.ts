@@ -27,6 +27,7 @@ async function start(): Promise<void> {
     const app = await VrApp.load(vrView, {
       errors,
       debug: params.debug,
+      startStage: params.skip,
       onProgress: (share) => page.showProgress(ENGINE_SHARE + share * (1 - ENGINE_SHARE)),
       onEntered: () => (document.documentElement.dataset.vr = 'on'),
       onExited: () => {

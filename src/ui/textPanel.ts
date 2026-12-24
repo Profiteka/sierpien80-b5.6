@@ -41,6 +41,7 @@ export interface TextPanelOptions {
 
 export const INK = '#f6f1e7';
 export const INK_MUTED = '#c3ccd1';
+export const INK_TASK = '#ffd48a';
 export const PLATE = '#16232c';
 
 const DEFAULT_DENSITY = 900;

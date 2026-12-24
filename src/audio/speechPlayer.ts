@@ -1,7 +1,10 @@
 import type { VoiceLine } from '../content/scenes.ts';
+import type { AudioOutput } from './audioOutput.ts';
 import { buildCues, estimateDuration, type SubtitleCue } from './subtitles.ts';
 
 const DECODE_SAMPLE_RATE = 48_000;
+/** Ostatni napis zostaje chwilę po głosie, żeby dało się go doczytać. */
+const LINGER_S = 1.2;
 
 interface Playback {
   cues: SubtitleCue[];
@@ -15,11 +18,23 @@ interface Playback {
  * więc wstrzymanie dźwięku zatrzymuje też napisy. Gdy pliku brakuje, zostają same napisy.
  */
 export class SpeechPlayer {
-  private context: AudioContext | null = null;
-  private playback: Playback | null = null;
+  private readonly output: AudioOutput;
   private readonly recordings = new Map<string, AudioBuffer>();
+  private playback: Playback | null = null;
+
+  constructor(output: AudioOutput) {
+    this.output = output;
+  }
+
+  /** Czy ktoś właśnie mówi. Ostatni napis może zostać na tabliczce dłużej. */
+  get isSpeaking(): boolean {
+    return this.playback !== null && this.elapsedS < this.playback.durationS;
+  }
 
   async preload(line: VoiceLine): Promise<void> {
+    if (this.recordings.has(line.id)) {
+      return;
+    }
     try {
       const response = await fetch(line.plik);
       if (!response.ok) {
@@ -33,14 +48,8 @@ export class SpeechPlayer {
     }
   }
 
-  /** Wywołuj w obsłudze kliknięcia: tylko wtedy przeglądarka pozwala włączyć dźwięk. */
-  unlock(): void {
-    this.context ??= new AudioContext();
-    void this.context.resume();
-  }
-
   play(line: VoiceLine): void {
-    const { context } = this;
+    const { context } = this.output;
     if (!context) {
       return;
     }
@@ -54,7 +63,8 @@ export class SpeechPlayer {
       source.start();
     }
     const durationS = recording?.duration ?? estimateDuration(line.tekst);
-    this.playback = { cues: buildCues(line.tekst, durationS), startedAt: context.currentTime, durationS, source };
+    const cues = buildCues(line.tekst, durationS, recording && line.napisy_od_s);
+    this.playback = { cues, startedAt: context.currentTime, durationS, source };
   }
 
   stop(): void {
@@ -62,24 +72,23 @@ export class SpeechPlayer {
     this.playback = null;
   }
 
-  setPaused(paused: boolean): void {
-    if (paused) {
-      void this.context?.suspend();
-    } else {
-      void this.context?.resume();
-    }
-  }
-
-  /** Napis na tę chwilę albo `null`, gdy nikt nie mówi. */
+  /** Napis na tę chwilę albo `null`, gdy nie ma czego pokazać. */
   currentSubtitle(): string | null {
-    if (!this.context || !this.playback) {
+    if (!this.playback) {
       return null;
     }
-    const elapsed = this.context.currentTime - this.playback.startedAt;
-    if (elapsed >= this.playback.durationS) {
+    const { cues, durationS } = this.playback;
+    const { elapsedS } = this;
+    if (elapsedS >= durationS + LINGER_S) {
       this.playback = null;
       return null;
     }
-    return this.playback.cues.find((cue) => elapsed < cue.toS)?.text ?? null;
+    return (cues.find((cue) => elapsedS < cue.toS) ?? cues.at(-1)!).text;
+  }
+
+  /** Czas od początku kwestii, który gracz właśnie słyszy. Głośniki gogli grają z opóźnieniem. */
+  private get elapsedS(): number {
+    const { currentTime, outputLatency } = this.output.context!;
+    return currentTime - (outputLatency || 0) - this.playback!.startedAt;
   }
 }

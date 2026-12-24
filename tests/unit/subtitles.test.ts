@@ -5,7 +5,7 @@ import { buildCues, estimateDuration, splitSubtitles } from '../../src/audio/sub
 
 const lines = ['scena1', 'scena2'].flatMap((scene) => {
   const file = new URL(`../../content/${scene}.json`, import.meta.url);
-  return JSON.parse(readFileSync(file, 'utf8')).kwestie as { id: string; tekst: string; czas_s: number }[];
+  return JSON.parse(readFileSync(file, 'utf8')).kwestie as { id: string; tekst: string; czas_s: number; napisy_od_s?: number[] }[];
 });
 
 test('napisy każdej kwestii odtwarzają jej tekst znak po znaku', () => {
@@ -25,10 +25,18 @@ test('żaden napis nie jest dłuższy niż dwa wiersze', () => {
 
 test('napisy pokrywają cały czas nagrania bez przerw', () => {
   for (const line of lines) {
-    const cues = buildCues(line.tekst, line.czas_s);
+    const cues = buildCues(line.tekst, line.czas_s, line.napisy_od_s);
     assert.equal(cues[0].fromS, 0);
     assert.ok(Math.abs(cues.at(-1)!.toS - line.czas_s) < 1e-9);
     cues.slice(1).forEach((cue, i) => assert.equal(cue.fromS, cues[i].toS));
+  }
+});
+
+test('początki napisów pasują do podziału kwestii i rosną', () => {
+  for (const line of lines.filter(({ napisy_od_s }) => napisy_od_s)) {
+    const cues = buildCues(line.tekst, line.czas_s, line.napisy_od_s);
+    assert.equal(line.napisy_od_s!.length, cues.length - 1, line.id);
+    cues.forEach((cue) => assert.ok(cue.toS > cue.fromS, `${line.id}: ${cue.text}`));
   }
 });
 

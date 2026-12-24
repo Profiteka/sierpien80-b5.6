@@ -1,3 +1,6 @@
+import type { World } from '@iwsdk/core';
+import type { AudioOutput } from '../audio/audioOutput.ts';
+import type { SpeechPlayer } from '../audio/speechPlayer.ts';
 import type { SceneNumber } from '../content/scenes.ts';
 import type { PlayerStart } from '../xr/playerStart.ts';
 
@@ -6,6 +9,8 @@ export interface VrScene {
   /** Nazwa etapu pokazywana w trybie diagnostycznym. */
   readonly stageName: string;
   readonly start: PlayerStart;
+  /** Miejsce tabliczki z pomiarami w trybie diagnostycznym: x, y, z względem gracza na starcie. */
+  readonly debugPanelAt: readonly number[];
   update(deltaS: number): void;
   dispose(): void;
 }
@@ -14,4 +19,18 @@ export interface VrScene {
 export interface SceneActions {
   goTo(scene: SceneNumber): void;
   leaveVr(): void;
+  /** Krótkie wygaszenie przy zmianie etapu. Scena działa dalej, `onDark` wypada w ciemności. */
+  blink(onDark: () => void): void;
+}
+
+/** Wszystko, co scena dostaje od aplikacji. */
+export interface SceneContext {
+  world: World;
+  audio: AudioOutput;
+  speech: SpeechPlayer;
+  actions: SceneActions;
+  /** Etap z adresu `?skip=`, od którego scena ma zacząć. */
+  startStage: string | null;
+  /** Wiersze z wynikiem pomiarów na planszę końcową. Poza trybem diagnostycznym pusto. */
+  measurements(): string[];
 }

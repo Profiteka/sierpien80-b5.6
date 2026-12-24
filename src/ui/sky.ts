@@ -6,7 +6,8 @@ export interface SkyStop {
   color: string;
 }
 
-const RADIUS_M = 180;
+/** Tuż przed daleką granicą rysowania, żeby niebo nie zasłaniało odległych budynków. */
+const RADIUS_M = 900;
 
 /** Kopuła nieba z łagodnym przejściem kolorów. Rysowana na końcu, tylko tam, gdzie widać niebo. */
 export function createSky(stops: SkyStop[]): Mesh {

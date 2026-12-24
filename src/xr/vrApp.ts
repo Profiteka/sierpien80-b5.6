@@ -1,21 +1,27 @@
 import { ReferenceSpaceType, SessionMode, VisibilityState, World } from '@iwsdk/core';
+import { AudioOutput } from '../audio/audioOutput.ts';
 import { SpeechPlayer } from '../audio/speechPlayer.ts';
 import { FOVEATION, FRAME_RATES_HZ, VIEW_RANGE_M } from '../config.ts';
 import { getScene, SCENE_NUMBERS, type SceneNumber } from '../content/scenes.ts';
 import { DebugPanel } from '../debug/debugPanel.ts';
 import type { ErrorLog } from '../debug/errorLog.ts';
 import { Monitor } from '../debug/monitor.ts';
+import { CraneScene } from '../scenes/crane/craneScene.ts';
 import { SceneDirector } from '../scenes/director.ts';
+import type { SceneActions, VrScene } from '../scenes/scene.ts';
 import { TestScene } from '../scenes/testScene.ts';
 import { loadFonts } from '../ui/fonts.ts';
 import { useNeutralControllers } from './controllers.ts';
 import { applyFrameRate } from './frameRate.ts';
+import { FrameRateGuard } from './frameRateGuard.ts';
 import { ScreenFade } from './screenFade.ts';
 
 export interface VrAppOptions {
   errors: ErrorLog;
   /** Pokazuje w VR nakładkę diagnostyczną. */
   debug: boolean;
+  /** Etap, od którego zaczyna się pierwsza scena. */
+  startStage: string | null;
   /** Postęp wczytywania: od 0 do 1. */
   onProgress(share: number): void;
   onEntered(): void;
@@ -31,12 +37,15 @@ export class VrApp {
   readonly monitor: Monitor;
 
   private readonly world: World;
+  private readonly audio: AudioOutput;
   private readonly speech: SpeechPlayer;
   private readonly options: VrAppOptions;
   private readonly fade: ScreenFade;
   private readonly director: SceneDirector;
   private readonly debugPanel: DebugPanel | null;
+  private readonly frameRateGuard = new FrameRateGuard();
   private chosenScene: SceneNumber = 1;
+  private startStage: string | null;
   private inVr = false;
 
   static async load(container: HTMLElement, options: VrAppOptions): Promise<VrApp> {
@@ -53,7 +62,8 @@ export class VrApp {
     // Poza VR nie ma czego rysować: gracz widzi zwykłą stronę.
     world.renderMode = 'on-demand';
 
-    const speech = new SpeechPlayer();
+    const audio = new AudioOutput();
+    const speech = new SpeechPlayer(audio);
     await reportProgress(
       [
         useNeutralControllers(world),
@@ -62,19 +72,25 @@ export class VrApp {
       ],
       options.onProgress,
     );
-    return new VrApp(world, speech, options);
+    // Pozostałe nagrania wczytują się w tle, gdy gracz jest jeszcze na ekranie startowym.
+    SCENE_NUMBERS.flatMap((number) => getScene(number).kwestie).forEach((line) => void speech.preload(line));
+    return new VrApp(world, audio, speech, options);
   }
 
-  private constructor(world: World, speech: SpeechPlayer, options: VrAppOptions) {
+  private constructor(world: World, audio: AudioOutput, speech: SpeechPlayer, options: VrAppOptions) {
     this.world = world;
+    this.audio = audio;
     this.speech = speech;
     this.options = options;
+    this.startStage = options.startStage;
     this.fade = new ScreenFade(world.camera);
     this.monitor = new Monitor(world.renderer, options.errors);
-    this.debugPanel = options.debug ? new DebugPanel(world.player.raySpaces.left, this.monitor) : null;
-    this.director = new SceneDirector(world, this.fade, (scene, actions) => {
+    this.debugPanel = options.debug ? new DebugPanel(world.scene, this.monitor) : null;
+    this.director = new SceneDirector(world, this.fade, (number, actions) => {
       this.monitor.reset();
-      return new TestScene(world, speech, scene, actions);
+      const scene = this.createScene(number, actions);
+      this.debugPanel?.placeAt(scene.debugPanelAt);
+      return scene;
     });
     world.visibilityState.subscribe((state) => this.onVisibilityChange(state));
     world.onXRFrame((_frame, deltaS) => this.onFrame(deltaS));
@@ -84,7 +100,7 @@ export class VrApp {
   async enter(scene: SceneNumber): Promise<void> {
     this.chosenScene = scene;
     this.fade.cover();
-    this.speech.unlock();
+    this.audio.unlock();
     this.world.launchXR();
     // Biblioteka nie zgłasza odmowy, więc sprawdzamy, czym skończyła się prośba o sesję.
     while (this.world.sessionRequestPending) {
@@ -93,6 +109,21 @@ export class VrApp {
     if (!this.inVr) {
       this.options.onRefused();
     }
+  }
+
+  private createScene(number: SceneNumber, actions: SceneActions): VrScene {
+    // Skok z adresu dotyczy tylko pierwszego uruchomienia. „Jeszcze raz” zaczyna od początku.
+    const startStage = this.startStage;
+    this.startStage = null;
+    const context = {
+      world: this.world,
+      audio: this.audio,
+      speech: this.speech,
+      actions,
+      startStage,
+      measurements: () => (this.options.debug ? this.monitor.summary() : []),
+    };
+    return number === 1 ? new CraneScene(context) : new TestScene(context, number);
   }
 
   private onVisibilityChange(state: VisibilityState): void {
@@ -105,14 +136,13 @@ export class VrApp {
         this.end();
       }
     }
-    this.speech.setPaused(state !== VisibilityState.Visible);
+    this.audio.setPaused(state !== VisibilityState.Visible);
   }
 
   private begin(): void {
-    const { session, renderer } = this.world;
     this.world.renderMode = 'continuous';
-    renderer.xr.setFoveation(FOVEATION);
-    void applyFrameRate(session!, FRAME_RATES_HZ).then((info) => (this.monitor.frameRate = info));
+    this.world.renderer.xr.setFoveation(FOVEATION);
+    void this.setFrameRate(FRAME_RATES_HZ);
     this.director.enter(this.chosenScene);
     this.options.onEntered();
   }
@@ -121,6 +151,18 @@ export class VrApp {
     this.world.renderMode = 'on-demand';
     this.director.close();
     this.options.onExited();
+  }
+
+  /** Gdy gogle nie nadążają, przechodzi na niższą częstotliwość. Równy obraz jest ważniejszy niż szybki. */
+  private guardFrameRate(deltaS: number): void {
+    const currentHz = this.monitor.frameRateHz;
+    if (currentHz !== null && this.frameRateGuard.add(deltaS, currentHz)) {
+      void this.setFrameRate(FRAME_RATES_HZ.filter((rate) => rate < currentHz));
+    }
+  }
+
+  private async setFrameRate(preferred: readonly number[]): Promise<void> {
+    this.monitor.frameRateHz = await applyFrameRate(this.world.session!, preferred);
   }
 
   private onFrame(deltaS: number): void {
@@ -135,6 +177,7 @@ export class VrApp {
       this.monitor.skip();
     } else {
       this.monitor.sample(performance.now(), stage);
+      this.guardFrameRate(deltaS);
     }
     this.debugPanel?.update(deltaS);
   }

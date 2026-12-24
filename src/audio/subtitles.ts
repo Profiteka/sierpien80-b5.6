@@ -40,9 +40,16 @@ function splitLongSentence(sentence: string): string[] {
   return cues;
 }
 
-/** Rozkłada napisy w czasie proporcjonalnie do ich długości. */
-export function buildCues(text: string, durationS: number): SubtitleCue[] {
+/**
+ * Rozkłada napisy w czasie. Początki podane w treści pasują do przerw w nagraniu. Bez nich czas dzieli się
+ * według liczby znaków, a to zawodzi przy liczbach: „1980 roku” ma 9 znaków, ale mówi się je dwie sekundy.
+ */
+export function buildCues(text: string, durationS: number, startsS?: readonly number[]): SubtitleCue[] {
   const parts = splitSubtitles(text);
+  if (startsS) {
+    const bounds = [0, ...startsS, durationS];
+    return parts.map((part, index) => ({ fromS: bounds[index], toS: bounds[index + 1], text: part }));
+  }
   const characters = parts.reduce((sum, part) => sum + part.length, 0);
   let fromS = 0;
   return parts.map((part) => {

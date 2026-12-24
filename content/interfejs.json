@@ -13,14 +13,34 @@
       "brak_vr": "Ta przeglądarka nie obsługuje VR. Otwórz ten adres w przeglądarce Meta Quest na goglach.",
       "nieudane": "Nie udało się wejść do VR. Naciśnij przycisk jeszcze raz i zgódź się na tryb VR, jeśli przeglądarka o to zapyta.",
       "blad_ladowania": "Nie udało się wczytać aplikacji. Sprawdź połączenie z internetem i odśwież stronę.",
-      "wersja_robocza": "Wersja robocza: obie sceny otwierają na razie pustą scenę testową."
+      "wersja_robocza": "Wersja robocza: scena 1 jest z prostych brył, scena 2 otwiera pustą scenę testową."
     },
     "sterowanie_tytul": "Zanim zaczniesz",
     "sterowanie": [
-      "Usiądź albo stań w miejscu. W scenach się nie chodzi, wystarczy się rozglądać.",
+      "Najlepiej usiądź. W scenach się nie chodzi, wystarczy się rozglądać.",
       "Weź do rąk oba kontrolery.",
       "Spust pod palcem wskazującym wybiera i chwyta."
     ]
+  },
+  "zuraw": {
+    "dzwignie": {
+      "obrot": { "nazwa": "Obrót", "opis": ["w lewo i w prawo"] },
+      "hak": { "nazwa": "Hak", "opis": ["od siebie: w dół", "do siebie: w górę"] }
+    },
+    "polecenia": {
+      "nauka_obrotu": "Chwyć lewą dźwignię: zbliż do niej kontroler i przytrzymaj spust. Potem przechyl ją w prawo.",
+      "nauka_haka": "Teraz prawa dźwignia. Pchnięta od siebie opuszcza hak, przyciągnięta do siebie go podnosi.",
+      "obroc_w_prawo": "Przechyl lewą dźwignię w prawo i trzymaj, aż ładunek będzie nad żółtymi podporami.",
+      "obroc_w_lewo": "To trochę za daleko. Przechyl lewą dźwignię w lewo.",
+      "opusc": "Ładunek jest nad podporami. Pchnij prawą dźwignię od siebie i trzymaj, aż ładunek stanie.",
+      "pomoc": "Żuraw sam dokończy pracę. Możesz tylko patrzeć."
+    },
+    "koniec": {
+      "tytul": "Ładunek stoi na podporach",
+      "opis": "Dalszy ciąg tej sceny powstaje.",
+      "powtorz": "Jeszcze raz",
+      "wyjscie": "Wróć do ekranu startowego"
+    }
   },
   "scena_testowa": {
     "tytul": "Scena testowa",

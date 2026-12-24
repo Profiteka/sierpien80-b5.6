@@ -1,6 +1,6 @@
 import texts from '../../content/interfejs.json' with { type: 'json' };
 
-/** Napisy ekranu startowego i sceny testowej. */
+/** Napisy ekranu startowego, podpowiedzi i przycisków. */
 export const interfaceTexts = texts;
 
 /** Wstawia wartości w miejsca oznaczone klamrami, na przykład `{numer}`. */

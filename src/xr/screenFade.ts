@@ -34,6 +34,15 @@ export class ScreenFade {
     this.apply();
   }
 
+  /** Od razu kończy trwającą zmianę i wykonuje to, co miało się stać po niej. */
+  finish(): void {
+    const done = this.onDone;
+    this.onDone = null;
+    this.opacity = this.target;
+    this.apply();
+    done?.();
+  }
+
   fadeIn(seconds: number): void {
     this.moveTo(0, seconds, null);
   }
@@ -53,9 +62,7 @@ export class ScreenFade {
         : Math.max(this.target, this.opacity - step);
     this.apply();
     if (this.opacity === this.target) {
-      const done = this.onDone;
-      this.onDone = null;
-      done?.();
+      this.finish();
     }
   }
 

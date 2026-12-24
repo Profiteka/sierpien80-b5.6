@@ -21,7 +21,7 @@ import { PanelButton } from '../ui/panelButton.ts';
 import { createSky, type SkyStop } from '../ui/sky.ts';
 import { SubtitlePlate } from '../ui/subtitlePlate.ts';
 import { displayStyle, INK, INK_MUTED, PLATE, sizeForAngle, TextPanel, textStyle } from '../ui/textPanel.ts';
-import type { SceneActions, VrScene } from './scene.ts';
+import type { SceneActions, SceneContext, VrScene } from './scene.ts';
 
 const texts = interfaceTexts.scena_testowa;
 
@@ -84,12 +84,13 @@ const TIMES_OF_DAY: Record<string, TimeOfDay> = {
 export class TestScene implements VrScene {
   readonly stageName: string;
   readonly start = { position: [0, 0, 0], yaw: 0 } as const;
+  readonly debugPanelAt = [-0.9, 1.35, -0.1];
 
   private readonly world: World;
   private readonly speech: SpeechPlayer;
   private readonly subtitles = new SubtitlePlate(1.5, sizeForAngle(TEXT_DEG.subtitle, PANEL_DISTANCE_M));
 
-  constructor(world: World, speech: SpeechPlayer, number: SceneNumber, actions: SceneActions) {
+  constructor({ world, speech, actions }: SceneContext, number: SceneNumber) {
     this.stageName = `TEST-${number}`;
     this.world = world;
     this.speech = speech;
@@ -154,7 +155,7 @@ export class TestScene implements VrScene {
 
     const buttonY = PANEL_HEIGHT_M - panel.heightM / 2 - 0.095;
     const other: SceneNumber = number === 1 ? 2 : 1;
-    const size = { widthM: 0.62, heightM: 0.12, textSizeM: sizeForAngle(1.15, PANEL_DISTANCE_M) };
+    const size = { widthM: 0.62, heightM: 0.12, textSizeM: sizeForAngle(TEXT_DEG.button, PANEL_DISTANCE_M) };
     const leave = new PanelButton(this.world, {
       ...size,
       label: texts.przycisk_wyjscia,
@@ -206,7 +207,7 @@ export class TestScene implements VrScene {
       label: texts.przycisk_glosu,
       widthM: 0.62,
       heightM: 0.13,
-      textSizeM: sizeForAngle(1.25, PANEL_DISTANCE_M),
+      textSizeM: sizeForAngle(TEXT_DEG.button, PANEL_DISTANCE_M),
       background: BUTTON_PRIMARY,
       onSelect: () => this.speech.play(line),
     });

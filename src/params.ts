@@ -5,12 +5,16 @@ export interface AppParams {
   scene: SceneNumber;
   /** Tryb diagnostyczny: `?debug=1`. */
   debug: boolean;
+  /** Etap, od którego zaczyna się scena: `?skip=S1-3`. */
+  skip: string | null;
 }
 
 export function readParams(search: string): AppParams {
   const params = new URLSearchParams(search);
+  const skip = params.get('skip')?.match(/^S([12])-[1-5]$/) ?? null;
   return {
-    scene: params.get('scene') === '2' ? 2 : 1,
+    scene: (skip?.[1] ?? params.get('scene')) === '2' ? 2 : 1,
     debug: params.get('debug') === '1',
+    skip: skip?.[0] ?? null,
   };
 }

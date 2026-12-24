@@ -3,16 +3,12 @@ export function chooseFrameRate(preferred: readonly number[], supported: readonl
   return preferred.find((rate) => supported.includes(rate)) ?? null;
 }
 
-export interface FrameRateInfo {
-  /** Częstotliwość sesji w hercach; `null`, gdy przeglądarka jej nie podaje. */
-  current: number | null;
-  supported: number[];
-}
-
-/** Ustawia częstotliwość odświeżania sesji jawnie, zamiast polegać na domyślnej. */
-export async function applyFrameRate(session: XRSession, preferred: readonly number[]): Promise<FrameRateInfo> {
-  const supported = [...(session.supportedFrameRates ?? [])];
-  const rate = chooseFrameRate(preferred, supported);
+/**
+ * Ustawia częstotliwość odświeżania sesji jawnie, zamiast polegać na domyślnej.
+ * Zwraca częstotliwość w hercach albo `null`, gdy przeglądarka jej nie podaje.
+ */
+export async function applyFrameRate(session: XRSession, preferred: readonly number[]): Promise<number | null> {
+  const rate = chooseFrameRate(preferred, [...(session.supportedFrameRates ?? [])]);
   if (rate !== null) {
     try {
       await session.updateTargetFrameRate(rate);
@@ -20,5 +16,5 @@ export async function applyFrameRate(session: XRSession, preferred: readonly num
       console.warn('Gogle odrzuciły zmianę częstotliwości odświeżania.', error);
     }
   }
-  return { current: session.frameRate ?? rate, supported };
+  return session.frameRate ?? rate;
 }
