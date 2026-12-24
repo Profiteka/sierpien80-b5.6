@@ -34,6 +34,8 @@ Nie zużywają limitów.
 | `src/page/art/zmierzch.svg` | Rysunek na ekranie startowym: brama i tłum o zmierzchu | Własna grafika wektorowa | 24.12.2026 |
 | `public/favicon.svg` | Ikona karty w przeglądarce | Własna grafika wektorowa | 24.12.2026 |
 | Tekstury tablic, kratki, miarki i znaku na podłodze | Rysowane w przeglądarce przy budowie sceny | Kod w `src/ui/` i `src/scenes/testScene.ts` | 24.12.2026 |
+| Scena 1: kabina, dźwignie, wysięgnik, sekcja kadłuba, stocznia, niebo i oznaczenie podpór | Geometria z prostych brył, kolory w wierzchołkach, bez tekstur | Kod w `src/scenes/crane/` i `src/scenes/solidBuilder.ts` | 25.12.2026 |
+| Scena 1: silniki żurawia i stuk ładunku o podpory | Dźwięk syntetyzowany w przeglądarce | Kod w `src/audio/craneSounds.ts` | 25.12.2026 |
 
 ## Czcionki
 
