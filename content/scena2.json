@@ -1,0 +1,185 @@
+{
+  "id": "scena2",
+  "numer": 2,
+  "tytul": "Pod bramą nr 2, wieczór 27 sierpnia 1980 r.",
+  "tytul_podstawa": ["F2-01", "F2-02", "F2-03"],
+  "czas_min": 3,
+  "postawa": "na stojąco lub na siedząco",
+  "pora_dnia": "zmierzch",
+  "etapy": [
+    {
+      "id": "S2-1",
+      "nazwa": "W tłumie",
+      "kwestie": ["L2-01", "L2-02"]
+    },
+    {
+      "id": "S2-2",
+      "nazwa": "Kogo zapytać",
+      "kwestie": ["L2-03", "N2-01", "N2-02", "N2-03", "N2-04"]
+    },
+    {
+      "id": "S2-3",
+      "nazwa": "Wywołanie",
+      "kwestie": ["M2-01", "L2-04"]
+    },
+    {
+      "id": "S2-4",
+      "nazwa": "Paczka",
+      "kwestie": ["L2-05", "N2-05", "L2-06"]
+    },
+    {
+      "id": "S2-5",
+      "nazwa": "Plansza",
+      "kwestie": []
+    }
+  ],
+  "kwestie": [
+    {
+      "id": "L2-01",
+      "rola": "lektor",
+      "tekst": "Środa, 27 sierpnia 1980 roku. Czternasty dzień strajku. Stoisz przed bramą numer dwa Stoczni Gdańskiej.",
+      "podstawa": ["F2-01"],
+      "plik": "assets/audio/mowa/L2-01.mp3",
+      "czas_s": 10.37
+    },
+    {
+      "id": "L2-02",
+      "rola": "lektor",
+      "tekst": "Twój brat Jan pracuje na wydziale K-3. Od początku strajku nie wrócił do domu. Masz dla niego paczkę z jedzeniem.",
+      "podstawa": ["fikcja"],
+      "plik": "assets/audio/mowa/L2-02.mp3",
+      "czas_s": 7.71
+    },
+    {
+      "id": "L2-03",
+      "rola": "lektor",
+      "tekst": "Brama jest zamknięta. Zapytaj ludzi, jak wywołać kogoś ze stoczni.",
+      "podstawa": ["fikcja", "F1-07"],
+      "plik": "assets/audio/mowa/L2-03.mp3",
+      "czas_s": 4.83
+    },
+    {
+      "id": "N2-01",
+      "rola": "kobieta w tłumie",
+      "tekst": "Też czekam na swojego. Zapytaj tych przy bramie.",
+      "podstawa": ["fikcja"],
+      "plik": "assets/audio/mowa/N2-01.mp3",
+      "czas_s": 3.32
+    },
+    {
+      "id": "N2-02",
+      "rola": "mężczyzna w tłumie",
+      "tekst": "Podaj nazwisko stoczniowcom przy bramie. Wywołają go przez megafon.",
+      "podstawa": ["fikcja", "F2-02"],
+      "plik": "assets/audio/mowa/N2-02.mp3",
+      "czas_s": 4.28
+    },
+    {
+      "id": "N2-03",
+      "rola": "stoczniowiec przy bramie",
+      "tekst": "Kogo szukasz? Nazwisko i wydział.",
+      "podstawa": ["fikcja"],
+      "plik": "assets/audio/mowa/N2-03.mp3",
+      "czas_s": 2.51
+    },
+    {
+      "id": "N2-04",
+      "rola": "stoczniowiec przy bramie",
+      "tekst": "Jan Kowalski, K-3. Zaraz wywołamy.",
+      "podstawa": ["fikcja"],
+      "plik": "assets/audio/mowa/N2-04.mp3",
+      "czas_s": 3.16
+    },
+    {
+      "id": "M2-01",
+      "rola": "głos z megafonu",
+      "tekst": "Jan Kowalski, wydział K-3, proszony do bramy numer dwa. Czeka rodzina.",
+      "podstawa": ["fikcja", "F2-02"],
+      "plik": "assets/audio/mowa/M2-01.mp3",
+      "czas_s": 5.25
+    },
+    {
+      "id": "L2-04",
+      "rola": "lektor",
+      "tekst": "Oficjalne media mówiły o strajku mało i nieprawdziwie. Wiadomości wynosili ze stoczni sami stoczniowcy: komunikaty i odezwy Biura Informacyjnego MKS.",
+      "podstawa": ["F2-08"],
+      "plik": "assets/audio/mowa/L2-04.mp3",
+      "czas_s": 11.0
+    },
+    {
+      "id": "L2-05",
+      "rola": "lektor",
+      "tekst": "To on. Podaj mu paczkę przez kratę.",
+      "podstawa": ["fikcja"],
+      "plik": "assets/audio/mowa/L2-05.mp3",
+      "czas_s": 2.77
+    },
+    {
+      "id": "N2-05",
+      "rola": "brat",
+      "tekst": "Jesteś! Dziękuję. Trzymamy się.",
+      "podstawa": ["fikcja"],
+      "plik": "assets/audio/mowa/N2-05.mp3",
+      "czas_s": 3.0
+    },
+    {
+      "id": "L2-06",
+      "rola": "lektor",
+      "tekst": "Przez bramę numer dwa płynęła do stoczni pomoc: żywność, leki i pieniądze. Pod bramami zbierały się rodziny strajkujących i mieszkańcy miasta.",
+      "podstawa": ["F2-04", "F2-07"],
+      "plik": "assets/audio/mowa/L2-06.mp3",
+      "czas_s": 10.03
+    }
+  ],
+  "plansza": {
+    "sekcje": [
+      {
+        "naglowek": "Co było prawdą",
+        "uklad": "lista",
+        "punkty": [
+          {
+            "tekst": "27 sierpnia 1980 r. przez megafony wyczytywano nazwiska osób wzywanych ze stoczni do rodzin. (meldunki SB, „Wolność i Solidarność” nr 8)",
+            "podstawa": ["F2-02"]
+          },
+          {
+            "tekst": "Tego wieczoru przy bramie odprawiono mszę. Po niej rozchodziło się ok. 5 tys. osób. (tamże)",
+            "podstawa": ["F2-03"]
+          },
+          {
+            "tekst": "Przez bramę nr 2 płynęła do stoczni pomoc: żywność, leki i pieniądze. (ECS)",
+            "podstawa": ["F2-04"]
+          },
+          {
+            "tekst": "Od 15 sierpnia na bramie wieszano kwiaty. W nocy z 16 na 17 sierpnia zawisły na niej obraz Matki Boskiej, zdjęcie papieża i wianek z kolorowych żarówek. (meldunki SB)",
+            "podstawa": ["F2-06"]
+          },
+          {
+            "tekst": "Oficjalne media mówiły o strajku mało i nieprawdziwie. Wiadomości wynosili stoczniowcy. (IPN)",
+            "podstawa": ["F2-08"]
+          }
+        ]
+      },
+      {
+        "naglowek": "Co było fikcją",
+        "uklad": "lista",
+        "punkty": [
+          {
+            "tekst": "Postać gracza, brat i jego nazwisko oraz rozmowy w tłumie. Scena łączy zdarzenia z kilku dni strajku. Meldunek nie podaje godziny wyczytywania nazwisk. Liczby z meldunków SB są szacunkowe.",
+            "podstawa": ["fikcja", "F2-02"]
+          }
+        ]
+      },
+      {
+        "naglowek": "Zobacz:",
+        "uklad": "w_wierszu",
+        "punkty": [
+          {
+            "tekst": "historyczną Bramę nr 2 Stoczni Gdańskiej i tablice z 21 postulatami na wystawie stałej ECS.",
+            "podstawa": ["F2-10", "F2-13"]
+          }
+        ]
+      }
+    ],
+    "przyciski": ["Zakończ", "Jeszcze raz"]
+  }
+}

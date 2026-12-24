@@ -1,0 +1,141 @@
+{
+  "id": "scena1",
+  "numer": 1,
+  "tytul": "Świt 14 sierpnia 1980 r., kabina żurawia",
+  "tytul_podstawa": ["F1-01", "fikcja"],
+  "czas_min": 4,
+  "postawa": "na siedząco",
+  "pora_dnia": "swit",
+  "etapy": [
+    {
+      "id": "S1-1",
+      "nazwa": "Początek zmiany",
+      "kwestie": ["L1-01"]
+    },
+    {
+      "id": "S1-2",
+      "nazwa": "Transport",
+      "kwestie": ["L1-02"]
+    },
+    {
+      "id": "S1-3",
+      "nazwa": "Stocznia staje",
+      "kwestie": ["L1-03", "L1-04", "L1-05"]
+    },
+    {
+      "id": "S1-4",
+      "nazwa": "Pochód",
+      "kwestie": ["L1-06", "L1-07"]
+    },
+    {
+      "id": "S1-5",
+      "nazwa": "Plansza",
+      "kwestie": []
+    }
+  ],
+  "kwestie": [
+    {
+      "id": "L1-01",
+      "rola": "lektor",
+      "tekst": "Czwartek, 14 sierpnia 1980 roku. Stocznia Gdańska imienia Lenina. Szósta rano. Zaczynasz zmianę w kabinie żurawia.",
+      "podstawa": ["F1-01", "fikcja"],
+      "plik": "assets/audio/mowa/L1-01.mp3",
+      "czas_s": 10.53
+    },
+    {
+      "id": "L1-02",
+      "rola": "lektor",
+      "tekst": "Na haku wisi sekcja kadłuba. Przenieś ją nad pochylnię i opuść na podpory. Sygnalista na dole pokaże ci kierunek.",
+      "podstawa": ["fikcja"],
+      "plik": "assets/audio/mowa/L1-02.mp3",
+      "czas_s": 7.81
+    },
+    {
+      "id": "L1-03",
+      "rola": "lektor",
+      "tekst": "Na dole coś się zmienia. Zaraz po szóstej pracy nie podejmują wydziały K-1, K-3, C-5 i wydziały silnikowe.",
+      "podstawa": ["F1-02"],
+      "plik": "assets/audio/mowa/L1-03.mp3",
+      "czas_s": 8.36
+    },
+    {
+      "id": "L1-04",
+      "rola": "lektor",
+      "tekst": "To syrena dźwigowa. Tego dnia obwieściła strajk.",
+      "podstawa": ["F1-05"],
+      "plik": "assets/audio/mowa/L1-04.mp3",
+      "czas_s": 3.87
+    },
+    {
+      "id": "L1-05",
+      "rola": "lektor",
+      "tekst": "Opuść ładunek na podpory i zatrzymaj żuraw.",
+      "podstawa": ["fikcja"],
+      "plik": "assets/audio/mowa/L1-05.mp3",
+      "czas_s": 3.24
+    },
+    {
+      "id": "L1-06",
+      "rola": "lektor",
+      "tekst": "Robotnicy tworzą pochód i idą w stronę bramy numer dwa.",
+      "podstawa": ["F1-05"],
+      "plik": "assets/audio/mowa/L1-06.mp3",
+      "czas_s": 3.97
+    },
+    {
+      "id": "L1-07",
+      "rola": "lektor",
+      "tekst": "Na placu między bramą a dyrekcją zebrało się ponad dziesięć tysięcy robotników. Oddali hołd poległym w grudniu 1970 roku i zaśpiewali hymn. Do południa strajkowała prawie cała stocznia.",
+      "podstawa": ["F1-06", "F1-02"],
+      "plik": "assets/audio/mowa/L1-07.mp3",
+      "czas_s": 14.99
+    }
+  ],
+  "plansza": {
+    "sekcje": [
+      {
+        "naglowek": "Co było prawdą",
+        "uklad": "lista",
+        "punkty": [
+          {
+            "tekst": "14 sierpnia 1980 r. o 6.00 w Stoczni Gdańskiej im. Lenina zaczął się strajk. Pracy nie podjęły wydziały K-1, K-3, C-5 i wydziały silnikowe. (IPN)",
+            "podstawa": ["F1-01", "F1-02"]
+          },
+          {
+            "tekst": "Strajk obwieściła syrena dźwigowa. Robotnicy utworzyli pochód i poszli w kierunku bramy nr 2. („Wprost”)",
+            "podstawa": ["F1-05"]
+          },
+          {
+            "tekst": "Na placu zebrało się ponad 10 tys. robotników. Oddali hołd poległym w Grudniu 1970 i zaśpiewali hymn. („Wprost”)",
+            "podstawa": ["F1-06"]
+          },
+          {
+            "tekst": "Pierwszym żądaniem było przywrócenie do pracy Anny Walentynowicz, suwnicowej z wydziału W-2. (IPN, „Wolność i Solidarność”)",
+            "podstawa": ["F1-09", "F1-10"]
+          }
+        ]
+      },
+      {
+        "naglowek": "Co było fikcją",
+        "uklad": "lista",
+        "punkty": [
+          {
+            "tekst": "Operator żurawia, zlecenie transportu i sygnalista. Układ stoczni jest poglądowy. Scena skraca kilka godzin do czterech minut.",
+            "podstawa": ["fikcja"]
+          }
+        ]
+      },
+      {
+        "naglowek": "Zobacz w ECS:",
+        "uklad": "w_wierszu",
+        "punkty": [
+          {
+            "tekst": "suwnicę, na której pracowała Anna Walentynowicz.",
+            "podstawa": ["F1-10"]
+          }
+        ]
+      }
+    ],
+    "przyciski": ["Dalej", "Jeszcze raz"]
+  }
+}
