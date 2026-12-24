@@ -6,21 +6,31 @@
   "czas_min": 4,
   "postawa": "na siedząco",
   "pora_dnia": "swit",
+  "podpowiedz_po_s": 15,
+  "powtorka_po_s": 30,
   "etapy": [
     {
       "id": "S1-1",
       "nazwa": "Początek zmiany",
-      "kwestie": ["L1-01"]
+      "kwestie": ["L1-01"],
+      "dalej_gdy": "uzyte_obie_dzwignie",
+      "limit_s": 40
     },
     {
       "id": "S1-2",
       "nazwa": "Transport",
-      "kwestie": ["L1-02"]
+      "kwestie": ["L1-02"],
+      "polecenie": "L1-02",
+      "dalej_gdy": "ladunek_w_polowie_drogi",
+      "limit_s": 60
     },
     {
       "id": "S1-3",
       "nazwa": "Stocznia staje",
-      "kwestie": ["L1-03", "L1-04", "L1-05"]
+      "kwestie": ["L1-03", "L1-04", "L1-05"],
+      "polecenie": "L1-05",
+      "dalej_gdy": "ladunek_na_podporach",
+      "limit_s": 75
     },
     {
       "id": "S1-4",
@@ -33,6 +43,43 @@
       "kwestie": []
     }
   ],
+  "przestrzen": {
+    "opis": "Metry i stopnie. Środek układu to oś żurawia na ziemi. Oś Y w górę, −Z prowadzi do bramy, +X w prawo. Kąt liczymy od kierunku bramy, dodatni w lewo.",
+    "ladunek": { "dlugosc_m": 10, "szerokosc_m": 6, "wysokosc_m": 4 },
+    "plac": { "promien_m": 28, "kat_deg": 55, "spod_ladunku_m": 11 },
+    "podpory": { "promien_m": 30, "kat_deg": -55, "wysokosc_m": 1.6 },
+    "tolerancja": { "polozenie_m": 1.5, "kat_deg": 10 },
+    "hale": [
+      { "x_m": -98, "z_m": -15, "szerokosc_m": 36, "wysokosc_m": 14, "dlugosc_m": 58 },
+      { "x_m": -98, "z_m": -85, "szerokosc_m": 36, "wysokosc_m": 14, "dlugosc_m": 58 },
+      { "x_m": -98, "z_m": -155, "szerokosc_m": 36, "wysokosc_m": 14, "dlugosc_m": 58 },
+      { "x_m": -34, "z_m": -162, "szerokosc_m": 34, "wysokosc_m": 11, "dlugosc_m": 84 },
+      { "x_m": 34, "z_m": -162, "szerokosc_m": 34, "wysokosc_m": 11, "dlugosc_m": 84 }
+    ],
+    "brama": { "z_m": -250, "szerokosc_m": 8, "wysokosc_m": 3 },
+    "nabrzeze": { "od_osi_m": 136, "kat_deg": -55, "bok_x_m": 60 },
+    "zuraw_z_syrena": { "promien_m": 118, "kat_deg": -43, "obrot_deg": 150 },
+    "drugi_zuraw": { "promien_m": 128, "kat_deg": -92, "obrot_deg": 40 },
+    "slonce": { "kat_deg": -46, "wysokosc_deg": 5 }
+  },
+  "kabina": {
+    "opis": "Układ gracza: środek podłogi pod jego głową, −Z na wprost.",
+    "podloga_nad_ziemia_m": 31.2,
+    "przed_osia_zurawia_m": 3,
+    "dzwignia_obrotu_m": [-0.38, 0.6, -0.42],
+    "dzwignia_haka_m": [0.38, 0.6, -0.42],
+    "napisy_m": [0, 0.87, -1.24],
+    "pomiary_m": [-0.8, 1.2, -0.34]
+  },
+  "zuraw": {
+    "opis": "Każda dźwignia ma dwa biegi. Prędkość na biegu jest stała, bez rozpędzania. Blisko podpór działa tylko pierwszy bieg obrotu.",
+    "obrot_deg_s": [3, 7],
+    "hak_m_s": [0.7, 1.8],
+    "zakres_obrotu_deg": [-65, 65],
+    "wolno_przy_podporach_deg": 8,
+    "spod_ladunku_max_m": 14,
+    "spod_ladunku_min_m": 6
+  },
   "kwestie": [
     {
       "id": "L1-01",
@@ -40,7 +87,8 @@
       "tekst": "Czwartek, 14 sierpnia 1980 roku. Stocznia Gdańska imienia Lenina. Szósta rano. Zaczynasz zmianę w kabinie żurawia.",
       "podstawa": ["F1-01", "fikcja"],
       "plik": "assets/audio/mowa/L1-01.mp3",
-      "czas_s": 10.53
+      "czas_s": 10.53,
+      "napisy_od_s": [4.71, 7.1, 8.29]
     },
     {
       "id": "L1-02",
@@ -48,7 +96,8 @@
       "tekst": "Na haku wisi sekcja kadłuba. Przenieś ją nad pochylnię i opuść na podpory. Sygnalista na dole pokaże ci kierunek.",
       "podstawa": ["fikcja"],
       "plik": "assets/audio/mowa/L1-02.mp3",
-      "czas_s": 7.81
+      "czas_s": 7.81,
+      "napisy_od_s": [2.38, 5.51]
     },
     {
       "id": "L1-03",
@@ -56,7 +105,8 @@
       "tekst": "Na dole coś się zmienia. Zaraz po szóstej pracy nie podejmują wydziały K-1, K-3, C-5 i wydziały silnikowe.",
       "podstawa": ["F1-02"],
       "plik": "assets/audio/mowa/L1-03.mp3",
-      "czas_s": 8.36
+      "czas_s": 8.36,
+      "napisy_od_s": [2.06]
     },
     {
       "id": "L1-04",
@@ -64,7 +114,8 @@
       "tekst": "To syrena dźwigowa. Tego dnia obwieściła strajk.",
       "podstawa": ["F1-05"],
       "plik": "assets/audio/mowa/L1-04.mp3",
-      "czas_s": 3.87
+      "czas_s": 3.87,
+      "napisy_od_s": [1.79]
     },
     {
       "id": "L1-05",
@@ -88,7 +139,8 @@
       "tekst": "Na placu między bramą a dyrekcją zebrało się ponad dziesięć tysięcy robotników. Oddali hołd poległym w grudniu 1970 roku i zaśpiewali hymn. Do południa strajkowała prawie cała stocznia.",
       "podstawa": ["F1-06", "F1-02"],
       "plik": "assets/audio/mowa/L1-07.mp3",
-      "czas_s": 14.99
+      "czas_s": 14.99,
+      "napisy_od_s": [5.79, 12.07]
     }
   ],
   "plansza": {

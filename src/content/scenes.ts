@@ -10,12 +10,20 @@ export interface VoiceLine {
   podstawa: string[];
   plik: string;
   czas_s: number;
+  /** Początki drugiego i dalszych napisów, odczytane z przerw w nagraniu. */
+  napisy_od_s?: number[];
 }
 
 export interface Stage {
   id: string;
   nazwa: string;
   kwestie: string[];
+  /** Zdarzenie, po którym zaczyna się następny etap. */
+  dalej_gdy?: string;
+  /** Po tym czasie scena idzie dalej sama. */
+  limit_s?: number;
+  /** Kwestia, którą lektor powtarza, gdy gracz nie robi postępu. */
+  polecenie?: string;
 }
 
 export interface EndBoardSection {
@@ -34,6 +42,9 @@ export interface SceneContent {
   czas_min: number;
   postawa: string;
   pora_dnia: string;
+  /** Czas bez postępu do podpowiedzi wizualnej i do powtórki polecenia. */
+  podpowiedz_po_s: number;
+  powtorka_po_s: number;
   etapy: Stage[];
   kwestie: VoiceLine[];
   plansza: { sekcje: EndBoardSection[]; przyciski: string[] };

@@ -6,6 +6,8 @@
   "czas_min": 3,
   "postawa": "na stojąco lub na siedząco",
   "pora_dnia": "zmierzch",
+  "podpowiedz_po_s": 15,
+  "powtorka_po_s": 30,
   "etapy": [
     {
       "id": "S2-1",
@@ -40,7 +42,8 @@
       "tekst": "Środa, 27 sierpnia 1980 roku. Czternasty dzień strajku. Stoisz przed bramą numer dwa Stoczni Gdańskiej.",
       "podstawa": ["F2-01"],
       "plik": "assets/audio/mowa/L2-01.mp3",
-      "czas_s": 10.37
+      "czas_s": 10.37,
+      "napisy_od_s": [5.06, 7.18]
     },
     {
       "id": "L2-02",
@@ -48,7 +51,8 @@
       "tekst": "Twój brat Jan pracuje na wydziale K-3. Od początku strajku nie wrócił do domu. Masz dla niego paczkę z jedzeniem.",
       "podstawa": ["fikcja"],
       "plik": "assets/audio/mowa/L2-02.mp3",
-      "czas_s": 7.71
+      "czas_s": 7.71,
+      "napisy_od_s": [3.2, 5.86]
     },
     {
       "id": "L2-03",
@@ -56,7 +60,8 @@
       "tekst": "Brama jest zamknięta. Zapytaj ludzi, jak wywołać kogoś ze stoczni.",
       "podstawa": ["fikcja", "F1-07"],
       "plik": "assets/audio/mowa/L2-03.mp3",
-      "czas_s": 4.83
+      "czas_s": 4.83,
+      "napisy_od_s": [1.89]
     },
     {
       "id": "N2-01",
@@ -72,7 +77,8 @@
       "tekst": "Podaj nazwisko stoczniowcom przy bramie. Wywołają go przez megafon.",
       "podstawa": ["fikcja", "F2-02"],
       "plik": "assets/audio/mowa/N2-02.mp3",
-      "czas_s": 4.28
+      "czas_s": 4.28,
+      "napisy_od_s": [2.5]
     },
     {
       "id": "N2-03",
@@ -80,7 +86,8 @@
       "tekst": "Kogo szukasz? Nazwisko i wydział.",
       "podstawa": ["fikcja"],
       "plik": "assets/audio/mowa/N2-03.mp3",
-      "czas_s": 2.51
+      "czas_s": 2.51,
+      "napisy_od_s": [1.11]
     },
     {
       "id": "N2-04",
@@ -88,7 +95,8 @@
       "tekst": "Jan Kowalski, K-3. Zaraz wywołamy.",
       "podstawa": ["fikcja"],
       "plik": "assets/audio/mowa/N2-04.mp3",
-      "czas_s": 3.16
+      "czas_s": 3.16,
+      "napisy_od_s": [1.95]
     },
     {
       "id": "M2-01",
@@ -96,7 +104,8 @@
       "tekst": "Jan Kowalski, wydział K-3, proszony do bramy numer dwa. Czeka rodzina.",
       "podstawa": ["fikcja", "F2-02"],
       "plik": "assets/audio/mowa/M2-01.mp3",
-      "czas_s": 5.25
+      "czas_s": 5.25,
+      "napisy_od_s": [4.29]
     },
     {
       "id": "L2-04",
@@ -104,7 +113,8 @@
       "tekst": "Oficjalne media mówiły o strajku mało i nieprawdziwie. Wiadomości wynosili ze stoczni sami stoczniowcy: komunikaty i odezwy Biura Informacyjnego MKS.",
       "podstawa": ["F2-08"],
       "plik": "assets/audio/mowa/L2-04.mp3",
-      "czas_s": 11.0
+      "czas_s": 11.0,
+      "napisy_od_s": [4.08, 7.37]
     },
     {
       "id": "L2-05",
@@ -112,7 +122,8 @@
       "tekst": "To on. Podaj mu paczkę przez kratę.",
       "podstawa": ["fikcja"],
       "plik": "assets/audio/mowa/L2-05.mp3",
-      "czas_s": 2.77
+      "czas_s": 2.77,
+      "napisy_od_s": [1.08]
     },
     {
       "id": "N2-05",
@@ -120,7 +131,8 @@
       "tekst": "Jesteś! Dziękuję. Trzymamy się.",
       "podstawa": ["fikcja"],
       "plik": "assets/audio/mowa/N2-05.mp3",
-      "czas_s": 3.0
+      "czas_s": 3.0,
+      "napisy_od_s": [0.95, 2.01]
     },
     {
       "id": "L2-06",
@@ -128,7 +140,8 @@
       "tekst": "Przez bramę numer dwa płynęła do stoczni pomoc: żywność, leki i pieniądze. Pod bramami zbierały się rodziny strajkujących i mieszkańcy miasta.",
       "podstawa": ["F2-04", "F2-07"],
       "plik": "assets/audio/mowa/L2-06.mp3",
-      "czas_s": 10.03
+      "czas_s": 10.03,
+      "napisy_od_s": [6.1]
     }
   ],
   "plansza": {
