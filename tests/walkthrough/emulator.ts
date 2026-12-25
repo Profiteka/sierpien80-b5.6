@@ -33,8 +33,8 @@ export interface Pose {
 }
 
 export const WAIT_MS = 10_000;
-/** Najdłuższy etap sceny trwa 75 s. */
-const STAGE_MS = 120_000;
+/** Najdłuższy etap sceny trwa 75 s, ale na wolnym serwerze czas sceny płynie wolniej. */
+const STAGE_MS = 180_000;
 
 /** Folder na zrzuty ekranu. Bez niego obraz jest mały, żeby przeglądarki działające naraz nie zwalniały. */
 const SCREENSHOTS = process.env.SCREENSHOTS;

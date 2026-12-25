@@ -65,3 +65,39 @@ Repozytorium ma od 24 grudnia nową nazwę, więc zmienił się też adres aplik
 **Dalej**
 
 Po teście K1: poprawki i K2, czyli cała scena 1. Dojdą ludzie, sygnalista, odgłosy pracy, syrena, pochód i plansza z faktami.
+
+## Cykl 3, 25 grudnia 2026 r., wynik K1 i punkt K2
+
+**Wynik K1**
+
+Punkt K1 jest zaliczony: na goglach działają kabina, dźwignie i przeniesienie ładunku. Student od razu zrozumiał dźwignie i postawił ładunek bez pomocy. Wersja z testu to commit `279ef79ab52e6d85f402a6b4e481526de24a2b4d`, na nim powinien stanąć tag `k1`. Zakłada go student, tak jak `k0`.
+
+Najważniejsza uwaga to lekkie nudności, 3 w skali 0–10. Wszystkie uwagi i poprawki są w `TESTY.md` (U-05 do U-08).
+
+**Zrobione**
+
+- Komfort: kabina i stocznia stoją, obraca się tylko wysięgnik z ładunkiem. Ruch jest wolniejszy, a droga ładunku krótsza.
+- Hak, liny i ładunek poruszają się razem. Przyciski dobierają szerokość do napisu. Pomiary są pod planszą także bez `?debug=1`.
+- Scena 1 w całości, etapy S1-1 do S1-5, z siedmioma kwestiami lektora i planszą z faktami.
+- Ludzie: 71 osób przy pracy, 48 wychodzi z hal, sygnalista pokazuje kierunek, pochód ma 710 osób, a na placu przy bramie zbiera się 3200.
+- Dźwięk: odgłosy pracy, cisza, syrena z żurawia po prawej, głos z głośników bez słów, kroki pochodu. Cztery nagrania z generatora, reszta powstaje w przeglądarce.
+- Światło świtu, malowana ziemia z cieniami, woda, hale, pochylnia ze statkiem w budowie i miasto na horyzoncie.
+- Testy: emulator przechodzi scenę dźwigniami i osobno sprawdza, że każdy etap kończy się bez gracza.
+
+**Problemy znalezione i poprawione przed testem w goglach**
+
+- Sygnalista znikał za ładunkiem w połowie drogi. Stoi teraz tam, gdzie widać go pod sekcją kadłuba.
+- Wszystkie młoty uderzały w tej samej chwili. Każde stanowisko ma teraz własny rytm.
+- Buczenie silników zagłuszało ciszę przed syreną. Silniki są cichsze.
+- Lektor powtarzał polecenie, zanim gracz usłyszał je pierwszy raz do końca. Czas bez postępu liczy się teraz od końca polecenia.
+- Pierwsze wdrożenie zatrzymało się na testach, bo serwer bez karty graficznej rysował tłum zbyt wolno. Długie etapy emulator przechodzi teraz bez rysowania.
+
+**Czego jeszcze nie wiemy**
+
+- Czy nowy ruch żurawia nie wywołuje nudności.
+- Ile klatek na sekundę daje scena z tłumem na prawdziwych goglach.
+- Czy syrena jest dość głośna, a zarazem nie za głośna w głośnikach gogli.
+
+**Dalej**
+
+Po teście K2: poprawki i K3, czyli scena 2 z prostych brył. Powstaną brama, tłum, dwunastu rozmówców wskazywanych promieniem i paczka podawana przez kratę.

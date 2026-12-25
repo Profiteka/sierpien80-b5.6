@@ -53,6 +53,14 @@ Tabelę tworzy polecenie `npm run make:facts` z plików `content/scena1.json` i 
 | --- | --- | --- |
 | Ekran startowy, scena 1 | Żuraw, hala i statek o świcie | F1-01, wygląd: fikcja |
 | Ekran startowy, scena 2 | Zamknięta brama z kwiatami i wiankiem z kolorowych żarówek, tłum przed bramą | F1-07, F2-06, F2-07, wygląd: fikcja |
+| Scena 1, wszystkie etapy | Kabina, żurawie, hale, pochylnia, statek w budowie, droga i brama w oddali | układ i wygląd: fikcja. Plansza mówi, że układ jest poglądowy |
+| Scena 1, S1-1 i S1-2 | Ludzie przy pracy na placu, na pochylni i na rusztowaniach, odgłosy młotów | fikcja |
+| Scena 1, S1-2 i S1-3 | Sygnalista w żółtym okręgu | fikcja |
+| Scena 1, S1-3 | Odgłosy pracy cichną. Ludzie odkładają narzędzia i zbierają się w grupach | F1-02, przebieg: fikcja |
+| Scena 1, S1-3 | Syrena z innego żurawia | F1-05, miejsce i brzmienie: fikcja |
+| Scena 1, S1-3 | Odległy głos z głośników, bez słów | F1-07, brzmienie: fikcja |
+| Scena 1, S1-4 i S1-5 | Pochód idzie drogą w stronę bramy | F1-05, trasa i liczba osób: fikcja |
+| Scena 1, S1-4 i S1-5 | Tłum na placu przy bramie | F1-06, wygląd: fikcja |
 | Scena testowa | Tablice, miarka i podłoga w kratkę | nie dotyczy, brak treści historycznej |
 
 Teksty przycisków i instrukcji z `content/interfejs.json` nie zawierają informacji historycznych.

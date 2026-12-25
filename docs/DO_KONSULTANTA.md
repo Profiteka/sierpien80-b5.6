@@ -6,13 +6,13 @@ Pytania, na które nie odpowiada `docs/pakiet/02_KARTA_FAKTOW.md`. Do czasu odpo
 
 | Nr | Pytanie | Co robimy do czasu odpowiedzi | Odpowiedź |
 | --- | --- | --- | --- |
-| K-01 | Jakie żurawie stały przy pochylniach w sierpniu 1980 r.? Jak wyglądały ich kabiny i sterowanie? | Umowny żuraw portalowy, kabina z dwiema dźwigniami, bez oznaczeń | |
-| K-02 | Z którego żurawia odezwała się syrena dźwigowa? Kto ją włączył? Jak brzmiała i jak długo? | Syrena z innego żurawia, 80–150 m od gracza. Nie pokazujemy, kto ją włącza | |
+| K-01 | Jakie żurawie stały przy pochylniach w sierpniu 1980 r.? Jak wyglądały ich kabiny i sterowanie? Czy kabina obracała się razem z wysięgnikiem? | Umowny żuraw portalowy, kabina z dwiema dźwigniami, bez oznaczeń. Kabina stoi, a obraca się wysięgnik, bo inaczej gracz ma nudności | |
+| K-02 | Z którego żurawia odezwała się syrena dźwigowa? Kto ją włączył? Jak brzmiała i jak długo? | Umowna syrena elektryczna z innego żurawia, 118 m od gracza. Wyje 19 sekund. Nie pokazujemy, kto ją włącza | |
 | K-03 | Jak z góry wyglądał układ placu, dróg, hal i pochylni? | Układ poglądowy, plansza mówi o tym wprost | |
 | K-04 | Czy nad pochylniami pracowały suwnice bramowe, takie jak na obrazie R4? | Nie pokazujemy suwnic bramowych | |
-| K-05 | Jakimi znakami rąk sygnalista kierował wtedy żurawiem? | Proste gesty: ręka wyciągnięta w kierunku ruchu i dłoń opuszczana w dół | |
+| K-05 | Jakimi znakami rąk sygnalista kierował wtedy żurawiem? | Proste gesty: ręka wyciągnięta w kierunku ruchu, a przy opuszczaniu obie ręce skierowane w dół | |
 | K-06 | Jakie kolory miały kaski i ubrania robocze na wydziałach kadłubowych? Czy były na nich znaki? | Stonowane kolory bez znaków. Kolor kasku nic nie oznacza | |
-| K-07 | Jak wyglądał pochód do bramy: którędy szedł, jak szerokim szeregiem, czy ludzie coś nieśli? | Zwarta grupa idzie drogą między halami, bez transparentów i przedmiotów w rękach | |
+| K-07 | Jak wyglądał pochód do bramy: którędy szedł, jak szerokim szeregiem, czy ludzie coś nieśli? | Zwarta grupa idzie całą szerokością drogi między halami, bez transparentów i przedmiotów w rękach | |
 
 ## Scena 2: 27 sierpnia 1980 r., brama nr 2
 
