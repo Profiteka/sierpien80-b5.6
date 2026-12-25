@@ -13,7 +13,7 @@
       "brak_vr": "Ta przeglądarka nie obsługuje VR. Otwórz ten adres w przeglądarce Meta Quest na goglach.",
       "nieudane": "Nie udało się wejść do VR. Naciśnij przycisk jeszcze raz i zgódź się na tryb VR, jeśli przeglądarka o to zapyta.",
       "blad_ladowania": "Nie udało się wczytać aplikacji. Sprawdź połączenie z internetem i odśwież stronę.",
-      "wersja_robocza": "Wersja robocza: scena 1 jest z prostych brył, scena 2 otwiera pustą scenę testową."
+      "wersja_robocza": "Wersja robocza: scena 1 jest cała, a scena 2 otwiera pustą scenę testową."
     },
     "sterowanie_tytul": "Zanim zaczniesz",
     "sterowanie": [
@@ -22,6 +22,7 @@
       "Spust pod palcem wskazującym wybiera i chwyta."
     ]
   },
+  "wyjscie": "Wróć do ekranu startowego",
   "zuraw": {
     "dzwignie": {
       "obrot": { "nazwa": "Obrót", "opis": ["w lewo i w prawo"] },
@@ -34,12 +35,6 @@
       "obroc_w_lewo": "To trochę za daleko. Przechyl lewą dźwignię w lewo.",
       "opusc": "Ładunek jest nad podporami. Pchnij prawą dźwignię od siebie i trzymaj, aż ładunek stanie.",
       "pomoc": "Żuraw sam dokończy pracę. Możesz tylko patrzeć."
-    },
-    "koniec": {
-      "tytul": "Ładunek stoi na podporach",
-      "opis": "Dalszy ciąg tej sceny powstaje.",
-      "powtorz": "Jeszcze raz",
-      "wyjscie": "Wróć do ekranu startowego"
     }
   },
   "scena_testowa": {
@@ -50,7 +45,6 @@
       "Po lewej są linie A–E. Znajdź najmniejszą, którą czytasz bez wysiłku.",
       "Po prawej włącz głos lektora i czytaj napisy pod tą tablicą."
     ],
-    "przycisk_wyjscia": "Wróć do ekranu startowego",
     "przycisk_zmiany": "Przejdź do sceny {numer}",
     "czytelnosc_tytul": "Czytelność pisma",
     "czytelnosc_probka": "Zażółć gęślą jaźń, 1980 r.",

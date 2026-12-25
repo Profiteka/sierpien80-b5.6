@@ -2,6 +2,9 @@
 export const APP_TITLE = 'Sierpień 80 – demo';
 export const VERSION_LABEL = 'Wersja B';
 
+/** Wersja próbna pokazuje pod planszą końcową wynik pomiarów płynności. W wersji do oceny: `false`. */
+export const IS_TEST_VERSION = true;
+
 /**
  * Częstotliwości odświeżania w kolejności prób. Aplikacja wybiera pierwszą,
  * którą obsługują gogle. Uzasadnienie: docs/DECYZJE.md, D-05.

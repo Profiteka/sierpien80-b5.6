@@ -1,15 +1,23 @@
 import { type Entity, Group, Mesh, MeshBasicMaterial, RayInteractable, type World } from '@iwsdk/core';
-import { INK, roundedPlate, TextPanel, textStyle } from './textPanel.ts';
+import { INK, roundedPlate, TextPanel, textStyle, textWidthM } from './textPanel.ts';
 import { pulsePressedHands } from '../xr/haptics.ts';
 
 export interface PanelButtonOptions {
   label: string;
-  widthM: number;
-  heightM: number;
   textSizeM: number;
   background: string;
+  /** Najmniejsza szerokość, na przykład żeby sąsiednie przyciski były równe. */
+  minWidthM?: number;
   onSelect: () => void;
 }
+
+/** Tła przycisków: główny wybór i pozostałe. */
+export const BUTTON_PRIMARY = '#b8431b';
+export const BUTTON_SECONDARY = '#2f5a72';
+
+/** Marginesy wokół napisu względem wielkości pisma. */
+const SIDE_PADDING_EM = 1.1;
+const PADDING_EM = 0.5;
 
 const OUTLINE_M = 0.008;
 const HOVER_SCALE = 1.04;
@@ -22,6 +30,8 @@ const PRESSED_SHADE = 0xb8b8b8;
 export class PanelButton {
   readonly object = new Group();
   readonly entity: Entity;
+  /** Przycisk sam dobiera szerokość do napisu. */
+  readonly widthM: number;
 
   private readonly plate: TextPanel;
   private readonly outline: Mesh;
@@ -29,18 +39,22 @@ export class PanelButton {
   private readonly hoveredBy = new Set<number>();
 
   constructor(world: World, options: PanelButtonOptions) {
+    const { label, textSizeM, background, minWidthM = 0 } = options;
+    const style = { ...textStyle(textSizeM), weight: 650 };
+    this.widthM = Math.max(minWidthM, textWidthM(label, style) + 2 * SIDE_PADDING_EM * textSizeM);
     this.plate = new TextPanel(
       {
-        widthM: options.widthM,
-        heightM: options.heightM,
-        paddingM: options.textSizeM * 0.4,
-        background: options.background,
+        widthM: this.widthM,
+        paddingM: textSizeM * PADDING_EM,
+        // Trochę mniej niż margines, żeby zaokrąglenia nie złamały napisu na dwa wiersze.
+        sidePaddingM: textSizeM * (SIDE_PADDING_EM - 0.2),
+        background,
         align: 'center',
       },
-      [{ text: options.label, style: { ...textStyle(options.textSizeM), weight: 650 } }],
+      [{ text: label, style }],
     );
     this.outline = new Mesh(
-      roundedPlate(options.widthM + 2 * OUTLINE_M, options.heightM + 2 * OUTLINE_M, 0.02 + OUTLINE_M),
+      roundedPlate(this.widthM + 2 * OUTLINE_M, this.plate.heightM + 2 * OUTLINE_M, 0.02 + OUTLINE_M),
       new MeshBasicMaterial({ color: INK, toneMapped: false, fog: false }),
     );
     this.outline.position.z = -0.004;
@@ -70,6 +84,10 @@ export class PanelButton {
         options.onSelect();
       }
     });
+  }
+
+  get heightM(): number {
+    return this.plate.heightM;
   }
 
   private refresh(): void {

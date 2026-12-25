@@ -1,23 +1,22 @@
 import {
-  CanvasTexture,
+  type CanvasTexture,
   DirectionalLight,
   Fog,
   HemisphereLight,
-  LinearMipmapLinearFilter,
   Mesh,
   MeshBasicMaterial,
   type Object3D,
   PlaneGeometry,
   RepeatWrapping,
-  SRGBColorSpace,
   type World,
 } from '@iwsdk/core';
 import type { SpeechPlayer } from '../audio/speechPlayer.ts';
 import { TEXT_DEG } from '../config.ts';
 import { fill, interfaceTexts } from '../content/interface.ts';
 import { getScene, type SceneNumber } from '../content/scenes.ts';
+import { canvasTexture, createCanvas } from '../ui/canvas.ts';
 import { FONT_TEXT } from '../ui/fonts.ts';
-import { PanelButton } from '../ui/panelButton.ts';
+import { BUTTON_PRIMARY, BUTTON_SECONDARY, PanelButton } from '../ui/panelButton.ts';
 import { createSky, type SkyStop } from '../ui/sky.ts';
 import { SubtitlePlate } from '../ui/subtitlePlate.ts';
 import { displayStyle, INK, INK_MUTED, PLATE, sizeForAngle, TextPanel, textStyle } from '../ui/textPanel.ts';
@@ -39,9 +38,6 @@ const LEGIBILITY_DEG = [
   ['D', 1],
   ['E', 0.8],
 ] as const;
-
-const BUTTON_PRIMARY = '#b8431b';
-const BUTTON_SECONDARY = '#2f5a72';
 
 interface TimeOfDay {
   sky: SkyStop[];
@@ -155,10 +151,10 @@ export class TestScene implements VrScene {
 
     const buttonY = PANEL_HEIGHT_M - panel.heightM / 2 - 0.095;
     const other: SceneNumber = number === 1 ? 2 : 1;
-    const size = { widthM: 0.62, heightM: 0.12, textSizeM: sizeForAngle(TEXT_DEG.button, PANEL_DISTANCE_M) };
+    const size = { minWidthM: 0.62, textSizeM: sizeForAngle(TEXT_DEG.button, PANEL_DISTANCE_M) };
     const leave = new PanelButton(this.world, {
       ...size,
-      label: texts.przycisk_wyjscia,
+      label: interfaceTexts.wyjscie,
       background: BUTTON_PRIMARY,
       onSelect: actions.leaveVr,
     });
@@ -168,8 +164,8 @@ export class TestScene implements VrScene {
       background: BUTTON_SECONDARY,
       onSelect: () => actions.goTo(other),
     });
-    leave.object.position.set(-0.33, buttonY, -PANEL_DISTANCE_M + 0.02);
-    change.object.position.set(0.33, buttonY, -PANEL_DISTANCE_M + 0.02);
+    leave.object.position.set(-leave.widthM / 2 - 0.02, buttonY, -PANEL_DISTANCE_M + 0.02);
+    change.object.position.set(change.widthM / 2 + 0.02, buttonY, -PANEL_DISTANCE_M + 0.02);
 
     this.subtitles.object.position.set(0, buttonY - 0.21, -PANEL_DISTANCE_M + 0.04);
     root.add(this.subtitles.object);
@@ -205,8 +201,6 @@ export class TestScene implements VrScene {
 
     const listen = new PanelButton(this.world, {
       label: texts.przycisk_glosu,
-      widthM: 0.62,
-      heightM: 0.13,
       textSizeM: sizeForAngle(TEXT_DEG.button, PANEL_DISTANCE_M),
       background: BUTTON_PRIMARY,
       onSelect: () => this.speech.play(line),
@@ -227,21 +221,6 @@ function placeAround(object: Object3D, yawDeg: number, distanceM: number, height
   object.rotation.y = yaw;
 }
 
-function createCanvas(width: number, height: number): CanvasRenderingContext2D {
-  const canvas = document.createElement('canvas');
-  canvas.width = width;
-  canvas.height = height;
-  return canvas.getContext('2d')!;
-}
-
-function toTexture(context: CanvasRenderingContext2D): CanvasTexture {
-  const texture = new CanvasTexture(context.canvas);
-  texture.colorSpace = SRGBColorSpace;
-  texture.minFilter = LinearMipmapLinearFilter;
-  texture.anisotropy = 8;
-  return texture;
-}
-
 /** Podłoga w kratkę o boku 1 m. */
 function createGridTexture(time: TimeOfDay): CanvasTexture {
   const size = 512;
@@ -251,7 +230,7 @@ function createGridTexture(time: TimeOfDay): CanvasTexture {
   context.strokeStyle = time.gridLine;
   context.lineWidth = 8;
   context.strokeRect(0, 0, size, size);
-  const texture = toTexture(context);
+  const texture = canvasTexture(context);
   texture.wrapS = RepeatWrapping;
   texture.wrapT = RepeatWrapping;
   texture.repeat.set(GROUND_SIZE_M, GROUND_SIZE_M);
@@ -274,7 +253,7 @@ function createStandingMark(): Mesh {
     context.ellipse(side * 31, 34, 13, 17, 0, 0, 2 * Math.PI);
     context.fill();
   }
-  const material = new MeshBasicMaterial({ map: toTexture(context), transparent: true, depthWrite: false });
+  const material = new MeshBasicMaterial({ map: canvasTexture(context), transparent: true, depthWrite: false });
   const mark = new Mesh(new PlaneGeometry(0.9, 0.9), material);
   mark.rotation.x = -Math.PI / 2;
   mark.position.y = 0.005;
@@ -301,6 +280,6 @@ function createRuler(): Mesh {
   }
   return new Mesh(
     new PlaneGeometry(width / pixelsPerMeter, 2),
-    new MeshBasicMaterial({ map: toTexture(context), toneMapped: false, fog: false }),
+    new MeshBasicMaterial({ map: canvasTexture(context), toneMapped: false, fog: false }),
   );
 }

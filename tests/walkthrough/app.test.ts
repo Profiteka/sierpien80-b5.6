@@ -5,12 +5,9 @@
  */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { EmulatedApp, type EmulatedWindow, WAIT_MS } from './emulator.ts';
+import { EmulatedApp, type EmulatedWindow, TURNED_AWAY, WAIT_MS } from './emulator.ts';
 
 declare const window: EmulatedWindow;
-
-/** Gracz zakłada gogle z boku pokoju i jest odwrócony. Scena i tak ma się ustawić przed nim. */
-const TURNED_AWAY = { xM: 1.2, zM: 0.8, yawDeg: 100, eyesM: 1.65, handsM: 1.25 };
 
 test('przejście przez aplikację', async (t) => {
   const app = await EmulatedApp.open(t, '?debug=1&scene=2', TURNED_AWAY);
@@ -28,7 +25,7 @@ test('przejście przez aplikację', async (t) => {
   await app.waitForStage('TEST-2');
   await app.screenshot('scena-testowa');
 
-  await app.pressAlong(-41, 2, () => window.startedRecordings === 1);
+  await app.pressAlong(-41, 2, () => window.playedS.length === 1);
   await page.waitForTimeout(1500);
   await app.screenshot('napisy');
 
@@ -56,14 +53,5 @@ test('przejście przez aplikację', async (t) => {
   await app.waitForStage('TEST-2');
   await app.pressAlong(10, 2, () => !('vr' in document.documentElement.dataset));
   await app.waitForStartPage();
-  await app.checkNoProblems();
-});
-
-test('„Jeszcze raz” zaczyna scenę 1 od początku', async (t) => {
-  const app = await EmulatedApp.open(t, '?debug=1&skip=S1-4', TURNED_AWAY);
-  await app.waitForStartPage();
-  await app.enterVr();
-  await app.waitForStage('S1-4');
-  await app.pressAlong(10, 2, () => document.body.innerText.includes('Etap: S1-1'));
   await app.checkNoProblems();
 });

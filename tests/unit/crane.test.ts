@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { CAB, CraneState, SPACE } from '../../src/scenes/crane/craneState.ts';
+import { isOnLand } from '../../src/scenes/crane/yard/shore.ts';
 
 const FRAME_S = 1 / 72;
 
@@ -27,14 +28,29 @@ test('układ sceny 1 trzyma się wymiarów z dokumentacji', () => {
   assert.ok(toPlayer >= 80 && toPlayer <= 150, `syrena ${toPlayer} m od gracza`);
 });
 
+test('hale, droga i żurawie stoją na lądzie, a statek ma przed sobą wodę', () => {
+  const { hale, droga, plac_przy_bramie: square, zuraw_z_syrena, drugi_zuraw, podpory, nabrzeze } = SPACE;
+  for (const { x_m: x, z_m: z, szerokosc_m: width, dlugosc_m: length } of hale) {
+    for (const side of [-0.5, 0.5]) {
+      assert.ok(isOnLand(x + side * width, z - length / 2) && isOnLand(x + side * width, z + length / 2));
+    }
+    assert.ok(z - length / 2 > square.do_z_m && Math.abs(x) - width / 2 > droga.szerokosc_m / 2);
+  }
+  for (const crane of [zuraw_z_syrena, drugi_zuraw, podpory]) {
+    assert.ok(isOnLand(...distance(crane)));
+  }
+  assert.equal(isOnLand(...distance({ promien_m: nabrzeze.od_osi_m + 5, kat_deg: podpory.kat_deg })), false);
+});
+
 test('pomoc sceny odkłada ładunek z każdego położenia w zapowiedzianym czasie', () => {
   for (const travelled of [-0.09, 0, 0.5, 0.97, 1.09]) {
     const crane = new CraneState();
+    crane.isLandingAllowed = true;
     crane.jumpTo(travelled);
     const expectedS = crane.secondsToPlace;
     let seconds = 0;
     while (!crane.isPlaced && seconds < 60) {
-      crane.update(FRAME_S, crane.nextMove());
+      crane.update(FRAME_S, crane.nextMove(), true);
       seconds += FRAME_S;
     }
     assert.ok(crane.isPlaced && crane.isAligned);
@@ -44,6 +60,7 @@ test('pomoc sceny odkłada ładunek z każdego położenia w zapowiedzianym czas
 
 test('poza podporami ładunku nie da się opuścić na ziemię', () => {
   const crane = new CraneState();
+  crane.isLandingAllowed = true;
   for (let i = 0; i < 3000; i++) {
     crane.update(FRAME_S, { slew: 0, hoist: -2 });
   }
@@ -54,6 +71,7 @@ test('poza podporami ładunku nie da się opuścić na ziemię', () => {
 
 test('nisko opuszczony ładunek nie wyjeżdża poza podpory', () => {
   const crane = new CraneState();
+  crane.isLandingAllowed = true;
   crane.jumpTo(0.98);
   crane.loadBottomM = 3;
   for (let i = 0; i < 1000; i++) {

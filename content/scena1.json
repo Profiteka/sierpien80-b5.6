@@ -12,14 +12,14 @@
     {
       "id": "S1-1",
       "nazwa": "Początek zmiany",
-      "kwestie": ["L1-01"],
+      "przebieg": [{ "kwestia": "L1-01" }],
       "dalej_gdy": "uzyte_obie_dzwignie",
       "limit_s": 40
     },
     {
       "id": "S1-2",
       "nazwa": "Transport",
-      "kwestie": ["L1-02"],
+      "przebieg": [{ "kwestia": "L1-02" }],
       "polecenie": "L1-02",
       "dalej_gdy": "ladunek_w_polowie_drogi",
       "limit_s": 60
@@ -27,7 +27,13 @@
     {
       "id": "S1-3",
       "nazwa": "Stocznia staje",
-      "kwestie": ["L1-03", "L1-04", "L1-05"],
+      "przebieg": [
+        { "kwestia": "L1-03" },
+        { "zdarzenie": "syrena", "po_s": 3 },
+        { "kwestia": "L1-04", "po_s": 5 },
+        { "kwestia": "L1-05", "po_s": 2 },
+        { "zdarzenie": "glos_z_glosnikow", "po_s": 4 }
+      ],
       "polecenie": "L1-05",
       "dalej_gdy": "ladunek_na_podporach",
       "limit_s": 75
@@ -35,50 +41,129 @@
     {
       "id": "S1-4",
       "nazwa": "Pochód",
-      "kwestie": ["L1-06", "L1-07"]
+      "przebieg": [
+        { "kwestia": "L1-06", "po_s": 2 },
+        { "kwestia": "L1-07", "po_s": 16 },
+        { "po_s": 5 }
+      ],
+      "dalej_gdy": "koniec_przebiegu"
     },
     {
       "id": "S1-5",
       "nazwa": "Plansza",
-      "kwestie": []
+      "przebieg": []
     }
   ],
   "przestrzen": {
     "opis": "Metry i stopnie. Środek układu to oś żurawia na ziemi. Oś Y w górę, −Z prowadzi do bramy, +X w prawo. Kąt liczymy od kierunku bramy, dodatni w lewo.",
     "ladunek": { "dlugosc_m": 10, "szerokosc_m": 6, "wysokosc_m": 4 },
-    "plac": { "promien_m": 28, "kat_deg": 55, "spod_ladunku_m": 11 },
-    "podpory": { "promien_m": 30, "kat_deg": -55, "wysokosc_m": 1.6 },
+    "plac": { "promien_m": 28, "kat_deg": 33, "spod_ladunku_m": 11 },
+    "podpory": { "promien_m": 30, "kat_deg": -33, "wysokosc_m": 1.6 },
     "tolerancja": { "polozenie_m": 1.5, "kat_deg": 10 },
     "hale": [
       { "x_m": -98, "z_m": -15, "szerokosc_m": 36, "wysokosc_m": 14, "dlugosc_m": 58 },
       { "x_m": -98, "z_m": -85, "szerokosc_m": 36, "wysokosc_m": 14, "dlugosc_m": 58 },
       { "x_m": -98, "z_m": -155, "szerokosc_m": 36, "wysokosc_m": 14, "dlugosc_m": 58 },
-      { "x_m": -34, "z_m": -162, "szerokosc_m": 34, "wysokosc_m": 11, "dlugosc_m": 84 },
-      { "x_m": 34, "z_m": -162, "szerokosc_m": 34, "wysokosc_m": 11, "dlugosc_m": 84 }
+      { "x_m": -46, "z_m": -138, "szerokosc_m": 32, "wysokosc_m": 9, "dlugosc_m": 76 },
+      { "x_m": 42, "z_m": -145, "szerokosc_m": 26, "wysokosc_m": 9, "dlugosc_m": 66 }
     ],
+    "droga": { "szerokosc_m": 14, "od_z_m": -40, "do_z_m": -190 },
+    "plac_przy_bramie": { "od_z_m": -188, "do_z_m": -249, "szerokosc_m": 108 },
     "brama": { "z_m": -250, "szerokosc_m": 8, "wysokosc_m": 3 },
-    "nabrzeze": { "od_osi_m": 136, "kat_deg": -55, "bok_x_m": 60 },
-    "zuraw_z_syrena": { "promien_m": 118, "kat_deg": -43, "obrot_deg": 150 },
-    "drugi_zuraw": { "promien_m": 128, "kat_deg": -92, "obrot_deg": 40 },
-    "slonce": { "kat_deg": -46, "wysokosc_deg": 5 }
+    "nabrzeze": { "od_osi_m": 136, "kat_deg": -33, "bok_x_m": 76 },
+    "zuraw_z_syrena": { "promien_m": 118, "kat_deg": -55, "obrot_deg": 118, "wysokosc_syreny_m": 31 },
+    "drugi_zuraw": { "promien_m": 94, "kat_deg": -21, "obrot_deg": -62 },
+    "glosnik": { "x_m": -10, "z_m": -60, "wysokosc_m": 8 },
+    "slonce": { "kat_deg": -30, "wysokosc_deg": 5 }
   },
   "kabina": {
-    "opis": "Układ gracza: środek podłogi pod jego głową, −Z na wprost.",
+    "opis": "Układ gracza: środek podłogi pod jego głową, −Z na wprost, w stronę bramy. Kabina się nie obraca. Kąty liczymy od oczu gracza.",
     "podloga_nad_ziemia_m": 31.2,
     "przed_osia_zurawia_m": 3,
-    "dzwignia_obrotu_m": [-0.38, 0.6, -0.42],
-    "dzwignia_haka_m": [0.38, 0.6, -0.42],
-    "napisy_m": [0, 0.87, -1.24],
-    "pomiary_m": [-0.8, 1.2, -0.34]
+    "dzwignia_obrotu_m": [-0.39, 0.6, -0.26],
+    "dzwignia_haka_m": [0.39, 0.6, -0.26],
+    "wyjscie_m": [0.98, 1.2, 0.02],
+    "pomiary_m": [-0.98, 1.22, -0.02]
   },
   "zuraw": {
-    "opis": "Każda dźwignia ma dwa biegi. Prędkość na biegu jest stała, bez rozpędzania. Blisko podpór działa tylko pierwszy bieg obrotu.",
-    "obrot_deg_s": [3, 7],
-    "hak_m_s": [0.7, 1.8],
-    "zakres_obrotu_deg": [-65, 65],
-    "wolno_przy_podporach_deg": 8,
+    "opis": "Każda dźwignia ma dwa biegi. Prędkość na biegu jest stała, bez rozpędzania. Blisko podpór działa tylko pierwszy bieg obrotu. Pomoc sceny pracuje szybciej niż gracz.",
+    "obrot_deg_s": [1, 2],
+    "hak_m_s": [0.45, 0.9],
+    "pomoc_obrot_deg_s": [2, 4.5],
+    "pomoc_hak_m_s": [0.8, 1.6],
+    "zakres_obrotu_deg": [-45, 45],
+    "zakres_nauki_deg": [16, 45],
+    "wolno_przy_podporach_deg": 6,
     "spod_ladunku_max_m": 14,
     "spod_ladunku_min_m": 6
+  },
+  "ludzie": {
+    "opis": "Metry od osi żurawia. „praca” to mlot, spawanie albo pomoc. Kto stoi na rusztowaniu, ma „podloga_m” i nie schodzi. „szerokosc_m” to rozrzut ludzi wokół miejsca.",
+    "sygnalista": { "x_m": -4.9, "z_m": -33.5, "wzrost_wzgledem_innych": 1.5 },
+    "stanowiska": [
+      { "x_m": -40, "z_m": -57, "liczba": 5, "praca": "mlot" },
+      { "x_m": -13, "z_m": -72.5, "liczba": 4, "praca": "mlot" },
+      { "x_m": 12.5, "z_m": -86.5, "liczba": 4, "praca": "mlot" },
+      { "x_m": -34, "z_m": -73, "liczba": 5, "praca": "spawanie" },
+      { "x_m": -56, "z_m": -50, "liczba": 5, "praca": "spawanie" },
+      { "x_m": 14, "z_m": -59, "liczba": 3, "praca": "pomoc" },
+      { "x_m": -19, "z_m": -36, "liczba": 4, "praca": "mlot" },
+      { "x_m": -17, "z_m": -112, "liczba": 5, "praca": "mlot" },
+      { "x_m": 18, "z_m": -122, "liczba": 5, "praca": "spawanie" },
+      { "x_m": -18, "z_m": -150, "liczba": 5, "praca": "pomoc" },
+      { "x_m": 17, "z_m": -160, "liczba": 4, "praca": "mlot" },
+      { "x_m": 34, "z_m": -51, "liczba": 4, "praca": "spawanie" },
+      { "x_m": 45.5, "z_m": -69, "liczba": 4, "praca": "mlot" },
+      { "x_m": -72, "z_m": -38, "liczba": 4, "praca": "pomoc" },
+      { "x_m": -72, "z_m": -92, "liczba": 4, "praca": "mlot" },
+      { "x_m": 47.6, "z_m": -52.8, "liczba": 3, "praca": "mlot", "podloga_m": 6.9, "szerokosc_m": 0.5 },
+      { "x_m": 58.5, "z_m": -69.6, "liczba": 3, "praca": "spawanie", "podloga_m": 11.1, "szerokosc_m": 0.5 }
+    ],
+    "wrota_hal": [
+      { "x_m": -31.5, "z_m": -119 },
+      { "x_m": -31.5, "z_m": -138 },
+      { "x_m": -31.5, "z_m": -157 },
+      { "x_m": 30.5, "z_m": -126 },
+      { "x_m": 30.5, "z_m": -145 },
+      { "x_m": 30.5, "z_m": -164 },
+      { "x_m": -81.5, "z_m": -27 },
+      { "x_m": -81.5, "z_m": -85 }
+    ],
+    "grupy": [
+      { "x_m": -14, "z_m": -52 },
+      { "x_m": -27, "z_m": -63 },
+      { "x_m": 15, "z_m": -71 },
+      { "x_m": 26, "z_m": -56 },
+      { "x_m": -21, "z_m": -98 },
+      { "x_m": 20, "z_m": -108 },
+      { "x_m": -19, "z_m": -131 },
+      { "x_m": 18, "z_m": -140 },
+      { "x_m": -58, "z_m": -62 }
+    ],
+    "pochod": {
+      "liczba": 620,
+      "szerokosc_m": 11.5,
+      "czolo_z_m": -132,
+      "koniec_z_m": 14,
+      "tempo_m_s": 1.3,
+      "z_boku": 90
+    },
+    "tlum_na_placu": { "x_m": [-42, 52], "z_m": [-246, -190], "na_poczatku": 1100, "na_koncu": 3200, "przybywa_przez_s": 42 }
+  },
+  "dzwieki": {
+    "opis": "„wzmocnienie” mnoży głośność nagrania, a „od_s” i „do_s” wybierają jego fragment. „powtorz” przedłuża wycie syreny. „z_lewej” i „z_prawej” to miejsca w metrach od osi żurawia, z których dobiegają oba kanały. Mowa ma ok. −19 LUFS i jest najgłośniejsza.",
+    "nagrania": {
+      "praca": { "plik": "assets/audio/tlo/praca.mp3", "wzmocnienie": 0.75 },
+      "pochod": { "plik": "assets/audio/tlo/pochod.mp3", "wzmocnienie": 2.2 },
+      "syrena": {
+        "plik": "assets/audio/tlo/syrena.mp3",
+        "wzmocnienie": 1.8,
+        "powtorz": { "od_s": 3.5, "do_s": 4.7585, "razy": 4 }
+      },
+      "glos_z_glosnikow": { "plik": "assets/audio/tlo/glosnik.mp3", "wzmocnienie": 2, "od_s": 3.4, "do_s": 9.5 }
+    },
+    "praca": { "z_lewej": [-70, -50], "z_prawej": [45, -60], "cichnie_przez_s": 10 },
+    "pochod": { "z_lewej": [-14, -45], "z_prawej": [14, -45], "narasta_przez_s": 8, "przy_planszy": 0.5 }
   },
   "kwestie": [
     {

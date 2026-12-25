@@ -2,6 +2,8 @@ import scena1 from '../../../content/scena1.json' with { type: 'json' };
 
 export const SPACE = scena1.przestrzen;
 export const CAB = scena1.kabina;
+/** Punkt na ziemi pod osią żurawia, od którego liczymy położenia w stoczni, w układzie gracza. */
+export const YARD_ORIGIN_M = [0, -CAB.podloga_nad_ziemia_m, CAB.przed_osia_zurawia_m] as const;
 const CRANE = scena1.zuraw;
 
 /** Bieg dźwigni: 0 to postój, 1 wolno, 2 szybciej. Znak podaje kierunek. */
@@ -16,7 +18,19 @@ export interface CraneCommand {
 
 export const STANDSTILL: CraneCommand = { slew: 0, hoist: 0 };
 
+/** Droga ładunku, od której zaczyna się etap „Stocznia staje”. */
+export const HALFWAY = 0.5;
+
 const { plac: YARD, podpory: SUPPORTS, tolerancja: TOLERANCE } = SPACE;
+
+/** Prędkości na pierwszym i drugim biegu. */
+interface Speeds {
+  slewDegS: readonly number[];
+  hoistMS: readonly number[];
+}
+
+const PLAYER_SPEEDS: Speeds = { slewDegS: CRANE.obrot_deg_s, hoistMS: CRANE.hak_m_s };
+const HELP_SPEEDS: Speeds = { slewDegS: CRANE.pomoc_obrot_deg_s, hoistMS: CRANE.pomoc_hak_m_s };
 
 /** Pomoc sceny ustawia ładunek dokładniej, niż wymaga zaliczenie. */
 const HELP_TOLERANCE_DEG = 0.5;
@@ -37,6 +51,10 @@ export class CraneState {
   slewDeg = YARD.kat_deg;
   /** Wysokość spodu ładunku nad ziemią. */
   loadBottomM = YARD.spod_ladunku_m;
+  /** Zakres obrotu w stopniach. W nauce dźwigni jest węższy, żeby ładunek nie odjechał z placu. */
+  slewRangeDeg: readonly number[] = CRANE.zakres_obrotu_deg;
+  /** Czy ładunek wolno już postawić. Wcześniej zatrzymuje się na bezpiecznej wysokości. */
+  isLandingAllowed = false;
   /** Ruch w ostatniej klatce. Na krańcu zakresu żuraw stoi, choć dźwignia jest wychylona. */
   motion: CraneCommand = STANDSTILL;
 
@@ -72,21 +90,23 @@ export class CraneState {
     }
   }
 
-  update(deltaS: number, command: CraneCommand): void {
+  /** @param isHelping czy żurawiem steruje pomoc sceny, szybsza niż gracz */
+  update(deltaS: number, command: CraneCommand, isHelping = false): void {
     if (this.isPlaced) {
       this.motion = STANDSTILL;
       return;
     }
+    const { slewDegS, hoistMS } = isHelping ? HELP_SPEEDS : PLAYER_SPEEDS;
     const { slewDeg, loadBottomM } = this;
     const slew = this.limitSlew(command.slew);
     // Nisko opuszczony ładunek nie może wyjechać poza podpory.
     const [minDeg, maxDeg] = this.isBelowSafeHeight
       ? [SUPPORTS.kat_deg - TOLERANCE_DEG, SUPPORTS.kat_deg + TOLERANCE_DEG]
-      : CRANE.zakres_obrotu_deg;
-    this.slewDeg = clamp(this.slewDeg + speed(CRANE.obrot_deg_s, slew) * deltaS, minDeg, maxDeg);
+      : this.slewRangeDeg;
+    this.slewDeg = clamp(this.slewDeg + speed(slewDegS, slew) * deltaS, minDeg, maxDeg);
     this.loadBottomM = clamp(
-      this.loadBottomM + speed(CRANE.hak_m_s, command.hoist) * deltaS,
-      this.isAligned ? SUPPORTS.wysokosc_m : CRANE.spod_ladunku_min_m,
+      this.loadBottomM + speed(hoistMS, command.hoist) * deltaS,
+      this.isAligned && this.isLandingAllowed ? SUPPORTS.wysokosc_m : CRANE.spod_ladunku_min_m,
       CRANE.spod_ladunku_max_m,
     );
     this.motion = {
@@ -108,8 +128,8 @@ export class CraneState {
 
   /** Czas, którego pomoc sceny potrzebuje, żeby odłożyć ładunek. */
   get secondsToPlace(): number {
-    const [slowDegS, fastDegS] = CRANE.obrot_deg_s;
-    const [slowMS, fastMS] = CRANE.hak_m_s;
+    const [slowDegS, fastDegS] = HELP_SPEEDS.slewDegS;
+    const [slowMS, fastMS] = HELP_SPEEDS.hoistMS;
     const slowDeg = CRANE.wolno_przy_podporach_deg;
     const missingDeg = Math.abs(this.missingDeg);
     const heightM = this.loadBottomM - SUPPORTS.wysokosc_m;
@@ -136,7 +156,7 @@ export class CraneState {
   }
 }
 
-function speed(gears: number[], gear: Gear): number {
+function speed(gears: readonly number[], gear: Gear): number {
   return gear === 0 ? 0 : Math.sign(gear) * gears[Math.abs(gear) - 1];
 }
 

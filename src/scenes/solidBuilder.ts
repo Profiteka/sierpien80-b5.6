@@ -13,6 +13,7 @@ import {
   Vector3,
 } from '@iwsdk/core';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { convexHull } from './convexHull.ts';
 
 export type Point2 = readonly [number, number];
 export type Point3 = readonly [number, number, number];
@@ -77,6 +78,22 @@ export class SolidBuilder {
     ]);
     geometry.rotateX(-Math.PI / 2);
     return this.add(geometry, new Matrix4().makeTranslation(0, topM - thicknessM, 0), color);
+  }
+
+  /**
+   * Obrysy cieni, które bryły rzucają na ziemię, gdy światło biegnie w podanym kierunku: po jednym na bryłę.
+   * Kierunek prosto w dół daje obrysy samych brył. Wywołaj przed złożeniem siatki.
+   */
+  castShadows([dx, dy, dz]: Point3): Point2[][] {
+    return this.parts.map((part) => {
+      const position = part.getAttribute('position');
+      return convexHull(
+        Array.from({ length: position.count }, (_, i) => {
+          const reach = Math.max(0, position.getY(i)) / -dy;
+          return [position.getX(i) + dx * reach, position.getZ(i) + dz * reach] as const;
+        }),
+      );
+    });
   }
 
   build(): Mesh {

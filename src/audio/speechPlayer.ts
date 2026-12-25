@@ -1,8 +1,8 @@
 import type { VoiceLine } from '../content/scenes.ts';
 import type { AudioOutput } from './audioOutput.ts';
+import type { Recordings } from './recordings.ts';
 import { buildCues, estimateDuration, type SubtitleCue } from './subtitles.ts';
 
-const DECODE_SAMPLE_RATE = 48_000;
 /** Ostatni napis zostaje chwilę po głosie, żeby dało się go doczytać. */
 const LINGER_S = 1.2;
 
@@ -19,11 +19,12 @@ interface Playback {
  */
 export class SpeechPlayer {
   private readonly output: AudioOutput;
-  private readonly recordings = new Map<string, AudioBuffer>();
+  private readonly recordings: Recordings;
   private playback: Playback | null = null;
 
-  constructor(output: AudioOutput) {
+  constructor(output: AudioOutput, recordings: Recordings) {
     this.output = output;
+    this.recordings = recordings;
   }
 
   /** Czy ktoś właśnie mówi. Ostatni napis może zostać na tabliczce dłużej. */
@@ -31,35 +32,14 @@ export class SpeechPlayer {
     return this.playback !== null && this.elapsedS < this.playback.durationS;
   }
 
-  async preload(line: VoiceLine): Promise<void> {
-    if (this.recordings.has(line.id)) {
-      return;
-    }
-    try {
-      const response = await fetch(line.plik);
-      if (!response.ok) {
-        throw new Error(`HTTP ${response.status}`);
-      }
-      // Kontekst offline dekoduje dźwięk bez zgody użytkownika na odtwarzanie.
-      const decoder = new OfflineAudioContext(1, 1, DECODE_SAMPLE_RATE);
-      this.recordings.set(line.id, await decoder.decodeAudioData(await response.arrayBuffer()));
-    } catch (error) {
-      console.warn(`Brak nagrania ${line.id}. Kwestia będzie tylko w napisach.`, error);
-    }
-  }
-
   play(line: VoiceLine): void {
-    const { context } = this.output;
-    if (!context) {
-      return;
-    }
+    const { context, speech } = this.output;
     this.stop();
-    const recording = this.recordings.get(line.id);
+    const recording = this.recordings.get(line.plik);
     let source: AudioBufferSourceNode | null = null;
     if (recording) {
-      source = context.createBufferSource();
-      source.buffer = recording;
-      source.connect(context.destination);
+      source = new AudioBufferSourceNode(context, { buffer: recording });
+      source.connect(speech);
       source.start();
     }
     const durationS = recording?.duration ?? estimateDuration(line.tekst);
@@ -88,7 +68,7 @@ export class SpeechPlayer {
 
   /** Czas od początku kwestii, który gracz właśnie słyszy. Głośniki gogli grają z opóźnieniem. */
   private get elapsedS(): number {
-    const { currentTime, outputLatency } = this.output.context!;
+    const { currentTime, outputLatency } = this.output.context;
     return currentTime - (outputLatency || 0) - this.playback!.startedAt;
   }
 }

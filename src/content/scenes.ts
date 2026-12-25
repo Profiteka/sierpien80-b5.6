@@ -1,5 +1,6 @@
 import scena1 from '../../content/scena1.json' with { type: 'json' };
 import scena2 from '../../content/scena2.json' with { type: 'json' };
+import type { Repeat } from '../audio/splicing.ts';
 
 /** Kwestia mówiona: lektor, postać albo megafon. */
 export interface VoiceLine {
@@ -14,10 +15,18 @@ export interface VoiceLine {
   napisy_od_s?: number[];
 }
 
+/** Krok przebiegu etapu: kwestia do powiedzenia albo zdarzenie, które odgrywa scena. Bez nich to sama przerwa. */
+export interface ScriptStep {
+  kwestia?: string;
+  zdarzenie?: string;
+  /** Przerwa przed krokiem, liczona od końca poprzedniej kwestii. */
+  po_s?: number;
+}
+
 export interface Stage {
   id: string;
   nazwa: string;
-  kwestie: string[];
+  przebieg: ScriptStep[];
   /** Zdarzenie, po którym zaczyna się następny etap. */
   dalej_gdy?: string;
   /** Po tym czasie scena idzie dalej sama. */
@@ -31,6 +40,15 @@ export interface EndBoardSection {
   /** „lista” to punkty pod nagłówkiem, „w_wierszu” to tekst w jednym ciągu z nagłówkiem. */
   uklad: string;
   punkty: { tekst: string; podstawa: string[] }[];
+}
+
+/** Nagranie tła. „wzmocnienie” mnoży jego głośność, a „od_s” i „do_s” wybierają fragment. */
+export interface BackgroundRecording {
+  plik: string;
+  wzmocnienie: number;
+  od_s?: number;
+  do_s?: number;
+  powtorz?: Repeat;
 }
 
 /** Treść jednej sceny. Dane są w content/*.json, bo mają się przenieść do Unity i Unreal. */
@@ -47,6 +65,7 @@ export interface SceneContent {
   powtorka_po_s: number;
   etapy: Stage[];
   kwestie: VoiceLine[];
+  dzwieki?: { nagrania: Record<string, BackgroundRecording> };
   plansza: { sekcje: EndBoardSection[]; przyciski: string[] };
 }
 

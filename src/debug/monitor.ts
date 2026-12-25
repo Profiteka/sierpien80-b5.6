@@ -51,9 +51,10 @@ export class Monitor {
     if (frames === 0) {
       return [];
     }
+    const errors = this.errors.latest.reduce((sum, { count }) => sum + count, 0);
     return [
-      `Średnio ${format(averageFps, 1)} klatek na sekundę.`,
-      `Najgorszy 1%: ${format(worstFps, 1)}. Rysowanie: najwyżej ${format(this.drawCalls.max)}.`,
+      `Średnio ${format(averageFps, 1)} klatek na sekundę przy odświeżaniu ${this.frameRateHz ?? '–'} Hz.`,
+      `Najgorszy 1%: ${format(worstFps, 1)}. Rysowanie: najwyżej ${format(this.drawCalls.max)}. Błędy: ${errors || 'brak'}.`,
     ];
   }
 

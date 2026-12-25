@@ -1,31 +1,40 @@
-import { Group, type World } from '@iwsdk/core';
-import { CraneSounds } from '../../audio/craneSounds.ts';
+import { Group } from '@iwsdk/core';
 import { TEXT_DEG } from '../../config.ts';
 import { interfaceTexts } from '../../content/interface.ts';
 import { getScene } from '../../content/scenes.ts';
-import { PanelButton } from '../../ui/panelButton.ts';
+import { addEndBoard } from '../../ui/endBoard.ts';
+import { BUTTON_SECONDARY, PanelButton } from '../../ui/panelButton.ts';
 import { SubtitlePlate } from '../../ui/subtitlePlate.ts';
-import { displayStyle, INK_MUTED, PLATE, sizeForAngle, TextPanel, textStyle } from '../../ui/textPanel.ts';
+import { sizeForAngle } from '../../ui/textPanel.ts';
 import { HANDS, pulse } from '../../xr/haptics.ts';
 import type { SceneContext, VrScene } from '../scene.ts';
 import { createCab } from './cab.ts';
-import { CAB } from './craneState.ts';
+import { CraneSounds } from './craneSounds.ts';
+import { CAB, YARD_ORIGIN_M } from './craneState.ts';
 import { CraneStory, type StoryEvent } from './craneStory.ts';
 import { LeverDesk } from './leverDesk.ts';
+import { YardPeople } from './people/yardPeople.ts';
 import { Rigging } from './rigging.ts';
 import { TargetMark } from './targetMark.ts';
-import { createShipyard, DAWN_FOG } from './yard/shipyard.ts';
+import { DAWN_FOG } from './yard/dawn.ts';
+import { createShipyard } from './yard/shipyard.ts';
+import { YardSounds } from './yardSounds.ts';
 
 const content = getScene(1);
 const texts = interfaceTexts.zuraw;
 
-const PLATE_WIDTH_M = 1.3;
-const PLATE_TILT = -0.25;
-const BOARD = { distanceM: 1.35, heightM: 1.32 } as const;
+/**
+ * Tabliczka z napisami jest na wysokości wzroku gracza minus `pitchDeg` i wędruje w stronę ładunku,
+ * ale wolniej od niego. W czasie pochodu wisi nad horyzontem, żeby nie zasłaniać ludzi.
+ */
+const PLATE = { widthM: 1.1, distanceM: 1.2, pitchDeg: -13, processionPitchDeg: 7, followShare: 0.6 } as const;
+const BOARD_DISTANCE_M = 1.2;
+/** Zakres wysokości oczu, na jaki pozwala kabina: od niskiej osoby na krześle do stojącej. */
+const EYES_M = { min: 0.95, max: 1.7 } as const;
 
 /**
- * Scena 1: kabina żurawia o świcie. Kabina i gracz stoją w miejscu, a wokół osi żurawia obraca się
- * otoczenie. Gracz widzi to samo, co przy obrocie kabiny, i zawsze ma dźwignie pod ręką.
+ * Scena 1: kabina żurawia o świcie. Kabina i stocznia stoją w miejscu, a obraca się tylko wysięgnik
+ * z ładunkiem, więc oczy gracza nie widzą ruchu, którego nie czuje jego ciało.
  * Przebieg sceny prowadzi `CraneStory`, a ta klasa pokazuje go i odgrywa.
  */
 export class CraneScene implements VrScene {
@@ -36,35 +45,41 @@ export class CraneScene implements VrScene {
   private readonly story: CraneStory;
   private readonly sounds: CraneSounds;
   private readonly desk: LeverDesk;
-  private readonly surroundings = new Group();
   private readonly rigging = new Rigging();
   private readonly target = new TargetMark();
-  private readonly plate = new SubtitlePlate(
-    PLATE_WIDTH_M,
-    sizeForAngle(TEXT_DEG.subtitle, Math.hypot(CAB.napisy_m[1] - 1.2, CAB.napisy_m[2])),
-  );
+  private readonly people = new YardPeople();
+  private readonly yardSounds: YardSounds;
+  private readonly plate = new SubtitlePlate(PLATE.widthM, sizeForAngle(TEXT_DEG.subtitle, PLATE.distanceM));
+  private eyesM: number | null = null;
   private wasAligned: boolean;
   private wasPlaced: boolean;
 
   constructor(context: SceneContext) {
-    const { world, audio, startStage } = context;
+    const { world, audio, recordings, startStage, actions } = context;
     this.context = context;
     this.story = new CraneStory(startStage);
     this.wasAligned = this.story.crane.isAligned;
     this.wasPlaced = this.story.crane.isPlaced;
     this.sounds = new CraneSounds(audio);
+    this.yardSounds = new YardSounds(audio, recordings, this.people.hammers);
     this.desk = new LeverDesk(world);
 
-    const [x, y, z] = CAB.napisy_m;
-    this.plate.object.position.set(x, y, z);
-    this.plate.object.rotation.x = PLATE_TILT;
-    this.surroundings.position.set(0, -CAB.podloga_nad_ziemia_m, CAB.przed_osia_zurawia_m);
-    this.surroundings.add(createShipyard(), this.target.object);
-    levelRoot(world).add(createCab(), this.surroundings, this.rigging.object, this.desk.object, this.plate.object);
+    const yard = new Group();
+    yard.position.set(...YARD_ORIGIN_M);
+    yard.add(createShipyard(), this.target.object, this.people.object);
+    world.activeLevel.value.object3D!.add(createCab(), yard, this.rigging.object, this.desk.object, this.plate.object);
     world.scene.fog = DAWN_FOG;
 
+    const exit = new PanelButton(world, {
+      label: interfaceTexts.wyjscie,
+      textSizeM: sizeForAngle(TEXT_DEG.button, CAB.wyjscie_m[0]),
+      background: BUTTON_SECONDARY,
+      onSelect: actions.leaveVr,
+    });
+    exit.object.position.fromArray(CAB.wyjscie_m);
+    exit.object.rotation.y = -Math.PI / 2;
+
     this.showMotion(0);
-    this.beginStage();
   }
 
   get stageName(): string {
@@ -73,6 +88,9 @@ export class CraneScene implements VrScene {
 
   update(deltaS: number): void {
     const { story, context } = this;
+    if (this.eyesM === null) {
+      this.beginStage();
+    }
     const levers = this.desk.update(deltaS, story.hint, story.help);
     story.update(deltaS, levers, context.speech.isSpeaking).forEach((event) => this.react(event));
     this.confirmResults();
@@ -83,32 +101,41 @@ export class CraneScene implements VrScene {
   dispose(): void {
     this.context.speech.stop();
     this.sounds.dispose();
+    this.yardSounds.dispose();
     this.context.world.scene.fog = null;
   }
 
   private react(event: StoryEvent): void {
-    if (event === 'powtorz_polecenie') {
-      this.sayOpeningLine();
-    } else {
-      this.context.actions.blink(() => {
-        this.story.nextStage();
-        this.beginStage();
-      });
+    switch (event.kind) {
+      case 'line':
+        this.context.speech.play(content.kwestie.find(({ id }) => id === event.id)!);
+        break;
+      case 'cue':
+        this.yardSounds.play(event.name);
+        break;
+      case 'stageEnd':
+        this.context.actions.blink(() => {
+          this.story.nextStage();
+          this.beginStage();
+        });
     }
   }
 
+  /** Pierwsza klatka etapu. Obraz jest jeszcze ciemny, więc gracz nie widzi przestawiania tabliczek. */
   private beginStage(): void {
+    const { world, actions, measurements } = this.context;
+    const { min, max } = EYES_M;
+    this.eyesM = Math.min(max, Math.max(min, world.player.head.position.y));
+    this.people.beginStage(this.story.stage.id);
+    this.yardSounds.beginStage(this.story.stage.id);
     if (this.story.isOver) {
-      this.showEndBoard();
-    } else {
-      this.sayOpeningLine();
-    }
-  }
-
-  private sayOpeningLine(): void {
-    const line = content.kwestie.find(({ id }) => id === this.story.openingLine);
-    if (line) {
-      this.context.speech.play(line);
+      addEndBoard(world, {
+        content: content.plansza,
+        actions: [() => actions.goTo(2), () => actions.goTo(1)],
+        measurements: measurements(),
+        heightM: this.eyesM + 0.06,
+        distanceM: BOARD_DISTANCE_M,
+      });
     }
   }
 
@@ -126,46 +153,30 @@ export class CraneScene implements VrScene {
   }
 
   private showMotion(deltaS: number): void {
-    const { crane, stage, isOver } = this.story;
-    this.surroundings.rotation.y = (-crane.slewDeg * Math.PI) / 180;
+    const { crane, isTransporting, signal } = this.story;
     this.rigging.update(deltaS, crane);
-    this.target.update(deltaS, !isOver && !crane.isPlaced && stage.dalej_gdy !== 'uzyte_obie_dzwignie', crane.isAligned);
+    this.people.update(deltaS, signal).forEach((hammer) => this.yardSounds.strike(hammer));
+    this.target.update(deltaS, isTransporting, crane.isAligned);
     this.sounds.run(crane.motion.slew, crane.motion.hoist);
+    this.placePlate();
   }
 
-  /** Dalsze etapy powstają w następnym punkcie kontrolnym. Do tego czasu scena kończy się tutaj. */
-  private showEndBoard(): void {
-    const { world, actions } = this.context;
-    const { distanceM, heightM } = BOARD;
-    const { tytul, opis, powtorz, wyjscie } = texts.koniec;
-    const body = textStyle(sizeForAngle(TEXT_DEG.body, distanceM));
-    const board = new TextPanel({ widthM: 0.95, paddingM: 0.045, background: PLATE, align: 'center' }, [
-      { text: tytul, style: displayStyle(sizeForAngle(TEXT_DEG.title, distanceM)), spaceAfterM: 0.012 },
-      { text: opis, style: body, spaceAfterM: 0.012 },
-      ...this.context.measurements().map((text) => ({ text, style: { ...body, color: INK_MUTED } })),
-    ]);
-    board.mesh.position.set(0, heightM, -distanceM);
-    levelRoot(world).add(board.mesh);
-
-    const size = { widthM: 0.465, heightM: 0.095, textSizeM: sizeForAngle(TEXT_DEG.button, distanceM) };
-    const buttonY = heightM - board.heightM / 2 - 0.07;
-    const again = new PanelButton(world, {
-      ...size,
-      label: powtorz,
-      background: '#b8431b',
-      onSelect: () => actions.goTo(1),
-    });
-    const leave = new PanelButton(world, {
-      ...size,
-      label: wyjscie,
-      background: '#2f5a72',
-      onSelect: actions.leaveVr,
-    });
-    again.object.position.set(-0.243, buttonY, -distanceM + 0.02);
-    leave.object.position.set(0.243, buttonY, -distanceM + 0.02);
+  private placePlate(): void {
+    const { crane, stage } = this.story;
+    const isLookingFar = stage.dalej_gdy === 'koniec_przebiegu';
+    const yaw = isLookingFar ? 0 : radians(crane.slewDeg * PLATE.followShare);
+    const pitch = radians(isLookingFar ? PLATE.processionPitchDeg : PLATE.pitchDeg);
+    const forwardM = PLATE.distanceM * Math.cos(pitch);
+    const { object } = this.plate;
+    object.position.set(
+      -Math.sin(yaw) * forwardM,
+      (this.eyesM ?? EYES_M.min) + PLATE.distanceM * Math.sin(pitch),
+      -Math.cos(yaw) * forwardM,
+    );
+    object.rotation.set(pitch, yaw, 0, 'YXZ');
   }
 }
 
-function levelRoot(world: World) {
-  return world.activeLevel.value.object3D!;
+function radians(degrees: number): number {
+  return (degrees * Math.PI) / 180;
 }

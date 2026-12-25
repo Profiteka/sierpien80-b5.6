@@ -32,12 +32,12 @@ export class StageClock {
   }
 
   /**
-   * Dodaje czas. Czas bez postępu nie płynie, gdy ktoś mówi.
+   * Dodaje czas. Czas bez postępu nie płynie, gdy ktoś mówi albo dopiero powie, co robić.
    * Zwraca `true` w chwili, w której trzeba powtórzyć polecenie.
    */
-  update(deltaS: number, someoneSpeaks: boolean): boolean {
+  update(deltaS: number, isPlayerListening: boolean): boolean {
     this.elapsedS += deltaS;
-    if (!someoneSpeaks) {
+    if (!isPlayerListening) {
       this.idleS += deltaS;
     }
     const isRepeatDue = !this.repeated && this.idleS >= this.content.powtorka_po_s;

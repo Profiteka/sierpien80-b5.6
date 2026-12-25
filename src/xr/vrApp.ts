@@ -1,7 +1,8 @@
 import { ReferenceSpaceType, SessionMode, VisibilityState, World } from '@iwsdk/core';
 import { AudioOutput } from '../audio/audioOutput.ts';
+import { Recordings } from '../audio/recordings.ts';
 import { SpeechPlayer } from '../audio/speechPlayer.ts';
-import { FOVEATION, FRAME_RATES_HZ, VIEW_RANGE_M } from '../config.ts';
+import { FOVEATION, FRAME_RATES_HZ, IS_TEST_VERSION, VIEW_RANGE_M } from '../config.ts';
 import { getScene, SCENE_NUMBERS, type SceneNumber } from '../content/scenes.ts';
 import { DebugPanel } from '../debug/debugPanel.ts';
 import type { ErrorLog } from '../debug/errorLog.ts';
@@ -37,13 +38,15 @@ export class VrApp {
   readonly monitor: Monitor;
 
   private readonly world: World;
-  private readonly audio: AudioOutput;
-  private readonly speech: SpeechPlayer;
+  private readonly recordings: Recordings;
   private readonly options: VrAppOptions;
   private readonly fade: ScreenFade;
   private readonly director: SceneDirector;
   private readonly debugPanel: DebugPanel | null;
   private readonly frameRateGuard = new FrameRateGuard();
+  /** Dźwięk powstaje przy pierwszym wejściu do VR, bo wcześniej przeglądarka nie pozwala grać. */
+  private audio: AudioOutput | null = null;
+  private speech: SpeechPlayer | null = null;
   private chosenScene: SceneNumber = 1;
   private startStage: string | null;
   private inVr = false;
@@ -62,25 +65,27 @@ export class VrApp {
     // Poza VR nie ma czego rysować: gracz widzi zwykłą stronę.
     world.renderMode = 'on-demand';
 
-    const audio = new AudioOutput();
-    const speech = new SpeechPlayer(audio);
+    const recordings = new Recordings();
+    const scenes = SCENE_NUMBERS.map(getScene);
     await reportProgress(
       [
         useNeutralControllers(world),
         loadFonts(),
-        ...SCENE_NUMBERS.map((number) => speech.preload(getScene(number).kwestie[0])),
+        ...scenes.map(({ kwestie: [firstLine] }) => recordings.load(firstLine.plik)),
       ],
       options.onProgress,
     );
     // Pozostałe nagrania wczytują się w tle, gdy gracz jest jeszcze na ekranie startowym.
-    SCENE_NUMBERS.flatMap((number) => getScene(number).kwestie).forEach((line) => void speech.preload(line));
-    return new VrApp(world, audio, speech, options);
+    for (const { kwestie, dzwieki } of scenes) {
+      const background = Object.values(dzwieki?.nagrania ?? {});
+      [...kwestie, ...background].forEach(({ plik }) => void recordings.load(plik));
+    }
+    return new VrApp(world, recordings, options);
   }
 
-  private constructor(world: World, audio: AudioOutput, speech: SpeechPlayer, options: VrAppOptions) {
+  private constructor(world: World, recordings: Recordings, options: VrAppOptions) {
     this.world = world;
-    this.audio = audio;
-    this.speech = speech;
+    this.recordings = recordings;
     this.options = options;
     this.startStage = options.startStage;
     this.fade = new ScreenFade(world.camera);
@@ -100,7 +105,9 @@ export class VrApp {
   async enter(scene: SceneNumber): Promise<void> {
     this.chosenScene = scene;
     this.fade.cover();
-    this.audio.unlock();
+    this.audio ??= new AudioOutput();
+    this.speech ??= new SpeechPlayer(this.audio, this.recordings);
+    this.audio.setPaused(false);
     this.world.launchXR();
     // Biblioteka nie zgłasza odmowy, więc sprawdzamy, czym skończyła się prośba o sesję.
     while (this.world.sessionRequestPending) {
@@ -117,11 +124,12 @@ export class VrApp {
     this.startStage = null;
     const context = {
       world: this.world,
-      audio: this.audio,
-      speech: this.speech,
+      audio: this.audio!,
+      recordings: this.recordings,
+      speech: this.speech!,
       actions,
       startStage,
-      measurements: () => (this.options.debug ? this.monitor.summary() : []),
+      measurements: () => (IS_TEST_VERSION ? this.monitor.summary() : []),
     };
     return number === 1 ? new CraneScene(context) : new TestScene(context, number);
   }
@@ -136,7 +144,7 @@ export class VrApp {
         this.end();
       }
     }
-    this.audio.setPaused(state !== VisibilityState.Visible);
+    this.audio?.setPaused(state !== VisibilityState.Visible);
   }
 
   private begin(): void {
@@ -172,6 +180,7 @@ export class VrApp {
       return;
     }
     this.director.update(deltaS);
+    this.audio?.update(this.world.player.head, this.speech!.isSpeaking);
     const stage = this.director.runningStage;
     if (stage === null) {
       this.monitor.skip();

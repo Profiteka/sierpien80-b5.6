@@ -1,29 +1,28 @@
 /** Scena 1 w emulatorze gogli: gracz uczy się dźwigni, przenosi ładunek z placu i stawia go na podporach. */
+import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { getScene } from '../../src/content/scenes.ts';
 import { CAB } from '../../src/scenes/crane/craneState.ts';
-import { EmulatedApp, type Place } from './emulator.ts';
+import { EmulatedApp, type EmulatedWindow, type Place, SEATED, STAGE_MS } from './emulator.ts';
 
-/** Siedzi przodem do sceny w środku pokoju, więc miejsca w scenie i w pokoju są te same. */
-const SEATED = { xM: 0, zM: 0, yawDeg: 0, eyesM: 1.2, handsM: 0.75 };
+declare const window: EmulatedWindow;
+
 /** Wysokość gałki nad pulpitem. */
 const KNOB_M = 0.2;
 const PUSH_M = 0.1;
-const STAGE_MS = 40_000;
 
-test('scena 1 sterowana dźwigniami od początku do końca', async (t) => {
+test('gracz, który wykonuje polecenia, odkłada ładunek i widzi pochód', async (t) => {
   const app = await EmulatedApp.open(t, '?debug=1&scene=1', SEATED);
   await app.waitForStartPage();
   await app.enterVr();
   await app.waitForStage('S1-1');
-
   await app.turn('head', 0, -25);
 
   // Lewą dźwignię gracz chwyta z bliska.
   const [x, y, z] = CAB.dzwignia_obrotu_m;
-  const pushRight = () => app.moveHand('left', [x + PUSH_M, y + KNOB_M, z]);
   await app.moveHand('left', [x, y + KNOB_M, z]);
   await app.trigger('left', true);
-  await pushRight();
+  await app.moveHand('left', [x + PUSH_M, y + KNOB_M, z]);
   await app.page.waitForTimeout(1500);
   await app.screenshot('s1-1-lewa-dzwignia');
 
@@ -36,21 +35,26 @@ test('scena 1 sterowana dźwigniami od początku do końca', async (t) => {
   await app.trigger('right', true);
   await app.moveHand('right', [hand[0], hand[1], hand[2] - PUSH_M]);
   await app.waitForStage('S1-2', STAGE_MS);
-  await app.screenshot('s1-2');
+  await app.screenshot('s1-2-transport');
 
-  // Dalej trzyma obie. Ładunek zjeżdża na ziemię dopiero nad podporami.
+  // Dalej trzyma obie. Ładunek zjeżdża na ziemię dopiero nad podporami i po poleceniu lektora.
   await app.waitForStage('S1-3', STAGE_MS);
-  await app.page.waitForTimeout(9000);
-  await app.screenshot('s1-3-nad-podporami');
+  await app.page.waitForTimeout(12_000);
+  await app.screenshot('s1-3-stocznia-staje');
   await app.waitForStage('S1-4', STAGE_MS);
   await app.trigger('left', false);
   await app.trigger('right', false);
-  await app.turn('head', 0, 0);
-  await app.page.waitForTimeout(1000);
-  await app.screenshot('s1-4-koniec');
+  await app.turn('head', 0, -5);
+  await app.page.waitForTimeout(1500);
+  await app.screenshot('s1-4-pochod');
 
-  await app.pressAlong(0, 10, () => !('vr' in document.documentElement.dataset));
-  await app.waitForStartPage();
+  // Nagrania poznajemy po długości, bo w dźwięku są też odgłosy stoczni.
+  const played = await app.page.evaluate(() => window.playedS);
+  const heard = getScene(1).kwestie.filter(({ czas_s }) => played.some((length) => Math.abs(length - czas_s) < 0.1));
+  assert.deepEqual(
+    heard.map(({ id }) => id).slice(0, 5),
+    ['L1-01', 'L1-02', 'L1-03', 'L1-04', 'L1-05'],
+  );
   await app.checkNoProblems();
 });
 

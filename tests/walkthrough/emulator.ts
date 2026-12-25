@@ -10,8 +10,9 @@ export interface EmulatedWindow extends Window {
   headset: XRDevice;
   /** Kierunek, w którym zwrócony jest gracz, w stopniach. Względem niego celują kontrolery. */
   bodyYawDeg: number;
-  startedRecordings: number;
-  /** Kontekst dźwięku, w którym mówi lektor. */
+  /** Długości odtworzonych nagrań w sekundach, w kolejności. */
+  playedS: number[];
+  /** Kontekst, w którym gra dźwięk. */
   voice: BaseAudioContext;
 }
 declare const window: EmulatedWindow;
@@ -30,6 +31,20 @@ export interface Pose {
 }
 
 export const WAIT_MS = 10_000;
+/**
+ * Na długi etap sceny. Bez karty graficznej emulator rysuje kilka klatek na sekundę, a biblioteka
+ * liczy za klatkę najwyżej 0,1 s, więc czas sceny płynie wtedy wolniej niż prawdziwy.
+ */
+export const STAGE_MS = 150_000;
+
+/** Folder na zrzuty ekranu. Bez niego obraz jest mały, żeby przeglądarki działające naraz nie zwalniały. */
+const SCREENSHOTS = process.env.SCREENSHOTS;
+const VIEWPORT = SCREENSHOTS ? { width: 1000, height: 560 } : { width: 320, height: 180 };
+
+/** Gracz siedzi przodem do sceny w środku pokoju, więc miejsca w scenie i w pokoju są te same. */
+export const SEATED: Pose = { xM: 0, zM: 0, yawDeg: 0, eyesM: 1.2, handsM: 0.75 };
+/** Gracz zakłada gogle z boku pokoju i jest odwrócony. Scena i tak ma się ustawić przed nim. */
+export const TURNED_AWAY: Pose = { xM: 1.2, zM: 0.8, yawDeg: 100, eyesM: 1.65, handsM: 1.25 };
 
 /** Zbudowana aplikacja w przeglądarce z emulatorem gogli. Każdy test ma własną. */
 export class EmulatedApp {
@@ -47,7 +62,7 @@ export class EmulatedApp {
     });
     test.after(() => browser.close());
     // Lokalny serwer podglądu używa własnego, niepodpisanego certyfikatu.
-    const page = await browser.newPage({ viewport: { width: 1000, height: 560 }, ignoreHTTPSErrors: true });
+    const page = await browser.newPage({ viewport: VIEWPORT, ignoreHTTPSErrors: true });
     const address = server.resolvedUrls!.local[0];
     const app = new EmulatedApp(page, address);
     await page.addInitScript({ path: 'node_modules/iwer/build/iwer.min.js' });
@@ -142,12 +157,11 @@ export class EmulatedApp {
     await this.page.waitForFunction(isDone, undefined, { timeout: 5000 });
   }
 
-  /** Zapisuje obraz do katalogu ze zmiennej SCREENSHOTS. Bez niej nic nie robi. */
+  /** Zapisuje obraz do folderu ze zmiennej SCREENSHOTS. Bez niej nic nie robi. */
   async screenshot(name: string): Promise<void> {
-    const directory = process.env.SCREENSHOTS;
-    if (directory) {
-      mkdirSync(directory, { recursive: true });
-      await this.page.screenshot({ path: join(directory, `${name}.png`) });
+    if (SCREENSHOTS) {
+      mkdirSync(SCREENSHOTS, { recursive: true });
+      await this.page.screenshot({ path: join(SCREENSHOTS, `${name}.png`) });
     }
   }
 
@@ -189,10 +203,10 @@ function putOnHeadset(pose: Pose): void {
   window.headset = headset;
   window.bodyYawDeg = pose.yawDeg;
 
-  window.startedRecordings = 0;
+  window.playedS = [];
   const start = AudioBufferSourceNode.prototype.start;
   AudioBufferSourceNode.prototype.start = function (...when) {
-    window.startedRecordings++;
+    window.playedS.push(this.buffer!.duration);
     window.voice = this.context;
     start.apply(this, when);
   };

@@ -1,5 +1,6 @@
 import type { World } from '@iwsdk/core';
 import type { AudioOutput } from '../audio/audioOutput.ts';
+import type { Recordings } from '../audio/recordings.ts';
 import type { SpeechPlayer } from '../audio/speechPlayer.ts';
 import type { SceneNumber } from '../content/scenes.ts';
 import type { PlayerStart } from '../xr/playerStart.ts';
@@ -27,10 +28,11 @@ export interface SceneActions {
 export interface SceneContext {
   world: World;
   audio: AudioOutput;
+  recordings: Recordings;
   speech: SpeechPlayer;
   actions: SceneActions;
   /** Etap z adresu `?skip=`, od którego scena ma zacząć. */
   startStage: string | null;
-  /** Wiersze z wynikiem pomiarów na planszę końcową. Poza trybem diagnostycznym pusto. */
+  /** Wiersze z wynikiem pomiarów pod planszę końcową. W wersji do oceny pusto. */
   measurements(): string[];
 }
