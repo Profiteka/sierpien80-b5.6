@@ -1,7 +1,7 @@
 /** Scena 1, gdy gracz nic nie robi. Każdy etap ma sam dojść do następnego. Limity co do sekundy sprawdza test jednostkowy. */
 import { test } from 'node:test';
 import { getScene } from '../../src/content/scenes.ts';
-import { EmulatedApp, SEATED, STAGE_MS } from './emulator.ts';
+import { EmulatedApp, SEATED } from './emulator.ts';
 
 test('scena idzie dalej bez gracza', { concurrency: true }, async (t) => {
   const { etapy } = getScene(1);
@@ -12,7 +12,7 @@ test('scena idzie dalej bez gracza', { concurrency: true }, async (t) => {
         await app.waitForStartPage();
         await app.enterVr();
         await app.waitForStage(id);
-        await app.waitForStage(etapy[index + 1].id, STAGE_MS);
+        await app.playUntilStage(etapy[index + 1].id);
         await app.checkNoProblems();
       }),
     ),

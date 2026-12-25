@@ -14,6 +14,8 @@ export interface EmulatedWindow extends Window {
   playedS: number[];
   /** Kontekst, w którym gra dźwięk. */
   voice: BaseAudioContext;
+  /** Scena działa, ale nic nie jest rysowane. */
+  skipsDrawing: boolean;
 }
 declare const window: EmulatedWindow;
 declare const IWER: typeof import('iwer');
@@ -31,11 +33,8 @@ export interface Pose {
 }
 
 export const WAIT_MS = 10_000;
-/**
- * Na długi etap sceny. Bez karty graficznej emulator rysuje kilka klatek na sekundę, a biblioteka
- * liczy za klatkę najwyżej 0,1 s, więc czas sceny płynie wtedy wolniej niż prawdziwy.
- */
-export const STAGE_MS = 150_000;
+/** Najdłuższy etap sceny trwa 75 s. */
+const STAGE_MS = 120_000;
 
 /** Folder na zrzuty ekranu. Bez niego obraz jest mały, żeby przeglądarki działające naraz nie zwalniały. */
 const SCREENSHOTS = process.env.SCREENSHOTS;
@@ -99,6 +98,17 @@ export class EmulatedApp {
     });
   }
 
+  /**
+   * Gra scenę aż do podanego etapu i do tego czasu nic nie rysuje. Bez karty graficznej rysowanie
+   * tłumu trwa tak długo, że czas sceny płynąłby kilka razy wolniej niż prawdziwy.
+   */
+  async playUntilStage(stage: string): Promise<void> {
+    await this.page.evaluate(() => void (window.skipsDrawing = true));
+    await this.waitForStage(stage, STAGE_MS);
+    await this.page.evaluate(() => void (window.skipsDrawing = false));
+    await this.waitForFrames();
+  }
+
   async waitForStartPage(): Promise<void> {
     await this.page.locator('html:not([data-vr])').waitFor({ state: 'attached', timeout: WAIT_MS });
     await this.page.getByRole('button', { name: 'Wejdź do VR' }).waitFor({ timeout: WAIT_MS });
@@ -157,9 +167,10 @@ export class EmulatedApp {
     await this.page.waitForFunction(isDone, undefined, { timeout: 5000 });
   }
 
-  /** Zapisuje obraz do folderu ze zmiennej SCREENSHOTS. Bez niej nic nie robi. */
-  async screenshot(name: string): Promise<void> {
+  /** Po podanym czasie zapisuje obraz do folderu ze zmiennej SCREENSHOTS. Bez niej nic nie robi. */
+  async screenshot(name: string, afterMs = 0): Promise<void> {
     if (SCREENSHOTS) {
+      await this.page.waitForTimeout(afterMs);
       mkdirSync(SCREENSHOTS, { recursive: true });
       await this.page.screenshot({ path: join(SCREENSHOTS, `${name}.png`) });
     }
@@ -184,7 +195,7 @@ export class EmulatedApp {
   }
 }
 
-/** Działa na stronie, zanim ruszy aplikacja: podstawia emulator gogli i liczy odtworzone nagrania. */
+/** Działa na stronie, zanim ruszy aplikacja: podstawia emulator gogli, liczy nagrania i pozwala wyłączyć rysowanie. */
 function putOnHeadset(pose: Pose): void {
   const headset = new IWER.XRDevice(IWER.metaQuest3, { stereoEnabled: false, frameClearEnabled: false });
   headset.installRuntime({ forceInstall: true });
@@ -210,4 +221,15 @@ function putOnHeadset(pose: Pose): void {
     window.voice = this.context;
     start.apply(this, when);
   };
+
+  window.skipsDrawing = false;
+  const graphics = WebGL2RenderingContext.prototype as unknown as Record<string, (...values: number[]) => void>;
+  for (const name of ['drawArrays', 'drawElements', 'drawArraysInstanced', 'drawElementsInstanced']) {
+    const draw = graphics[name];
+    graphics[name] = function (...values) {
+      if (!window.skipsDrawing) {
+        draw.apply(this, values);
+      }
+    };
+  }
 }

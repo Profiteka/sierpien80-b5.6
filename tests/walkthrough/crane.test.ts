@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { getScene } from '../../src/content/scenes.ts';
 import { CAB } from '../../src/scenes/crane/craneState.ts';
-import { EmulatedApp, type EmulatedWindow, type Place, SEATED, STAGE_MS } from './emulator.ts';
+import { EmulatedApp, type EmulatedWindow, type Place, SEATED } from './emulator.ts';
 
 declare const window: EmulatedWindow;
 
@@ -23,8 +23,7 @@ test('gracz, który wykonuje polecenia, odkłada ładunek i widzi pochód', asyn
   await app.moveHand('left', [x, y + KNOB_M, z]);
   await app.trigger('left', true);
   await app.moveHand('left', [x + PUSH_M, y + KNOB_M, z]);
-  await app.page.waitForTimeout(1500);
-  await app.screenshot('s1-1-lewa-dzwignia');
+  await app.screenshot('s1-1-lewa-dzwignia', 1500);
 
   // Prawą chwyta z daleka promieniem.
   const hand: Place = [0.3, 1.05, 0];
@@ -34,19 +33,17 @@ test('gracz, który wykonuje polecenia, odkłada ładunek i widzi pochód', asyn
   await app.turn('right', degrees(Math.atan2(-dx, -dz)), degrees(Math.atan2(dy, Math.hypot(dx, dz))));
   await app.trigger('right', true);
   await app.moveHand('right', [hand[0], hand[1], hand[2] - PUSH_M]);
-  await app.waitForStage('S1-2', STAGE_MS);
+  await app.playUntilStage('S1-2');
   await app.screenshot('s1-2-transport');
 
   // Dalej trzyma obie. Ładunek zjeżdża na ziemię dopiero nad podporami i po poleceniu lektora.
-  await app.waitForStage('S1-3', STAGE_MS);
-  await app.page.waitForTimeout(12_000);
-  await app.screenshot('s1-3-stocznia-staje');
-  await app.waitForStage('S1-4', STAGE_MS);
+  await app.playUntilStage('S1-3');
+  await app.screenshot('s1-3-stocznia-staje', 12_000);
+  await app.playUntilStage('S1-4');
   await app.trigger('left', false);
   await app.trigger('right', false);
   await app.turn('head', 0, -5);
-  await app.page.waitForTimeout(1500);
-  await app.screenshot('s1-4-pochod');
+  await app.screenshot('s1-4-pochod', 1500);
 
   // Nagrania poznajemy po długości, bo w dźwięku są też odgłosy stoczni.
   const played = await app.page.evaluate(() => window.playedS);
