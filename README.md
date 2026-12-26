@@ -4,13 +4,13 @@ Aplikacja WebXR na gogle Meta Quest 3. Zwiedzający przez kilka minut jest uczes
 
 **Adres aplikacji: <https://profiteka.github.io/sierpien80-b5.6/>**
 
-Stan: punkt kontrolny K2. Scena 1 jest cała, od początku zmiany do planszy z faktami. Scena 2 otwiera na razie pustą scenę testową. Dalszą pracę opisuje [docs/PLAN.md](docs/PLAN.md).
+Stan: punkt kontrolny K3. Scena 1 jest gotowa i sprawdzona na goglach. Scenę 2 da się przejść od tłumu przed bramą do planszy z faktami. Brakuje w niej jeszcze kartek podawanych z rąk do rąk. Dalszą pracę opisuje [docs/PLAN.md](docs/PLAN.md).
 
 ## Uruchomienie w goglach
 
 1. Otwórz adres aplikacji w przeglądarce Meta Quest.
 2. Wybierz scenę i naciśnij „Wejdź do VR”. Jeśli przeglądarka zapyta o tryb VR, zgódź się.
-3. Weź do rąk oba kontrolery. Spust pod palcem wskazującym wybiera i chwyta. Scenę 1 najlepiej oglądać na siedząco.
+3. Weź do rąk oba kontrolery. Spust pod palcem wskazującym wybiera i chwyta. Scenę 1 najlepiej oglądać na siedząco, a scenę 2 na stojąco albo na siedząco.
 
 | Parametr adresu | Działanie |
 | --- | --- |
@@ -38,13 +38,13 @@ Otwórz adres `https://localhost:5173/`. Serwer używa własnego certyfikatu, wi
 | `npm run build` | Buduje aplikację do folderu `dist/` |
 | `npm run preview` | Pokazuje zbudowaną aplikację pod lokalnym adresem |
 | `npm run check` | Kontrola typów, testy jednostkowe i porównanie tekstów z `docs/pakiet/03_SCENY.md` znak po znaku |
-| `npm run test:walkthrough` | Przechodzi zbudowaną aplikację w emulatorze gogli: ekran startowy, menu gogli, scenę 1 z dźwigniami i bez gracza oraz planszę końcową. Trwa ok. 2 minut. Wymaga wcześniejszego `npm run build` i przeglądarki Chrome. Inną przeglądarkę wskazuje zmienna `CHROMIUM_PATH`, a folder na zrzuty ekranu `SCREENSHOTS` |
+| `npm run test:walkthrough` | Przechodzi zbudowaną aplikację w emulatorze gogli: ekran startowy, menu gogli, scenę 1 z dźwigniami, scenę 2 z pytaniami i paczką, obie sceny bez gracza oraz plansze końcowe. Trwa ok. 2 minut. Wymaga wcześniejszego `npm run build` i przeglądarki Chrome. Inną przeglądarkę wskazuje zmienna `CHROMIUM_PATH`, a folder na zrzuty ekranu `SCREENSHOTS` |
 | `npm run make:facts` | Odświeża tabelę tekstów w `docs/FAKTY_UZYTE.md` |
 | `npm run make:controllers` | Buduje od nowa modele kontrolerów |
 
 ## Wdrożenie
 
-Wdrożenie jest automatyczne. Każdy push do gałęzi `main` uruchamia [.github/workflows/wdrozenie.yml](.github/workflows/wdrozenie.yml): kontrole, budowanie, przejścia w emulatorze i publikację na GitHub Pages. Trwa to zwykle ok. 5 minut, bo emulator gra całą scenę. Gdy któraś kontrola nie przejdzie, pod adresem zostaje poprzednia wersja. Skrót wdrożonego commita widać w `?debug=1` jako „Kompilacja”.
+Wdrożenie jest automatyczne. Każdy push do gałęzi `main` uruchamia [.github/workflows/wdrozenie.yml](.github/workflows/wdrozenie.yml): kontrole, budowanie, przejścia w emulatorze i publikację na GitHub Pages. Trwa to zwykle ok. 5 minut, bo emulator gra obie sceny. Gdy któraś kontrola nie przejdzie, pod adresem zostaje poprzednia wersja. Skrót wdrożonego commita widać w `?debug=1` jako „Kompilacja”.
 
 W nowym repozytorium trzeba raz wybrać źródło: Settings → Pages → Build and deployment → Source: GitHub Actions. Aplikacja używa adresów względnych, więc działa pod każdą ścieżką. Zmiana nazwy repozytorium zmienia adres aplikacji, a poprzedni przestaje działać. Folder `dist/` można też położyć na dowolnym serwerze HTTPS.
 
@@ -55,10 +55,12 @@ content/            teksty, etapy, czasy i pozycje scen oraz teksty interfejsu
 src/main.ts         start aplikacji
 src/page/           ekran startowy
 src/xr/             sesja VR, kontrolery, drgania, ustawienie gracza, wygaszanie, odświeżanie
-src/scenes/         wymiana scen, automat etapów i scena testowa
+src/scenes/         wymiana scen, automat etapów i bryły wspólne dla obu scen
+src/scenes/people/  postacie obu scen: szkielet, ruchy, ubrania, narzędzia i rysowanie tłumu
 src/scenes/crane/   scena 1: przebieg, kabina, dźwignie, ruch żurawia, dźwięki, a w yard/ stocznia i w people/ ludzie
+src/scenes/gate/    scena 2: przebieg, brama i plac, wskazywanie, paczka, światło, dźwięki, a w people/ tłum, rozmówcy i brat
 src/ui/             tablice, przyciski, napisy, niebo i czcionki
-src/audio/          mowa z napisami, tła, dźwięki syntetyzowane i kierunek, z którego dobiegają
+src/audio/          mowa z napisami, tła, dźwięki syntetyzowane, megafon i kierunek, z którego dobiega dźwięk
 src/debug/          pomiary i nakładki diagnostyczne
 src/content/        odczyt plików z content/
 public/assets/      modele i nagrania

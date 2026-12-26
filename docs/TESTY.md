@@ -9,6 +9,7 @@ Polecenie `npm run check:texts` porównuje aplikację z dokumentacją znak po zn
 | 24.12.2026 | K0 | Tytuł aplikacji, 2 tytuły scen, 10 nazw etapów, 19 kwestii z rolami i podstawą, 2 plansze końcowe z przyciskami, 19 nagrań z czasem trwania | 0 |
 | 25.12.2026 | K1 | To samo co w K0 | 0 |
 | 25.12.2026 | K2 | To samo co w K0 | 0 |
+| 26.12.2026 | K3 | To samo co w K0. W aplikacji słychać i widać już wszystkie 19 kwestii i obie plansze | 0 |
 
 ## Kontrole bez gogli
 
@@ -34,6 +35,18 @@ Polecenie `npm run check:texts` porównuje aplikację z dokumentacją znak po zn
 | 25.12.2026 | K2 | Głośność na nagraniu z emulatora | lektor ok. −15 LUFS, syrena najwyżej −18, kroki pochodu ok. −26, głos z głośników ok. −27, odgłosy pracy ok. −30, cisza ok. −40 |
 | 25.12.2026 | K2 | Nagrania głosu z głośników i kroków pochodu sprawdzone automatyczną transkrypcją | brak rozpoznanych słów |
 | 25.12.2026 | K2 | Rozmiar aplikacji | 7,4 MB (limit 80 MB) |
+| 26.12.2026 | K3 | Kontrola typów i 72 testy jednostkowe. Nowe sprawdzają między innymi układ placu przed bramą, celowanie promieniem, przebieg sceny 2 i brzmienie młotów | zaliczone |
+| 26.12.2026 | K3 | Scena 2 w emulatorze Quest 3, na siedząco: pytanie do trzech osób prawą i lewą ręką, wezwanie, paczka podana lewą ręką. Dziesięć kwestii od L2-03 do L2-06 pada w kolejności z `03_SCENY.md` | zaliczone, konsola bez błędów |
+| 26.12.2026 | K3 | Scena 2 na stojąco: paczka przełożona do prawej ręki i podana bratu | zaliczone, konsola bez błędów |
+| 26.12.2026 | K3 | Obie sceny bez gracza: każdy z ośmiu etapów sam przechodzi do następnego | zaliczone, konsola bez błędów |
+| 26.12.2026 | K3 | Plansza sceny 2: „Zakończ” kończy VR, „Jeszcze raz” zaczyna od S2-1. „Dalej” na planszy sceny 1 otwiera scenę 2 | zaliczone, konsola bez błędów |
+| 26.12.2026 | K3 | Scena 1 po zmianie ludzi i młotów: dźwignie, transport, odłożenie ładunku, pochód | zaliczone, konsola bez błędów |
+| 26.12.2026 | K3 | Wywołania rysowania i trójkąty dla obu oczu razem, z tabliczką diagnostyczną. W goglach powinna wyjść połowa | scena 1: najwyżej 104 wywołania i 743 tys. trójkątów, scena 2: najwyżej 130 wywołań i 445 tys. trójkątów |
+| 26.12.2026 | K3 | Czas budowania sceny na komputerze, od przycisku do pierwszej klatki | ok. 1 s w każdej scenie, cały czas przy wygaszonym obrazie |
+| 26.12.2026 | K3 | Pamięć karty graficznej po pięciu wejściach do sceny 2 bez przeładowania strony | nie rośnie: za każdym razem 372 bufory i 8 tekstur |
+| 26.12.2026 | K3 | Głośność sceny 2 na nagraniu z emulatora | lektor ok. −16 LUFS, megafon ok. −15, szmer tłumu ok. −29. Megafon jest z lewej o 4 dB głośniejszy niż z prawej |
+| 26.12.2026 | K3 | Nagranie szmeru tłumu sprawdzone automatyczną transkrypcją | brak rozpoznanych słów |
+| 26.12.2026 | K3 | Rozmiar aplikacji | 8,1 MB (limit 80 MB) |
 
 Emulator nie mierzy płynności ani komfortu. Te wyniki wpisujemy tylko z prawdziwych gogli.
 
@@ -73,21 +86,37 @@ Wykonany 25 grudnia 2026 r. na Quest 3. Czas studenta: 10 minut. Samopoczucie po
 
 ## Test K2 w goglach
 
-Adres aplikacji z `README.md` z dopiskiem `?debug=1`. Czas: ok. 9 minut. Na siedząco, z oboma kontrolerami i dźwiękiem włączonym mniej więcej do połowy.
+Wykonany 26 grudnia 2026 r. na Quest 3. Czas studenta: 10 minut. Samopoczucie po pierwszym przejeździe: 0 w skali 0–10 (0 oznacza „jak przed testem”). Komunikaty błędów: brak.
 
 | Nr | Co zrobić | Oczekiwany wynik | Wynik |
 | --- | --- | --- | --- |
-| 1 | Otwórz adres, zostaw zaznaczoną scenę 1 i naciśnij „Wejdź do VR” | Siedzisz w kabinie o świcie. Na dole pracują ludzie, słychać młoty | |
-| 2 | Rób to, o co prosi żółty napis: lewa dźwignia obraca żuraw, prawa podnosi i opuszcza hak | Kabina i stocznia stoją. Rusza się tylko ładunek, a hak wisi w jednej linii z linami | |
-| 3 | Na dole znajdź człowieka w żółtym okręgu | Pokazuje ręką w tę stronę, w którą masz obrócić żuraw | |
-| 4 | Gdy lektor powie „Na dole coś się zmienia”, puść dźwignie i słuchaj | Młoty milkną jeden po drugim, ludzie schodzą się w grupy, zapada cisza. Potem z prawej strony odzywa się syrena i nie boli w uszy | |
-| 5 | Dokończ przenoszenie i postaw ładunek na żółtych podporach | Udaje się bez pomocy. Obraz na chwilę gaśnie | |
-| 6 | Patrz na drogę przed sobą | Kilkaset osób idzie do bramy, plac przy bramie zapełnia się ludźmi. Obraz jest płynny | |
-| 7 | Przeczytaj planszę i napisy na przyciskach | Czytasz bez wysiłku. Nic nie wychodzi poza ramkę | |
-| 8 | Odczytaj pomiary pod przyciskami planszy | Średnio co najmniej 72 klatki na sekundę, rysowanie poniżej 100, „Błędy: brak” | |
-| 9 | Oceń samopoczucie od 0 do 10 | 0 albo 1 | |
-| 10 | Naciśnij „Jeszcze raz” i nie dotykaj dźwigni. Rozglądaj się | Lektor powtarza polecenie. Po ok. 3 minutach żuraw sam stawia ładunek i rusza pochód | |
-| 11 | Naciśnij „Dalej”, a w pustej scenie „Wróć do ekranu startowego” | Otwiera się pusta scena o zmierzchu. Potem wraca strona z wyborem sceny | |
+| 1 | Otwórz adres, zostaw zaznaczoną scenę 1 i naciśnij „Wejdź do VR” | Siedzisz w kabinie o świcie. Na dole pracują ludzie, słychać młoty | Jeden dźwięk młotów kłuł w uszy. Ludzie przy pracy zbyt prości, za mało różnorodności |
+| 2 | Rób to, o co prosi żółty napis: lewa dźwignia obraca żuraw, prawa podnosi i opuszcza hak | Kabina i stocznia stoją. Rusza się tylko ładunek, a hak wisi w jednej linii z linami | OK |
+| 3 | Na dole znajdź człowieka w żółtym okręgu | Pokazuje ręką w tę stronę, w którą masz obrócić żuraw | Widać i zrozumiałe |
+| 4 | Gdy lektor powie „Na dole coś się zmienia”, puść dźwignie i słuchaj | Młoty milkną jeden po drugim, ludzie schodzą się w grupy, zapada cisza. Potem z prawej strony odzywa się syrena i nie boli w uszy | Głośność w sam raz. Kierunek niezauważony |
+| 5 | Dokończ przenoszenie i postaw ładunek na żółtych podporach | Udaje się bez pomocy. Obraz na chwilę gaśnie | OK, bez pomocy |
+| 6 | Patrz na drogę przed sobą | Kilkaset osób idzie do bramy, plac przy bramie zapełnia się ludźmi. Obraz jest płynny | OK, obraz płynny |
+| 7 | Przeczytaj planszę i napisy na przyciskach | Czytasz bez wysiłku. Nic nie wychodzi poza ramkę | OK |
+| 8 | Odczytaj pomiary pod przyciskami planszy | Średnio co najmniej 72 klatki na sekundę, rysowanie poniżej 100, „Błędy: brak” | Średnio 89,4, najgorszy 1% 64,6, błędów brak |
+| 9 | Oceń samopoczucie od 0 do 10 | 0 albo 1 | 0 |
+| 10 | Naciśnij „Jeszcze raz” i nie dotykaj dźwigni. Rozglądaj się | Lektor powtarza polecenie. Po ok. 3 minutach żuraw sam stawia ładunek i rusza pochód | Niesprawdzone |
+| 11 | Naciśnij „Dalej”, a w pustej scenie „Wróć do ekranu startowego” | Otwiera się pusta scena o zmierzchu. Potem wraca strona z wyborem sceny | OK |
+
+## Test K3 w goglach
+
+Adres aplikacji z `README.md` z dopiskiem `?debug=1&skip=S1-2`. Zaczyna scenę 1 od drugiego etapu, więc młoty i syrenę słychać w półtorej minuty. Czas: ok. 9 minut. Z oboma kontrolerami i dźwiękiem włączonym mniej więcej do połowy.
+
+| Nr | Co zrobić | Oczekiwany wynik | Wynik |
+| --- | --- | --- | --- |
+| 1 | Otwórz adres, usiądź i naciśnij „Wejdź do VR”. Nie dotykaj dźwigni. Przez minutę słuchaj młotów i patrz na ludzi na dole | Młoty brzmią różnie i nie kłują w uszy. Ludzie robią różne rzeczy | |
+| 2 | Słuchaj dalej, aż odezwie się syrena | Dobiega z prawej strony. Od żurawia, z którego wyje, rozchodzą się żółte pierścienie | |
+| 3 | Przyciskiem na prawej ścianie kabiny wróć na stronę. Zaznacz scenę 2, wstań i wejdź do VR | Stoisz w tłumie o zmierzchu, brama jest na wprost. Widać kwiaty i kolorowe żarówki, a w lewej dłoni masz paczkę | |
+| 4 | Gdy lektor każe pytać ludzi, zapytaj trzy osoby | Bez pomocy wiesz, kogo możesz wskazać. Każda osoba odwraca się i odpowiada | |
+| 5 | Zapytaj stoczniowca za kratą, potem słuchaj wezwania | Głos brzmi jak z megafonu i dobiega z lewej strony, od słupa z głośnikami | |
+| 6 | Gdy lektor powie „Podaj mu paczkę przez kratę”, wsuń dłoń z paczką między pręty | Brat bierze paczkę i dziękuje | |
+| 7 | Przeczytaj planszę i pomiary pod nią | Średnio co najmniej 72 klatki na sekundę, „Błędy: brak” | |
+| 8 | Oceń samopoczucie od 0 do 10 | 0 albo 1 | |
+| 9 | Usiądź i naciśnij „Jeszcze raz”. Przełóż paczkę do prawej ręki i podaj ją prawą | Na siedząco wszystko widać i da się dosięgnąć kraty | |
 
 ## Uwagi z testów i poprawki
 
@@ -96,14 +125,18 @@ Adres aplikacji z `README.md` z dopiskiem `?debug=1`. Czas: ok. 9 minut. Na sied
 | U-01 | K0 | Napisy pojawiały się za szybko | Początki napisów są odczytane z przerw w nagraniach. Wcześniej czas dzielił się według liczby znaków i napis wyprzedzał głos nawet o 1,7 s. Ostatni napis zostaje 1,2 s po głosie (D-13) | poprawione, potwierdzone w K1 |
 | U-02 | K0 | Drgnięcia kontrolera niezauważone | Drgnięcia są mocniejsze i trwają 70 ms zamiast 40 ms. Doszły drgnięcia przy zmianie biegu i przy odłożeniu ładunku (D-25) | poprawione, potwierdzone w K1 |
 | U-03 | K0 | Bez wysiłku czytelna jest linia C (1,25°), a D (1°) już nie | Najmniejszy tekst w VR ma teraz 1,25°. Powiększone są napisy na przyciskach i tabliczka z pomiarami (D-07) | poprawione, w K1 bez uwag |
-| U-04 | K0 | Brak pomiaru płynności | Wynik całej sceny jest pod planszą końcową. Nie trzeba go odczytywać w trakcie (D-14) | pomiar w teście K2 |
-| U-05 | K1 | Hak nie był wyrównany z linami | Liny, hak i ładunek wychylają się teraz razem, jak jedno sztywne wahadło | poprawione, do potwierdzenia w K2 |
-| U-06 | K1 | Lekkie nudności po obracaniu żurawiem, 3 w skali 0–10 | Kabina i stocznia stoją, obraca się tylko wysięgnik z ładunkiem. Prędkości są mniejsze, a droga ładunku krótsza (D-15) | poprawione, do potwierdzenia w K2 |
-| U-07 | K1 | Napis na przycisku powrotu nie mieścił się w ramce | Przyciski same dobierają szerokość do napisu. Dotyczy to wszystkich przycisków w VR (D-31) | poprawione, do potwierdzenia w K2 |
-| U-08 | K1 | Nie było liczb na końcu sceny ani tabliczki z pomiarami | Pomiary i liczba błędów są pod planszą końcową w każdej wersji próbnej, także bez `?debug=1` w adresie. Tabliczka w trakcie sceny dalej wymaga tego dopisku (D-14) | poprawione, do potwierdzenia w K2 |
+| U-04 | K0 | Brak pomiaru płynności | Wynik całej sceny jest pod planszą końcową. Nie trzeba go odczytywać w trakcie (D-14) | zmierzone w K2: średnio 89,4, najgorszy 1% 64,6 |
+| U-05 | K1 | Hak nie był wyrównany z linami | Liny, hak i ładunek wychylają się teraz razem, jak jedno sztywne wahadło | poprawione, potwierdzone w K2 |
+| U-06 | K1 | Lekkie nudności po obracaniu żurawiem, 3 w skali 0–10 | Kabina i stocznia stoją, obraca się tylko wysięgnik z ładunkiem. Prędkości są mniejsze, a droga ładunku krótsza (D-15) | poprawione, w K2 samopoczucie 0 |
+| U-07 | K1 | Napis na przycisku powrotu nie mieścił się w ramce | Przyciski same dobierają szerokość do napisu. Dotyczy to wszystkich przycisków w VR (D-31) | poprawione, potwierdzone w K2 |
+| U-08 | K1 | Nie było liczb na końcu sceny ani tabliczki z pomiarami | Pomiary i liczba błędów są pod planszą końcową w każdej wersji próbnej, także bez `?debug=1` w adresie. Tabliczka w trakcie sceny dalej wymaga tego dopisku (D-14) | poprawione, potwierdzone w K2 |
+| U-09 | K2 | Dźwięk młotów był jeden i kłuł w uszy | Pięć rodzajów stali, każde uderzenie brzmi trochę inaczej, a wysokie tony są słabe (D-33) | poprawione, do potwierdzenia w K3 |
+| U-10 | K2 | Ludzie przy pracy zbyt prości, za mało różnorodności | Nowe postacie i dziesięć zajęć. Każdy ma inny strój, narzędzie albo ładunek (D-28, D-32) | poprawione, do potwierdzenia w K3 |
+| U-11 | K2 | Kierunek syreny niezauważony | Od żurawia z syreną rozchodzą się żółte pierścienie (D-34) | poprawione, do potwierdzenia w K3 |
 
 ## Znane ograniczenia
 
-- Płynność na goglach nie jest jeszcze zmierzona.
-- Scena 2 otwiera pustą scenę testową. Jej treść powstaje w punktach K3 i K4.
+- Płynność sceny 2 na goglach nie jest jeszcze zmierzona.
+- W etapie S2-3 nie ma jeszcze kartek podawanych z rąk do rąk. Powstaną w K4.
+- Przed bramą stoi 290 osób, tak jak przewiduje `03_SCENY.md`. Według F2-03 o 21.00 było ich tam ok. 2 tysięcy. Dalszy tłum ginie w mroku.
 - Na placu przy bramie jest 3200 postaci. Według F1-06 zebrało się tam ponad 10 tysięcy osób, i tę liczbę podaje lektor (D-28).

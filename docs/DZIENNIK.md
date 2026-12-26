@@ -101,3 +101,46 @@ Najważniejsza uwaga to lekkie nudności, 3 w skali 0–10. Wszystkie uwagi i po
 **Dalej**
 
 Po teście K2: poprawki i K3, czyli scena 2 z prostych brył. Powstaną brama, tłum, dwunastu rozmówców wskazywanych promieniem i paczka podawana przez kratę.
+
+## Cykl 4, 26 grudnia 2026 r., wynik K2 i punkt K3
+
+**Wynik K2**
+
+Punkt K2 jest zaliczony: cała scena 1 działa na goglach, od początku zmiany do planszy z faktami. Ładunek stanął na podporach bez pomocy, obraz był płynny (średnio 89,4 klatki na sekundę), a samopoczucie po przejeździe to 0. Nowy ruch żurawia rozwiązał więc kłopot z nudnościami. Wersja z testu to commit `8a2c9b23424dcf3de11e255fe4684c278e3ad4dc`, na nim powinien stanąć tag `k2`. Zakłada go student.
+
+Tagu `k1` nie ma jeszcze na GitHubie. Powinien stanąć na commicie `279ef79ab52e6d85f402a6b4e481526de24a2b4d`.
+
+Do poprawy były trzy rzeczy: kłujący w uszy młot, zbyt prości ludzie przy pracy i niezauważony kierunek syreny. Poprawki są w `TESTY.md` (U-09 do U-11).
+
+**Zrobione w scenie 1**
+
+- Młoty: pięć rodzajów stali, każde uderzenie brzmi trochę inaczej, wysokie tony są przycięte.
+- Ludzie przy pracy: 78 osób i dziesięć zajęć, między innymi kucie, spawanie, szlifowanie, zamiatanie, noszenie belek i pchanie wózków. Mają różne stroje, narzędzia i nakrycia głowy.
+- Syrena: od żurawia, z którego wyje, rozchodzą się żółte pierścienie.
+
+**Zrobione w scenie 2**
+
+- Brama z prętów z kwiatami, dwiema ramami i sznurem kolorowych żarówek, mur, biuro przepustek, dwie jasne płyty, słup z głośnikami, plac, hale i żurawie w tle.
+- 290 osób przed bramą i 17 stoczniowców za nią. Dwunastu z nich można wskazać promieniem i zapytać. Odwracają się do gracza i odpowiadają.
+- Wezwanie z megafonu od strony słupa. Brat przychodzi z głębi stoczni, macha i bierze paczkę wsuniętą między pręty, prawą albo lewą ręką.
+- Wszystkie dwanaście kwestii z napisami, plansza końcowa, szmer tłumu i światło zmierzchu. To już większość punktu K4. Zostały kartki podawane z rąk do rąk.
+- Pomoc sceny: podpowiedź po 15 s, powtórka polecenia po 30 s, a potem stoczniowiec sam zagaduje gracza i brat sam sięga po paczkę.
+- Scena testowa z K0 zniknęła z projektu, bo gotowe są obie sceny.
+
+**Problemy znalezione i poprawione przed testem w goglach**
+
+- Kto idealnie wycelował w rozmówcę, nie mógł go zapytać. Błąd wykrył test jednostkowy.
+- Megafon był o ok. 5 dB głośniejszy od lektora. Teraz oba głosy są prawie równie głośne.
+- Napisy po zmianie miejsca zostawały tam, gdzie mówiła poprzednia osoba. Teraz od razu pojawiają się przed graczem.
+- Z niskiego krzesła widać było dziury pod kaskami i w kurtkach. Postacie z bliska są teraz zamknięte bryły.
+- Pierwsze wdrożenie zatrzymały dwa testy, bo serwer bez karty graficznej nie zdążył zbudować sceny i zauważyć krótkiego naciśnięcia spustu. Testy nie zależą już od szybkości komputera.
+
+**Czego jeszcze nie wiemy**
+
+- Czy osoba bez instrukcji od razu wie, kogo może zapytać i jak podać paczkę.
+- Ile klatek na sekundę daje tłum widziany z bliska.
+- Czy słychać, skąd dobiega megafon.
+
+**Dalej**
+
+Po teście K3: poprawki i K4, czyli dokończenie sceny 2. Potem K5: zasoby docelowe, płynność i dokumentacja do oceny.

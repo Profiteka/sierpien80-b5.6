@@ -35,7 +35,7 @@ Aplikacja sama przechodzi na 80, a potem na 72 Hz, gdy gogle nie nadążają. Wa
 
 ### D-06. Osłabienie ostrości na brzegach obrazu: poziom średni
 
-Gogle rysują brzegi obrazu w niższej rozdzielczości i oszczędzają pracę karty graficznej. Wybieramy 0,5 w skali 0–1, bo wyższy poziom widać na tekście i ostrych krawędziach. Wartość sprawdzimy jeszcze raz przy pełnym tłumie.
+Gogle rysują brzegi obrazu w niższej rozdzielczości i oszczędzają pracę karty graficznej. Wybieramy 0,5 w skali 0–1, bo wyższy poziom widać na tekście i ostrych krawędziach. W teście K2, z pochodem i pełnym placem, nie było uwag do ostrości obrazu.
 
 Źródło: [WebXR Fixed Foveated Rendering](https://developers.meta.com/vr/documentation/web/webxr-ffr), sprawdzone 24 grudnia 2026 r.
 
@@ -43,7 +43,7 @@ Gogle rysują brzegi obrazu w niższej rozdzielczości i oszczędzają pracę ka
 
 ### D-07. Wielkość pisma liczona w stopniach kąta widzenia
 
-Napisy mają 1,5°, podpisy dźwigni 1,35°, przyciski 1,3°, a treść tablic 1,25°. To dolna granica: w teście K0 linia 1,25° była czytelna bez wysiłku, a linia 1° już nie. Dzięki kątom tekst czyta się tak samo z każdej odległości. Treść składa Inter, zalecany przez Metę, a tytuły Barlow Condensed. Oba kroje mają polskie litery i otwartą licencję. Tablica z liniami A–E w scenie testowej sprawdza te wielkości na prawdziwych goglach.
+Napisy mają 1,5°, podpisy dźwigni 1,35°, przyciski 1,3°, a treść tablic 1,25°. To dolna granica: w teście K0 linia 1,25° była czytelna bez wysiłku, a linia 1° już nie. Dzięki kątom tekst czyta się tak samo z każdej odległości. Treść składa Inter, zalecany przez Metę, a tytuły Barlow Condensed. Oba kroje mają polskie litery i otwartą licencję.
 
 Źródło: [Typography](https://developers.meta.com/vr/design/styles_typography/), sprawdzone 24 grudnia 2026 r.
 
@@ -67,7 +67,7 @@ Przy wejściu scena ustawia się tak, żeby gracz stał we właściwym miejscu i
 
 ### D-12. Zmiana scen przez wygaszenie, menu wstrzymuje scenę
 
-Obraz gaśnie w pół sekundy i wraca w niecałą sekundę, bez błysków. Ładowanie i ustawianie gracza dzieją się w ciemności. Zmiana etapu w tej samej scenie to krótsze wygaszenie, razem 0,6 s, a żuraw pracuje w tym czasie dalej. Otwarcie menu gogli wstrzymuje scenę razem z głosem i pomiarem klatek.
+Obraz gaśnie w pół sekundy i wraca w niecałą sekundę, bez błysków. Ładowanie i ustawianie gracza dzieją się w ciemności. Zmiana etapu w tej samej scenie to krótsze wygaszenie, razem 0,6 s, a scena działa w tym czasie dalej. W scenie 2 przenosi ono też gracza w nowe miejsce (D-35). Otwarcie menu gogli wstrzymuje scenę razem z głosem i pomiarem klatek.
 
 ### D-13. Napisy idą za głosem
 
@@ -75,7 +75,7 @@ Czas odmierza nagranie, więc napis pasuje do słów, także po pauzie. Długa k
 
 W K0 czas dzielił się według liczby znaków i to zawiodło przy liczbach: „1980 roku” ma 9 znaków, ale mówi się je dwie sekundy. Następny napis pojawiał się przez to nawet 1,7 s za wcześnie. Aplikacja uwzględnia też opóźnienie głośników gogli, a ostatni napis zostaje 1,2 s po głosie.
 
-Gdyby nagrania brakowało, zostają same napisy w tempie 15 znaków na sekundę. Napisy są zakotwiczone w scenie, a nie na głowie gracza. W scenie 1 tabliczka wisi 1,2 m przed graczem, nad ładunkiem. Idzie w jego stronę, ale przechodzi tylko 60% jego drogi, więc nie ucieka ze środka widoku. W czasie pochodu wisi nad horyzontem, żeby nie zasłaniać ludzi. Mowa jest kremowa, a polecenia dla gracza żółte.
+Gdyby nagrania brakowało, zostają same napisy w tempie 15 znaków na sekundę. Napisy są zakotwiczone w scenie, a nie na głowie gracza. W scenie 1 tabliczka wisi 1,2 m przed graczem, nad ładunkiem. Idzie w jego stronę, ale przechodzi tylko 60% jego drogi, więc nie ucieka ze środka widoku. W czasie pochodu wisi nad horyzontem, żeby nie zasłaniać ludzi. Napisy sceny 2 opisuje D-38. W obu scenach mowa jest kremowa, a polecenia dla gracza żółte.
 
 ### D-14. Pomiar płynności
 
@@ -95,19 +95,19 @@ Dźwignie mają po dwa biegi o stałej prędkości, bez rozpędzania. Obrót: 1 
 
 Prawdziwa kabina mogła się obracać razem z wysięgnikiem. To pytanie do konsultanta (K-01). Plansza końcowa mówi, że układ stoczni jest poglądowy.
 
-Ocenę daje test K2 na goglach. Jeśli dyskomfort znów przekroczy 1, skrócimy drogę ładunku.
+Test K2 dał 0 w skali 0–10, więc to rozwiązanie zostaje.
 
 Źródło: [Locomotion comfort and usability](https://developers.meta.com/vr/design/locomotion-comfort-usability/), sprawdzone 25 grudnia 2026 r.
 
-### D-16. Scena testowa jest tymczasowa
+### D-16. Scena testowa była tymczasowa
 
-Sprawdza podłogę, skalę, czytelność, dźwięk i przyciski. Zniknie z projektu, gdy gotowe będą obie sceny.
+W K0 sprawdziła podłogę, skalę, czytelność, dźwięk i przyciski. Od K3 nie ma jej w projekcie, bo gotowe są obie sceny.
 
 ## Jakość
 
 ### D-17. Kontrole przed każdym wdrożeniem
 
-Wdrożenie rusza dopiero wtedy, gdy przejdą: kontrola typów, testy jednostkowe, porównanie tekstów z `03_SCENY.md` znak po znaku i przejścia aplikacji w emulatorze gogli. W jednym z nich emulator gra scenę 1 dźwigniami od początku do końca, a w drugim gracz nic nie robi i każdy etap ma sam dojść do następnego. Serwer nie ma karty graficznej, więc w czasie długich etapów emulator nie rysuje obrazu. Emulator sprawdza działanie, ale nie komfort ani płynność. Te ocenia student na Quest 3.
+Wdrożenie rusza dopiero wtedy, gdy przejdą: kontrola typów, testy jednostkowe, porównanie tekstów z `03_SCENY.md` znak po znaku i przejścia aplikacji w emulatorze gogli. Emulator gra scenę 1 dźwigniami od początku do końca. W scenie 2 pyta trzy osoby i podaje paczkę, raz lewą ręką na siedząco, raz prawą na stojąco. Osobno sprawdzamy gracza, który nic nie robi: każdy etap ma sam dojść do następnego. Serwer nie ma karty graficznej, więc w czasie długich etapów emulator nie rysuje obrazu. Emulator sprawdza działanie, ale nie komfort ani płynność. Te ocenia student na Quest 3.
 
 ### D-18. Język w kodzie
 
@@ -170,7 +170,7 @@ Odległości są z `03_SCENY.md`, a pozycje w `content/scena1.json`. Zgodność 
 
 Hale, pochylnia, statek i żurawie to jedna siatka z kolorami zapisanymi w wierzchołkach. Ziemia to trzy płaszczyzny (D-27), a każdy tłum to jedno wywołanie na postacie i jedno na cienie (D-28).
 
-Emulator rysuje każde oko osobno i naliczył w całej scenie najwyżej 82 wywołania i 404 tys. trójkątów. Gogle rysują oba oczy naraz, więc ich licznik powinien pokazać mniej więcej połowę. Limit to 100 wywołań.
+Emulator rysuje każde oko osobno, więc nalicza mniej więcej dwa razy tyle, ile gogle, które rysują oba oczy naraz. W przeliczeniu na gogle scena 1 ma najwyżej ok. 52 wywołania i 370 tys. trójkątów, a scena 2 ok. 65 wywołań i 222 tys. trójkątów. Limit to 100 wywołań.
 
 Po zakończeniu sceny aplikacja zwalnia pamięć karty graficznej. Biblioteka robi to tylko dla modeli, które sama wczytała, więc bez tego każde „Jeszcze raz” zajmowałoby kolejną porcję pamięci.
 
@@ -182,7 +182,7 @@ Są cztery, każde z jednym znaczeniem: dłoń w zasięgu dźwigni (20 ms), zmia
 
 ### D-26. Część dźwięków tworzy przeglądarka
 
-Buczenie silników, stuk stali o podpory, uderzenia młotów, wiatr i echo są syntetyzowane, więc nie zużywają limitu dźwięków. Silnik jest o ok. 13 dB cichszy od lektora, a gdy lektor mówi, o ponad 20 dB. Przy zmianie biegu zmienia wysokość, więc ruch słychać bez patrzenia na dźwignię.
+Buczenie silników, stuk stali o podpory, uderzenia młotów (D-33), wiatr, szelest papieru i echo są syntetyzowane, więc nie zużywają limitu dźwięków. Silnik jest o ok. 13 dB cichszy od lektora, a gdy lektor mówi, o ponad 20 dB. Przy zmianie biegu zmienia wysokość, więc ruch słychać bez patrzenia na dźwignię.
 
 ### D-27. Ziemia i cienie są malowane przy starcie sceny
 
@@ -190,11 +190,11 @@ Płyty, droga, ślady kół, kałuże i długie cienie poranka to trzy tekstury 
 
 Tarcza słońca stoi 5 stopni nad horyzontem, ale światło pada pod kątem 19 stopni. Przy 5 stopniach prawie cała ziemia byłaby w cieniu.
 
-### D-28. Tłum bez twarzy, w ruchu liczonym przez kartę graficzną
+### D-28. Kto jest na dole w scenie 1
 
-W etapach S1-1 i S1-2 na dole pracuje 71 osób, a w S1-3 z hal wychodzi jeszcze 48. W S1-4 pochód ma 710 osób, a na placu przy bramie zbiera się 3200. Postacie są z prostych brył, w kombinezonach i kaskach, bez rysów twarzy i bez znaków. Kolor kasku nic nie oznacza.
+W etapach S1-1 i S1-2 na dole pracuje 78 osób, a w S1-3 z hal wychodzi jeszcze 48. W S1-4 pochód ma 710 osób, a na placu przy bramie zbiera się 3200. Postacie są bez rysów twarzy i bez znaków. Kolor kasku nic nie oznacza.
 
-Dla każdej osoby zapisujemy tylko punkt startu, punkt pośredni, cel, chwilę wyjścia i tempo. Resztę liczy karta graficzna, a procesor podaje jej jedynie zegar. Osoba z bliska ma 148 trójkątów, z daleka 16.
+W K2 ludzie przy pracy byli zbyt prości i za mało różni. Teraz mają dziesięć zajęć: duży młot, młotek, przecinak, spawanie, szlifowanie, zamiatanie, czytanie planu, noszenie belek, noszenie skrzynek i pchanie wózków. Każde stanowisko ma swoją rzecz do roboty: płytę, burtę albo belki. Kto pracuje, stoi po dalszej stronie, żeby z kabiny było widać ręce i narzędzie. Gdy zaczyna się strajk, narzędzia zostają na ziemi.
 
 Według F1-06 na placu zebrało się ponad 10 tysięcy osób. Z kabiny plac widać z ponad 200 metrów i pod małym kątem, więc 3200 postaci wypełnia go po brzegi. Liczbę podaje lektor.
 
@@ -202,7 +202,7 @@ Według F1-06 na placu zebrało się ponad 10 tysięcy osób. Z kabiny plac wida
 
 Mowa i odgłosy mają osobne tory. Gdy ktoś mówi, odgłosy cichną o 8 dB.
 
-Każdy odgłos dobiega ze swojego miejsca: syrena z żurawia po prawej, głos z głośnika na słupie, kroki z drogi. Młoty słychać od strony pracujących ludzi, w tej samej chwili, w której widać uderzenie. W S1-3 milkną jeden po drugim. Przed syreną zostaje kilka sekund ciszy z samym wiatrem.
+Każdy odgłos dobiega ze swojego miejsca: syrena z żurawia po prawej, głos z głośnika na słupie, kroki z drogi. Kierunek syreny widać też po pierścieniach (D-34). Młoty słychać od strony pracujących ludzi, w tej samej chwili, w której widać uderzenie. W S1-3 milkną jeden po drugim. Przed syreną zostaje kilka sekund ciszy z samym wiatrem.
 
 | Dźwięk | Głośność na nagraniu z emulatora |
 | --- | --- |
@@ -219,6 +219,74 @@ Syrena narasta przez 3 sekundy, więc nikogo nie przestraszy. Wyje 19 sekund, bo
 
 Między S1-3 i S1-4 obraz gaśnie na chwilę. Po rozjaśnieniu pochód już idzie, a na placu stoi część tłumu. Bez skrótu gracz czekałby, aż setki ludzi ustawią się na drodze. Plansza końcowa mówi, że scena skraca kilka godzin do czterech minut.
 
+### D-31. Plansza i przyciski dobierają rozmiar do tekstu
+
+W K1 napis na przycisku powrotu wychodził poza ramkę, bo szerokość przycisku była wpisana na stałe. Teraz każdy przycisk w VR mierzy swój napis i sam dobiera szerokość, a plansza końcowa sama dobiera wysokość do treści. Teksty nie są skracane.
+
+Plansza stoi 1,2 m przed graczem. Od góry są na niej fakty i fikcja, niżej przyciski, a na samym dole pomiary.
+
+## Zmiany po teście K2 i scena 2
+
+### D-32. Jeden zestaw postaci dla obu scen
+
+Stoczniowcy i mieszkańcy składają się z tych samych części: ubrania, głowy i rzeczy, które niosą. Części jest kilkadziesiąt, a każda osoba ma własne kolory, kraty albo wzory. Dzięki temu nikt nie wygląda jak kopia sąsiada, a obie sceny pasują do siebie. Twarze zostają gładkie w całej aplikacji, więc nikt nie przypomina konkretnej osoby.
+
+Postać ma szkielet z jedenastu kości i miejsce na narzędzie. Trzydzieści sześć ruchów, od kucia po machanie, liczymy raz, przy starcie sceny, i zapisujemy w teksturze. Procesor podaje potem tylko miejsce i ruch każdej osoby, a pozę wylicza karta graficzna. Jedna część stroju to jedno wywołanie rysowania dla wszystkich, którzy ją noszą.
+
+Szczegółowość zależy od odległości: tuż obok gracza osoba ma ok. 2000 trójkątów, dalej ok. 700, w głębi tłumu ok. 100, a na placu widzianym z kabiny 16.
+
+### D-33. Młot brzmi jak stal, w którą uderza
+
+W K2 wszystkie młoty miały jeden dźwięk i kłuł on w uszy. Teraz aplikacja liczy drgania samej stali. Jest jej pięć rodzajów: blacha, sekcja kadłuba, rura, klin i szyna. Każde uderzenie trafia w inne miejsce, więc nie ma dwóch takich samych.
+
+Zetknięcie młota ze stalą jest miękkie, dlatego wysokie tony są słabe: powyżej 3 kHz jest mniej niż 10% energii. Pilnuje tego test jednostkowy. Słychać dziesięć młotów, po jednym na stanowisko, każdy ze swojej strony.
+
+### D-34. Żółte pierścienie pokazują, skąd dobiega dźwięk
+
+W K2 student nie zwrócił uwagi na kierunek syreny. Teraz od żurawia, z którego wyje, rozchodzą się żółte pierścienie. Tak samo działają głośniki na słupie w scenie 2. Znak pomaga też komuś, kto słabo słyszy albo ma wyłączony dźwięk. Żółty w całej aplikacji oznacza podpowiedź.
+
+### D-35. Trzy miejsca gracza pod bramą
+
+Dokumentacja mówi, że gracz stoi ok. 5 m od bramy, potem czeka przy kracie, a na końcu podaje przez nią paczkę. Z jednego miejsca nie da się tego zrobić, a chodzenia w aplikacji nie ma. Dlatego są trzy miejsca, a gracz trafia do następnego w czasie wygaszenia między etapami. Obraz nigdy nie jedzie.
+
+| Miejsce | Etapy | Co jest na wprost |
+| --- | --- | --- |
+| W tłumie, 5 m od bramy | S2-1, S2-2, plansza | Środek bramy |
+| Przed kratą, 1,6 m od niej | S2-3 | Stoczniowcy i słup z głośnikami, 20 stopni w lewo |
+| Przy kracie, 0,7 m od niej | S2-4 | Miejsce, do którego podchodzi brat |
+
+Przed bramą jest 290 osób, a za nią 17 stoczniowców i brat. Nikt nie stoi tuż przy graczu ani nie zasłania bramy, rozmówców i drogi brata. Pilnuje tego test jednostkowy. Pozycje są w `content/scena2.json`. Układ jest poglądowy.
+
+### D-36. Kogo można zapytać i jak
+
+Rozmówców jest dwunastu: cztery kobiety, pięciu mężczyzn i trzech stoczniowców za kratą. Stoją od 2 do 6 m od gracza. Gdy lektor każe pytać, tylko oni mają nad głową żółty dymek z trzema kropkami, są jaśniejsi od innych i zwracają się w stronę gracza.
+
+Każdy kontroler ma promień. Gdy celuje w rozmówcę albo chybia najwyżej o 4 stopnie, promień przeskakuje na tę osobę i robi się żółty, dymek rośnie, a kontroler lekko drga. Spust to pytanie. Osoba odwraca się od razu, odpowiada swoim głosem i pokazuje bramę ręką. Pytanie zadane w trakcie cudzej kwestii czeka na jej koniec.
+
+Po pierwszej odpowiedzi mieszkańca polecenie zmienia się na „Teraz zapytaj stoczniowca, który stoi za kratą bramy” i rosną dymki stoczniowców. Po 15 s bez pytania stoczniowcy machają do gracza, a po limicie czasu stoczniowiec odzywa się sam.
+
+### D-37. Paczka, której nie da się zgubić
+
+Paczka wisi na sznurku pod lewą dłonią od początku sceny. Druga dłoń może ją przejąć spustem albo przyciskiem pod środkowym palcem. Upuścić jej się nie da, więc nikt nie szuka jej na ziemi. Ma 15 cm szerokości i mieści się między prętami, które stoją co 20 cm.
+
+Miejsce podania pokazuje żółty pierścień na kracie, a w nim dłoń brata. Wystarczy wsunąć paczkę między pręty w zasięgu pół metra od niego, na dowolnej wysokości od kolan do głowy. Działa to na siedząco i na stojąco. Po 15 s pierścień pulsuje mocniej, a po limicie czasu brat sam sięga po paczkę.
+
+### D-38. Napisy w scenie 2
+
+Gracz rozgląda się tu na wszystkie strony, więc tabliczka z napisami krąży wokół niego w odległości 1,2 m, trochę poniżej wzroku. Rusza dopiero wtedy, gdy wzrok odejdzie od niej o ponad 28 stopni, więc nie jest przyklejona do głowy. Gdy mówi osoba, którą gracz widzi, tabliczka staje pod nią. Nad napisem jest podane, kto mówi.
+
+Przy kracie nie ma na nią miejsca, więc wisi na prętach, z lewej strony brata.
+
+### D-39. Zmierzch liczony w wierzchołkach
+
+Dziesięć lamp i sznury żarówek świecą na ludzi, bramę i ziemię tym samym wzorem, liczonym w wierzchołkach. Gogle nie liczą żadnych cieni ani świateł dla każdego piksela, a wszystko i tak ma te same ciepłe plamy światła. Żarówki świecą stale, nic nie miga.
+
+### D-40. Dźwięk pod bramą
+
+Szmer tłumu to jedno nagranie, rozłożone na lewą i prawą stronę. Każdy rozmówca mówi ze swojego miejsca. Wezwanie z megafonu to wspólne nagranie M2-01 przepuszczone w przeglądarce przez wąskie pasmo i lekki przester. Wychodzi z obu głośników na słupie i odbija się od hal. Jest trochę głośniejsze od lektora, a szmer tłumu jest od niego o ok. 13 dB cichszy, więc każde słowo słychać wyraźnie.
+
+Dalekie głosy bez słów odzywają się tylko wtedy, gdy scena czeka na gracza. Dzięki temu nie wchodzą w żadną kwestię.
+
 ## Odpowiedzi studenta
 
 Odpowiedzi z 24 grudnia 2026 r. Ich treść jest też w `docs/pakiet/UZUPELNIENIA.md`.
@@ -231,9 +299,3 @@ Odpowiedzi z 24 grudnia 2026 r. Ich treść jest też w `docs/pakiet/UZUPELNIENI
 | P-4 | Czy w K5 aplikację może sprawdzić osoba, która nigdy nie miała gogli? | Tak | T42 robi ta osoba, a student zapisuje, gdzie się zatrzymała |
 
 Oceniający usłyszą dźwięk prawdopodobnie z głośników gogli, dlatego głośność i basy ustawiamy pod te głośniki, a nie pod słuchawki.
-
-### D-31. Plansza i przyciski dobierają rozmiar do tekstu
-
-W K1 napis na przycisku powrotu wychodził poza ramkę, bo szerokość przycisku była wpisana na stałe. Teraz każdy przycisk w VR mierzy swój napis i sam dobiera szerokość, a plansza końcowa sama dobiera wysokość do treści. Teksty nie są skracane.
-
-Plansza stoi 1,2 m przed graczem. Od góry są na niej fakty i fikcja, niżej przyciski, a na samym dole pomiary.

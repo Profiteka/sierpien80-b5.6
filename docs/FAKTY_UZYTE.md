@@ -61,6 +61,14 @@ Tabelę tworzy polecenie `npm run make:facts` z plików `content/scena1.json` i 
 | Scena 1, S1-3 | Odległy głos z głośników, bez słów | F1-07, brzmienie: fikcja |
 | Scena 1, S1-4 i S1-5 | Pochód idzie drogą w stronę bramy | F1-05, trasa i liczba osób: fikcja |
 | Scena 1, S1-4 i S1-5 | Tłum na placu przy bramie | F1-06, wygląd: fikcja |
-| Scena testowa | Tablice, miarka i podłoga w kratkę | nie dotyczy, brak treści historycznej |
+| Scena 2, wszystkie etapy | Zamknięta brama z prętów, mur, słup z głośnikami, plac, latarnie, hale i żurawie w tle | F1-07, układ i wygląd: fikcja |
+| Scena 2, wszystkie etapy | Na bramie kwiaty, dwie ramy z pustym wypełnieniem, wianek i sznury kolorowych żarówek | F2-06, F2-07, wygląd: fikcja |
+| Scena 2, wszystkie etapy | Biuro przepustek i dwie jasne płyty z nieczytelnymi liniami | F2-10, wygląd: fikcja |
+| Scena 2, wszystkie etapy | Tłum mieszkańców i rodzin przed bramą | F2-03, F2-07, liczba osób i stroje: fikcja |
+| Scena 2, wszystkie etapy | Stoczniowcy w kombinezonach i kaskach za bramą | F1-07 mówi o 14 sierpnia, na 27 sierpnia: fikcja |
+| Scena 2, S2-1 do S2-4 | Szmer rozmów. Co pewien czas daleki głos z głośników, bez słów | F2-07, F2-09, brzmienie: fikcja |
+| Scena 2, S2-2 | Dwanaście osób, które można zapytać. Mają nad głowami żółte dymki | fikcja |
+| Scena 2, S2-3 | Głos dobiega z głośników na słupie | F2-02, miejsce i brzmienie: fikcja |
+| Scena 2, S2-4 | Brat podchodzi do kraty i bierze paczkę między prętami | F2-05, przebieg i paczka: fikcja |
 
 Teksty przycisków i instrukcji z `content/interfejs.json` nie zawierają informacji historycznych.

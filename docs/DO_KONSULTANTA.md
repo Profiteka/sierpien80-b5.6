@@ -13,6 +13,7 @@ Pytania, na które nie odpowiada `docs/pakiet/02_KARTA_FAKTOW.md`. Do czasu odpo
 | K-05 | Jakimi znakami rąk sygnalista kierował wtedy żurawiem? | Proste gesty: ręka wyciągnięta w kierunku ruchu, a przy opuszczaniu obie ręce skierowane w dół | |
 | K-06 | Jakie kolory miały kaski i ubrania robocze na wydziałach kadłubowych? Czy były na nich znaki? | Stonowane kolory bez znaków. Kolor kasku nic nie oznacza | |
 | K-07 | Jak wyglądał pochód do bramy: którędy szedł, jak szerokim szeregiem, czy ludzie coś nieśli? | Zwarta grupa idzie całą szerokością drogi między halami, bez transparentów i przedmiotów w rękach | |
+| K-18 | Jakie prace trwały o szóstej rano na placach i przy pochylniach? Czy pracowano na dworze młotem, palnikiem i szlifierką? | Dziesięć umownych zajęć, między innymi kucie, spawanie, szlifowanie, zamiatanie i noszenie belek. Bez oznaczeń na narzędziach | |
 
 ## Scena 2: 27 sierpnia 1980 r., brama nr 2
 
@@ -27,7 +28,9 @@ Pytania, na które nie odpowiada `docs/pakiet/02_KARTA_FAKTOW.md`. Do czasu odpo
 | K-14 | Msza na ołtarzu polowym skończyła się o 20.40 (F2-03). Czy ołtarz stał jeszcze przy bramie po mszy? | Nie pokazujemy ołtarza | |
 | K-15 | Gdzie wisiały głośniki i jakiego były typu? | Głośniki tubowe na jednym słupie | |
 | K-16 | Jak wyglądały komunikaty wynoszone ze stoczni: format, papier, druk? | Białe kartki z nieczytelnymi liniami | |
-| K-17 | W co pakowano żywność dla strajkujących poza paczkami i papierowymi workami (F2-05)? | Siatka z paczką owiniętą w szary papier, bez etykiet | |
+| K-17 | W co pakowano żywność dla strajkujących poza paczkami i papierowymi workami (F2-05)? | Paczka w szarym papierze, przewiązana sznurkiem, bez etykiet | |
+| K-19 | Jak ubrani byli mieszkańcy pod bramą wieczorem 27 sierpnia? Czy przychodziły całe rodziny z dziećmi? | Sukienki, swetry, marynarki, berety i chustki według R6. Dzieci nie pokazujemy | |
+| K-20 | Czy ludzie rozmawiali i podawali paczki wprost przez pręty bramy, czy przez furtkę albo ludzi pilnujących wejścia? | Gracz rozmawia przez kratę i podaje paczkę między prętami, tak jak w `03_SCENY.md` | |
 
 ## Co wymaga zatwierdzenia przed pokazem publicznym
 
