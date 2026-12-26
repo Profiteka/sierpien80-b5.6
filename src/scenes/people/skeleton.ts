@@ -14,7 +14,7 @@ export const BONES = [
 export type Bone = (typeof BONES)[number];
 
 /** Stawy, wokół których obracają się kości, gdy postać stoi prosto z opuszczonymi rękami. */
-export const JOINTS: Record<Bone, Point3> = {
+const JOINTS: Record<Bone, Point3> = {
   pelvis: [0, 0.95, 0],
   chest: [0, 1.07, 0],
   head: [0, 1.5, 0],
@@ -86,7 +86,7 @@ export const STANDING: Stance = {
 };
 
 /** Liczb na jedną kość: trzy wiersze macierzy po cztery wartości. */
-export const FLOATS_PER_BONE = 12;
+const FLOATS_PER_BONE = 12;
 export const FLOATS_PER_POSE = BONES.length * FLOATS_PER_BONE;
 
 /** Zamienia pozę na macierze kości i zapisuje je wierszami, tak jak czyta je program cieniujący. */

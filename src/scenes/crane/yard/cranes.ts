@@ -25,7 +25,7 @@ function addOwnPortal(solid: SolidBuilder): void {
 }
 
 /** Żuraw portalowy według R1: portal na szynach, nadbudówka z kabiną, kratownicowy wysięgnik. */
-function addCrane(solid: SolidBuilder, place: Point3, headingDeg: number): void {
+export function addCrane(solid: SolidBuilder, place: Point3, headingDeg: number): void {
   solid.group(place, headingDeg, () => {
     addPortal(solid);
     addMachineHouse(solid);

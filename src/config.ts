@@ -17,6 +17,9 @@ export const FOVEATION = 0.5;
 /** Zasięg rysowania w metrach. Daleka granica obejmuje bramę i wodę widziane z kabiny żurawia. */
 export const VIEW_RANGE_M = { near: 0.1, far: 1000 } as const;
 
+/** Kolor wszystkiego, co w scenie pokazuje graczowi, gdzie patrzeć i co zrobić. */
+export const HINT_COLOR = '#ffc83d';
+
 /** Czas wygaszenia i rozjaśnienia obrazu przy zmianie sceny. */
 export const FADE_OUT_S = 0.5;
 export const FADE_IN_S = 0.8;

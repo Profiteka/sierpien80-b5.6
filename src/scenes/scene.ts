@@ -9,8 +9,9 @@ import type { PlayerStart } from '../xr/playerStart.ts';
 export interface VrScene {
   /** Nazwa etapu pokazywana w trybie diagnostycznym. */
   readonly stageName: string;
+  /** Miejsce gracza. Gdy zmieni się razem z etapem, aplikacja przestawi gracza, zanim obraz się rozjaśni. */
   readonly start: PlayerStart;
-  /** Miejsce tabliczki z pomiarami w trybie diagnostycznym: x, y, z względem gracza na starcie. */
+  /** Miejsce tabliczki z pomiarami w trybie diagnostycznym: x, y, z względem miejsca gracza. */
   readonly debugPanelAt: readonly number[];
   update(deltaS: number): void;
   dispose(): void;

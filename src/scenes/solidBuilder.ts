@@ -9,6 +9,7 @@ import {
   MeshLambertMaterial,
   Quaternion,
   ShapeUtils,
+  SphereGeometry,
   Vector2,
   Vector3,
 } from '@iwsdk/core';
@@ -57,6 +58,13 @@ export class SolidBuilder {
   rod(from: Point3, to: Point3, radius: number, color: string, sides = 8): this {
     const { matrix, length } = between(from, to);
     return this.add(new CylinderGeometry(radius, radius, length, sides), matrix, color);
+  }
+
+  /** Kula albo elipsoida, gdy promienie w trzech kierunkach są różne. */
+  ball(center: Point3, radius: number | Point3, color: string, sides = 8, turn = new Quaternion()): this {
+    const size = typeof radius === 'number' ? new Vector3().setScalar(radius) : new Vector3(...radius);
+    const matrix = new Matrix4().compose(new Vector3(...center), turn, size);
+    return this.add(new SphereGeometry(1, sides, Math.max(2, Math.round(sides * 0.6))), matrix, color);
   }
 
   /** Wielokąt z płaszczyzny XY wyciągnięty wzdłuż osi Z. Punkt początku to jego tylna ściana. */

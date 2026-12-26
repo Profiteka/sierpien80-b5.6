@@ -21,11 +21,17 @@ export interface ScriptStep {
   zdarzenie?: string;
   /** Przerwa przed krokiem, liczona od końca poprzedniej kwestii. */
   po_s?: number;
+  /** Zdarzenie w scenie, bez którego krok nie ruszy. */
+  czekaj_na?: string;
+  /** Kwestia pada poza kolejnością, jako odpowiedź osoby, którą gracz zapytał. */
+  gdy_zapyta?: string;
 }
 
 export interface Stage {
   id: string;
   nazwa: string;
+  /** Miejsce gracza z pola „przestrzen”, gdy scena ma ich więcej. */
+  miejsce?: string;
   przebieg: ScriptStep[];
   /** Zdarzenie, po którym zaczyna się następny etap. */
   dalej_gdy?: string;

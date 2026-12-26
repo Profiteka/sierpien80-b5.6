@@ -10,7 +10,7 @@ export type MoveName = keyof typeof MOVES;
 /** Na tyle póz dzielimy pętlę. Pozy pośrednie wylicza karta graficzna. */
 export const FRAMES = 64;
 /** Wierszy tekstury na jeden ruch: po trzy na kość. */
-export const ROWS_PER_MOVE = BONES.length * 3;
+const ROWS_PER_MOVE = BONES.length * 3;
 
 /**
  * Ruchy zapisane w teksturze: pozioma oś to czas pętli, a wiersze to kości. Dzięki temu setki postaci

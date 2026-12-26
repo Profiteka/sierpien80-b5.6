@@ -1,6 +1,6 @@
-import { Mesh, MeshBasicMaterial, PlaneGeometry } from '@iwsdk/core';
-import { canvasTexture, createCanvas } from '../../../ui/canvas.ts';
-import type { Point2 } from '../../solidBuilder.ts';
+import { type CanvasTexture, type Material, Mesh, MeshBasicMaterial, PlaneGeometry } from '@iwsdk/core';
+import { canvasTexture, createCanvas } from '../ui/canvas.ts';
+import type { Point2 } from './solidBuilder.ts';
 
 /** Prostokąt ziemi w metrach. */
 export interface GroundArea {
@@ -25,7 +25,7 @@ export class GroundMap {
   }
 
   /** Przyciemnia ziemię wewnątrz wielokątów. Nakładające się cienie nie robią się ciemniejsze. */
-  shade(outlines: readonly (readonly Point2[])[], color: string, blurM: number): void {
+  shade(outlines: readonly (readonly Point2[])[], color: string | CanvasGradient, blurM: number): void {
     const sheet = this.createSheet();
     const { x, z } = this.area;
     sheet.fillStyle = '#ffffff';
@@ -45,15 +45,18 @@ export class GroundMap {
     brush.restore();
   }
 
-  build(): Mesh {
+  /**
+   * @param cellM największy bok jednego pola siatki, gdy światło liczy się w wierzchołkach
+   */
+  build(
+    createMaterial: (map: CanvasTexture) => Material = (map) => new MeshBasicMaterial({ map }),
+    cellM = Infinity,
+  ): Mesh {
     const { x, z } = this.area;
-    const ground = new Mesh(
-      new PlaneGeometry(x[1] - x[0], z[1] - z[0]),
-      new MeshBasicMaterial({ map: canvasTexture(this.brush) }),
-    );
-    ground.rotation.x = -Math.PI / 2;
-    ground.position.set((x[0] + x[1]) / 2, 0, (z[0] + z[1]) / 2);
-    return ground;
+    const [width, length] = [x[1] - x[0], z[1] - z[0]];
+    const shape = new PlaneGeometry(width, length, Math.max(1, Math.ceil(width / cellM)), Math.max(1, Math.ceil(length / cellM)));
+    shape.rotateX(-Math.PI / 2).translate((x[0] + x[1]) / 2, 0, (z[0] + z[1]) / 2);
+    return new Mesh(shape, createMaterial(canvasTexture(this.brush)));
   }
 
   private createSheet(): CanvasRenderingContext2D {

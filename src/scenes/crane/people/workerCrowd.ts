@@ -53,7 +53,7 @@ export class WorkerCrowd {
   constructor(workers: readonly Worker[], moves: MoveLibrary) {
     this.moves = moves;
     const random = new SeededRandom(3);
-    const figures = workers.map(({ job }) => dressWorker(random, 'middle', job === 'spawanie' ? 'fartuch' : undefined));
+    const figures: Figure[] = workers.map(({ job }) => dressWorker(random, 'middle', job === 'spawanie' ? 'fartuch' : undefined));
     const signalman = figures.push(SIGNALMAN) - 1;
     this.members = workers.map((worker) => {
       const { job, route, journey, offset } = worker;

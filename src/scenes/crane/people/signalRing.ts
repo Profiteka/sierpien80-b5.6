@@ -1,12 +1,12 @@
 import { DoubleSide, Mesh, MeshBasicMaterial, RingGeometry } from '@iwsdk/core';
+import { HINT_COLOR } from '../../../config.ts';
 import type { CraneCommand } from '../craneState.ts';
-import { COLORS } from '../palette.ts';
 
 /** Żółty okrąg na ziemi wokół sygnalisty. Pulsuje, gdy sygnalista coś pokazuje, żeby gracz znalazł go z góry. */
 export class SignalRing {
   readonly object = new Mesh(
     new RingGeometry(1.75, 2.15, 40).rotateX(-Math.PI / 2),
-    new MeshBasicMaterial({ color: COLORS.hint, side: DoubleSide, toneMapped: false }),
+    new MeshBasicMaterial({ color: HINT_COLOR, side: DoubleSide, toneMapped: false }),
   );
   private clockS = 0;
 

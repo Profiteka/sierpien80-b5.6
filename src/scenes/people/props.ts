@@ -105,4 +105,10 @@ export const PROPS = {
   siatka: [NET_BAG],
   torebka: [HANDBAG],
   bukiet: [BOUQUET],
+  /** Paczka z jedzeniem: papier i sznurek. Szerokość mieści się między prętami bramy. */
+  paczka: [
+    block('#b98d5c', [0.15, 0.11, 0.21], [0, 0, 0]),
+    block('#e6d3ae', [0.154, 0.114, 0.012], [0, 0, 0]),
+    block('#e6d3ae', [0.012, 0.114, 0.214], [0, 0, 0]),
+  ],
 } as const satisfies Record<string, readonly AddPart[]>;

@@ -1,4 +1,5 @@
 import { Group } from '@iwsdk/core';
+import { radians } from '../../angles.ts';
 import { TEXT_DEG } from '../../config.ts';
 import { interfaceTexts } from '../../content/interface.ts';
 import { getScene } from '../../content/scenes.ts';
@@ -8,20 +9,23 @@ import { SubtitlePlate } from '../../ui/subtitlePlate.ts';
 import { sizeForAngle } from '../../ui/textPanel.ts';
 import { HANDS, pulse } from '../../xr/haptics.ts';
 import type { SceneContext, VrScene } from '../scene.ts';
+import type { StoryEvent } from '../sceneStory.ts';
+import { SoundSign } from '../soundSign.ts';
 import { createCab } from './cab.ts';
 import { CraneSounds } from './craneSounds.ts';
-import { CAB, YARD_ORIGIN_M } from './craneState.ts';
-import { CraneStory, type StoryEvent } from './craneStory.ts';
+import { CAB, SPACE, YARD_ORIGIN_M } from './craneState.ts';
+import { CraneStory } from './craneStory.ts';
 import { LeverDesk } from './leverDesk.ts';
 import { YardPeople } from './people/yardPeople.ts';
 import { Rigging } from './rigging.ts';
-import { SirenSign } from './sirenSign.ts';
 import { TargetMark } from './targetMark.ts';
 import { DAWN_FOG } from './yard/dawn.ts';
+import { around } from './yard/polar.ts';
 import { createShipyard } from './yard/shipyard.ts';
 import { YardSounds } from './yardSounds.ts';
 
 const content = getScene(1);
+const { zuraw_z_syrena: SIREN } = SPACE;
 const texts = interfaceTexts.zuraw;
 
 /**
@@ -48,7 +52,12 @@ export class CraneScene implements VrScene {
   private readonly desk: LeverDesk;
   private readonly rigging = new Rigging();
   private readonly target = new TargetMark();
-  private readonly siren = new SirenSign();
+  private readonly siren = new SoundSign({
+    place: around(SIREN.promien_m, SIREN.kat_deg, SIREN.wysokosc_syreny_m),
+    yaw: radians(SIREN.kat_deg),
+    radiusM: { from: 2, to: 15 },
+    lastsS: SIREN.znak_przez_s,
+  });
   private readonly people = new YardPeople();
   private readonly yardSounds: YardSounds;
   private readonly plate = new SubtitlePlate(PLATE.widthM, sizeForAngle(TEXT_DEG.subtitle, PLATE.distanceM));
@@ -182,8 +191,4 @@ export class CraneScene implements VrScene {
     );
     object.rotation.set(pitch, yaw, 0, 'YXZ');
   }
-}
-
-function radians(degrees: number): number {
-  return (degrees * Math.PI) / 180;
 }

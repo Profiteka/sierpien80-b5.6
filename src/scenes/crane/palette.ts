@@ -49,7 +49,6 @@ export const COLORS = {
   suitDark: '#3d4b69',
   skin: '#d9a889',
   white: '#f6f2e8',
-  hint: '#ffc83d',
 
   hall: '#cdbab4',
   hallDark: '#a4959e',

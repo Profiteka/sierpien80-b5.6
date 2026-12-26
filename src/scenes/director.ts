@@ -59,7 +59,7 @@ export class SceneDirector {
     if (this.phase === 'aligning') {
       this.waitedS += deltaS;
       if (this.scene && this.isHeadTracked()) {
-        placePlayer(this.world.player, this.world.player.head, this.scene.start);
+        this.placePlayer(this.scene);
         this.fade.fadeIn(FADE_IN_S);
         this.phase = 'running';
       }
@@ -89,10 +89,20 @@ export class SceneDirector {
   }
 
   private blink(onDark: () => void): void {
+    const scene = this.scene!;
     this.fade.fadeOut(BLINK_OUT_S, () => {
+      const { start } = scene;
       onDark();
+      if (scene.start !== start) {
+        this.placePlayer(scene);
+      }
       this.fade.fadeIn(BLINK_IN_S);
     });
+  }
+
+  private placePlayer({ start }: VrScene): void {
+    const { player } = this.world;
+    placePlayer(player, player.head, start);
   }
 
   private leaveScene(onDark: () => void): void {

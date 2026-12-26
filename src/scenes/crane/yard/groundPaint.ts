@@ -1,9 +1,9 @@
 import type { Group } from '@iwsdk/core';
 import { SeededRandom } from '../../../random.ts';
+import { type GroundArea, GroundMap } from '../../groundMap.ts';
 import type { Point2, Point3, SolidBuilder } from '../../solidBuilder.ts';
 import { SPACE } from '../craneState.ts';
 import { COLORS } from '../palette.ts';
-import { type GroundArea, GroundMap } from './groundMap.ts';
 import { around } from './polar.ts';
 import { SUNLIGHT } from './sun.ts';
 

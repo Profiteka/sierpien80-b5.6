@@ -1,3 +1,4 @@
+import { shorterWay } from '../../angles.ts';
 import type { Point2 } from '../solidBuilder.ts';
 import { smooth } from './moves.ts';
 
@@ -81,6 +82,5 @@ export function towards([x, z]: Point2, [targetX, targetZ]: Point2): number {
 
 /** Zwrot pośredni między dwoma, liczony krótszą drogą. */
 export function turnBetween(from: number, to: number, share: number): number {
-  const turn = ((((to - from + Math.PI) % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI)) - Math.PI;
-  return from + turn * share;
+  return from + shorterWay(to - from) * share;
 }

@@ -1,18 +1,10 @@
 import scena1 from '../../../content/scena1.json' with { type: 'json' };
-import { getScene, type Stage } from '../../content/scenes.ts';
-import { StageClock } from '../stageClock.ts';
-import { StageScript } from '../stageScript.ts';
+import { getScene } from '../../content/scenes.ts';
+import { SceneStory, type StoryEvent } from '../sceneStory.ts';
 import { type CraneCommand, CraneState, HALFWAY, STANDSTILL } from './craneState.ts';
 
 /** Polecenia dla gracza. Klucze odpowiadają tekstom w `content/interfejs.json`. */
 export type CraneTask = 'nauka_obrotu' | 'nauka_haka' | 'obroc_w_prawo' | 'obroc_w_lewo' | 'opusc' | 'pomoc';
-
-/** Zdarzenia, które scena ma odegrać. */
-export type StoryEvent =
-  | { kind: 'line'; id: string }
-  | { kind: 'cue'; name: string }
-  /** Obraz ma zgasnąć. W ciemności wywołaj `nextStage()`. */
-  | { kind: 'stageEnd' };
 
 /** Ruch dźwigni, o który prosi polecenie. */
 const MOVES: Record<CraneTask, CraneCommand> = {
@@ -41,28 +33,16 @@ const TRAVELLED_AT_START: Record<string, number> = { 'S1-3': HALFWAY, 'S1-4': 1,
  * Przebieg sceny 1 bez grafiki i dźwięku: etapy, kwestie, polecenia, podpowiedzi i pomoc sceny.
  * Scena podaje położenia dźwigni i czas, a w zamian dostaje zdarzenia.
  */
-export class CraneStory {
+export class CraneStory extends SceneStory {
   readonly crane = new CraneState();
 
-  private readonly clock: StageClock;
   private readonly leverUseS = { slew: 0, hoist: 0 };
-  private script!: StageScript;
   private bestProgress = 0;
-  private stageEnded = false;
   private helping = false;
 
   constructor(startStage: string | null) {
-    this.clock = new StageClock(getScene(1), startStage);
+    super(getScene(1), startStage);
     this.beginStage();
-  }
-
-  get stage(): Stage {
-    return this.clock.stage;
-  }
-
-  /** Etap bez warunku przejścia kończy scenę. */
-  get isOver(): boolean {
-    return this.stage.dalej_gdy === undefined;
   }
 
   /** Czy gracz ma teraz zadanie z ładunkiem. */
@@ -72,7 +52,7 @@ export class CraneStory {
 
   /** Bieżące polecenie dla gracza. */
   get task(): CraneTask | null {
-    if (this.stageEnded) {
+    if (!this.isRunning) {
       return null;
     }
     if (this.isLearning) {
@@ -113,25 +93,12 @@ export class CraneStory {
     crane.update(deltaS, help ?? levers, help !== null);
     this.leverUseS.slew += levers.slew === 0 ? 0 : deltaS;
     this.leverUseS.hoist += levers.hoist === 0 ? 0 : deltaS;
-    if (this.isOver || this.stageEnded) {
+    if (!this.isRunning) {
       return [];
     }
 
-    const events: StoryEvent[] = [];
-    const step = script.update(deltaS, someoneSpeaks);
-    if (step?.kwestia) {
-      events.push({ kind: 'line', id: step.kwestia });
-    }
-    if (step?.zdarzenie) {
-      events.push({ kind: 'cue', name: step.zdarzenie });
-    }
+    const events = this.advance(deltaS, someoneSpeaks);
     crane.isLandingAllowed = this.isLandingStage && script.hasReached(stage.polecenie!);
-
-    // Czas bez postępu liczymy dopiero wtedy, gdy gracz wie, co ma zrobić.
-    const knowsTask = stage.polecenie ? script.hasReached(stage.polecenie) : script.isFinished;
-    if (clock.update(deltaS, someoneSpeaks || !knowsTask) && stage.polecenie && !this.helping) {
-      events.push({ kind: 'line', id: stage.polecenie });
-    }
     if (this.progress > this.bestProgress + PROGRESS_STEP) {
       this.bestProgress = this.progress;
       clock.progress();
@@ -140,25 +107,35 @@ export class CraneStory {
       // Pomoc rusza najpóźniej, jak się da: gracz ma jak najwięcej czasu dla siebie.
       this.helping ||= clock.remainingS <= crane.secondsToPlace + HELP_MARGIN_S;
     }
-    // Lektor kończy zdanie, zanim zgaśnie obraz. Limit etapu nie czeka.
-    const isSaid = script.isFinished && !someoneSpeaks && step === null;
-    if ((this.isGoalReached && isSaid) || clock.remainingS <= 0) {
-      this.stageEnded = true;
-      events.push({ kind: 'stageEnd' });
-    }
     return events;
   }
 
-  /** Wywołaj po zdarzeniu „stageEnd”, gdy obraz jest wygaszony. */
-  nextStage(): void {
-    this.clock.next();
+  override nextStage(): void {
+    super.nextStage();
     this.beginStage();
+  }
+
+  protected get isHelping(): boolean {
+    return this.helping;
+  }
+
+  protected get isGoalReached(): boolean {
+    switch (this.stage.dalej_gdy) {
+      case 'uzyte_obie_dzwignie':
+        return this.hasLearned('slew') && this.hasLearned('hoist');
+      case 'ladunek_w_polowie_drogi':
+        return this.crane.travelled >= HALFWAY;
+      case 'ladunek_na_podporach':
+        return this.crane.isPlaced;
+      case 'koniec_przebiegu':
+        return true;
+      default:
+        throw new Error(`Nieznany warunek przejścia: ${this.stage.dalej_gdy}`);
+    }
   }
 
   private beginStage(): void {
     const { crane, stage } = this;
-    this.script = new StageScript(stage.przebieg);
-    this.stageEnded = false;
     this.helping = false;
     const start = TRAVELLED_AT_START[stage.id] ?? 0;
     if (crane.travelled < start || (start === 1 && !crane.isPlaced)) {
@@ -174,21 +151,6 @@ export class CraneStory {
 
   private get isLandingStage(): boolean {
     return this.stage.dalej_gdy === 'ladunek_na_podporach';
-  }
-
-  private get isGoalReached(): boolean {
-    switch (this.stage.dalej_gdy) {
-      case 'uzyte_obie_dzwignie':
-        return this.hasLearned('slew') && this.hasLearned('hoist');
-      case 'ladunek_w_polowie_drogi':
-        return this.crane.travelled >= HALFWAY;
-      case 'ladunek_na_podporach':
-        return this.crane.isPlaced;
-      case 'koniec_przebiegu':
-        return true;
-      default:
-        throw new Error(`Nieznany warunek przejścia: ${this.stage.dalej_gdy}`);
-    }
   }
 
   private hasLearned(lever: keyof CraneCommand): boolean {

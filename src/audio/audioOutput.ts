@@ -45,8 +45,9 @@ export class AudioOutput {
   /**
    * Miejsce w scenie, z którego dobiega dźwięk, gdziekolwiek obróci się głowa. Odległość niczego nie
    * ścisza: głośność każdego dźwięku jest w danych sceny.
+   * @param track tor, do którego trafia dźwięk: odgłosy albo mowa
    */
-  at([positionX, positionY, positionZ]: readonly [number, number, number]): PannerNode {
+  at([positionX, positionY, positionZ]: readonly [number, number, number], track: AudioNode = this.effects): PannerNode {
     const place = new PannerNode(this.context, {
       panningModel: 'HRTF',
       rolloffFactor: 0,
@@ -56,7 +57,7 @@ export class AudioOutput {
       positionY,
       positionZ,
     });
-    place.connect(this.effects);
+    place.connect(track);
     return place;
   }
 

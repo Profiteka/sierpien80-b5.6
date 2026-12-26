@@ -4,7 +4,7 @@ import { Crowd, type Figure } from '../../people/crowd.ts';
 import { NO_STRIDE, type Stride, Walk } from '../../people/journey.ts';
 import { type MoveLibrary, MOVES } from '../../people/moveLibrary.ts';
 import { smooth } from '../../people/moves.ts';
-import { dressWorker } from '../../people/wardrobe.ts';
+import { dressWorker, seenFromFar } from '../../people/wardrobe.ts';
 import { fillSquare, formProcession } from './choreography.ts';
 import { yardLighting } from './lighting.ts';
 
@@ -25,7 +25,7 @@ export class Procession {
     this.offsets = this.walks.map(() => random.between(0, 1));
     const figures = this.walks.map(({ journey: { from } }): Figure => {
       const figure = dressWorker(random, 'distant');
-      return Math.hypot(...from) > PLAIN_BEYOND_M ? { ...figure, pieces: ['z_daleka'] } : figure;
+      return Math.hypot(...from) > PLAIN_BEYOND_M ? seenFromFar(figure) : figure;
     });
     this.crowd = new Crowd(figures, moves, yardLighting());
   }

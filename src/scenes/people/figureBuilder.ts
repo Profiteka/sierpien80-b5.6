@@ -50,6 +50,10 @@ export interface SurfaceOptions {
   shade?: (x: number, y: number, z: number) => number;
   /** Zamienia koło w zaokrąglony prostokąt. Dwa to elipsa. */
   square?: number;
+  /** Przysuwa brzegi niepełnego obwodu do osi, na przykład 0,9 o jedną dziesiątą. Dzięki temu włosy dotykają głowy. */
+  tuck?: number;
+  /** Tyle pasów od każdego brzegu widać też od środka, na przykład wnętrze poły marynarki. */
+  lined?: number;
 }
 
 /** Zgięcie w stawie: poniżej niego rządzi kość `lower`, a w pasie `halfM` obie po trochu. */
@@ -84,7 +88,7 @@ export class FigureBuilder {
   /** Powierzchnia rozpięta na przekrojach podanych z góry na dół. */
   surface(rings: readonly Ring[], options: SurfaceOptions): this {
     const used = rings.filter(({ fine }) => this.detail.fine || !fine);
-    const { sides, square = 2 } = options;
+    const { sides, square = 2, tuck = 1, lined = 0 } = options;
     const pointAt = (ring: Ring, side: number): Vector3 => {
       const [from, to] = ring.arc ?? [0, 360];
       const angle = ((from + ((to - from) * side) / sides) * Math.PI) / 180;
@@ -104,6 +108,10 @@ export class FigureBuilder {
         if (normal.lengthSq() < 1e-14) {
           normal.set(0, row === 0 ? 1 : -1, 0);
         }
+        if ((side === 0 || side === sides) && ring.arc && ring.arc[0] > 0) {
+          const [axisX, axisZ] = [ring.x ?? 0, ring.z ?? 0];
+          point.set(axisX + (point.x - axisX) * tuck, point.y, axisZ + (point.z - axisZ) * tuck);
+        }
         this.addVertex(point, normal.normalize(), (side / sides) * roundM, options);
       }
     });
@@ -111,12 +119,14 @@ export class FigureBuilder {
       for (let side = 0; side < sides; side++) {
         const upper = first + row * (sides + 1) + side;
         const lower = upper + sides + 1;
+        const isLined = side < lined || side >= sides - lined;
         // Przekrój o zerowej szerokości jest punktem, więc z czworokąta zostaje jeden trójkąt.
-        if (used[row + 1].rx > 0) {
-          this.faces.push(upper, lower, lower + 1);
-        }
-        if (used[row].rx > 0) {
-          this.faces.push(upper, lower + 1, upper + 1);
+        const corners = [
+          ...(used[row + 1].rx > 0 ? [[upper, lower, lower + 1]] : []),
+          ...(used[row].rx > 0 ? [[upper, lower + 1, upper + 1]] : []),
+        ];
+        for (const [a, b, c] of corners) {
+          this.faces.push(a, b, c, ...(isLined ? [a, c, b] : []));
         }
       }
     }

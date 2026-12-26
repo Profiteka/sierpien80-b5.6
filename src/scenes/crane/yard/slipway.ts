@@ -72,7 +72,7 @@ function addTrestle(solid: SolidBuilder, z: number): void {
   }
 }
 
-function addShip(solid: SolidBuilder): void {
+export function addShip(solid: SolidBuilder): void {
   const { primer, primerDark, hullTop, hullLight, support } = COLORS;
   const { x, width, height, bottom } = HULL;
   solid.loft(
@@ -114,7 +114,7 @@ function addShip(solid: SolidBuilder): void {
 }
 
 /** Rusztowania po obu stronach kadłuba: słupki, pomosty i zastrzały. */
-function addScaffolding(solid: SolidBuilder): void {
+export function addScaffolding(solid: SolidBuilder): void {
   const { support, wood } = COLORS;
   const { x, width, height, bottom } = HULL;
   const top = bottom + height + 1.2;

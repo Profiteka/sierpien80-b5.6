@@ -16,6 +16,12 @@ export interface Placement {
   scale?: number;
 }
 
+/** Ruch i chwila, w której się zaczął. Dzięki niej gest zawsze zaczyna się od początku. */
+interface Performance {
+  move: MoveName;
+  sinceS: number;
+}
+
 /** Osoba z tłumu, która reaguje: płynnie zmienia ruchy i obraca się w wybraną stronę. */
 export class Performer {
   readonly person: number;
@@ -23,11 +29,10 @@ export class Performer {
   private readonly crowd: Crowd;
   private readonly moves: MoveLibrary;
   private readonly placement: Required<Placement>;
-  private readonly offset: number;
   private wantedMove: MoveName;
   private wantedFacing: number;
-  private current: MoveName;
-  private next: MoveName | null = null;
+  private current: Performance;
+  private next: Performance | null = null;
   private share = 0;
   private clockS = 0;
 
@@ -37,9 +42,8 @@ export class Performer {
     this.moves = moves;
     this.person = person;
     this.placement = { floorM: 0, scale: 1, ...placement };
-    this.offset = offset;
     this.wantedMove = move;
-    this.current = move;
+    this.current = { move, sinceS: -offset * MOVES[move].loop };
     this.wantedFacing = placement.facing;
   }
 
@@ -75,8 +79,8 @@ export class Performer {
   }
 
   private blend(deltaS: number, wanted: MoveName): void {
-    if (this.next === null && wanted !== this.current) {
-      this.next = wanted;
+    if (this.next === null && wanted !== this.current.move) {
+      this.next = { move: wanted, sinceS: this.clockS };
     }
     if (this.next !== null) {
       this.share += deltaS / BLEND_S;
@@ -88,7 +92,7 @@ export class Performer {
     }
   }
 
-  private poseOf(move: MoveName): number {
-    return this.moves.at(move, phaseAt(MOVES[move], this.clockS, this.offset));
+  private poseOf({ move, sinceS }: Performance): number {
+    return this.moves.at(move, phaseAt(MOVES[move], this.clockS - sinceS, 0));
   }
 }

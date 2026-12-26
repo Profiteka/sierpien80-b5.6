@@ -1,12 +1,12 @@
 import { type BufferGeometry, Group, Mesh, MeshBasicMaterial } from '@iwsdk/core';
+import { HINT_COLOR } from '../../config.ts';
 import { SolidBuilder } from '../solidBuilder.ts';
 import { SPACE } from './craneState.ts';
 import { around } from './yard/polar.ts';
 
 const { ladunek: LOAD, plac: YARD, podpory: SUPPORTS } = SPACE;
 
-const COLOR_WAITING = 0xffc83d;
-const COLOR_ALIGNED = 0x74f29a;
+const COLOR_ALIGNED = '#74f29a';
 const FRAME_GAP_M = 0.9;
 /** Strzałki na ziemi: co ile stopni i jak daleko od końców drogi. */
 const PATH_STEP_DEG = 5.5;
@@ -22,7 +22,7 @@ export class TargetMark {
   constructor() {
     this.frame.position.set(...around(SUPPORTS.promien_m, SUPPORTS.kat_deg, SUPPORTS.wysokosc_m));
     this.frame.rotation.y = (SUPPORTS.kat_deg * Math.PI) / 180;
-    const path = new Mesh(createPath(), new MeshBasicMaterial({ color: COLOR_WAITING, toneMapped: false }));
+    const path = new Mesh(createPath(), new MeshBasicMaterial({ color: HINT_COLOR, toneMapped: false }));
     this.object.add(this.frame, path);
   }
 
@@ -31,7 +31,7 @@ export class TargetMark {
     this.clockS += deltaS;
     this.object.visible = isVisible;
     const glow = 0.85 + 0.15 * Math.sin(this.clockS * Math.PI);
-    this.frame.material.color.setHex(isAligned ? COLOR_ALIGNED : COLOR_WAITING).multiplyScalar(glow);
+    this.frame.material.color.set(isAligned ? COLOR_ALIGNED : HINT_COLOR).multiplyScalar(glow);
   }
 }
 

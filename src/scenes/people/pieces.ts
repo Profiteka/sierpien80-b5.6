@@ -12,6 +12,9 @@ interface Build {
 
 const MAN: Build = { shoulders: 1, waist: 1, hips: 1 };
 const WOMAN: Build = { shoulders: 0.88, waist: 0.83, hips: 1.05 };
+/** Koszula pod marynarką jest węższa w barkach, żeby nie przebijała przez rękawy. */
+const MAN_IN_COAT: Build = { ...MAN, shoulders: 0.92 };
+const WOMAN_IN_COAT: Build = { ...WOMAN, shoulders: 0.81 };
 
 const TORSO_BONES = bend('chest', 'pelvis', 1.07, 0.09);
 /** Pod ubraniem i między nogami jest ciemniej. */
@@ -45,23 +48,45 @@ function widen(rings: readonly Ring[], byM: number): Ring[] {
   return rings.map((ring) => ({ ...ring, rx: ring.rx + byM, rz: ring.rz + byM }));
 }
 
-/** Wierzchnie ubranie rozpięte z przodu: marynarka, sweter na guziki albo płaszcz do `hemM`. */
-function openCoat(dye: Dye, { shoulders, waist, hips }: Build, hemM: number, gapDeg: number): AddPart {
-  const arc = [gapDeg, 360 - gapDeg] as const;
-  const collar = [gapDeg * 2.6, 360 - gapDeg * 2.6] as const;
-  const rings: Ring[] = [
-    { y: 1.505, rx: 0.07, rz: 0.07, z: -0.01, arc: collar },
-    { y: 1.47, rx: 0.125 * shoulders, rz: 0.09, z: -0.008, arc: collar },
-    { y: 1.42, rx: 0.2 * shoulders, rz: 0.113, z: -0.004, arc },
-    { y: 1.33, rx: 0.212 * shoulders, rz: 0.134, z: 0.006, arc },
-    { y: 1.12, rx: 0.186 * waist, rz: 0.13, z: 0.004, arc },
-    { y: 1, rx: 0.19 * hips, rz: 0.135, z: 0, arc, fine: true },
-    { y: 0.88, rx: 0.202 * hips, rz: 0.144, z: -0.004, arc },
-    ...(hemM < 0.8 ? [{ y: 0.72, rx: 0.212 * hips, rz: 0.16, z: 0, arc }, { y: hemM, rx: 0.226 * hips, rz: 0.178, z: 0, arc }] : [{ y: hemM, rx: 0.205 * hips, rz: 0.148, z: -0.004, arc }]),
-  ];
+/**
+ * Wierzchnie ubranie: marynarka, sweter na guziki albo płaszcz do `hemM`.
+ * Z przodu rozchyla się o `gapDeg` w każdą stronę, a poniżej `buttonedM` jest zapięte.
+ */
+function coat(dye: Dye, { shoulders, waist, hips }: Build, hemM: number, gapDeg: number, buttonedM = 0): AddPart {
+  const front = (y: number): readonly [number, number] => {
+    const halfDeg = y > 1.45 ? gapDeg * 2.6 : y > buttonedM ? gapDeg : 0;
+    return [halfDeg, 360 - halfDeg];
+  };
+  const rings = [
+    { y: 1.505, rx: 0.07, rz: 0.07, z: -0.01 },
+    { y: 1.47, rx: 0.125 * shoulders, rz: 0.09, z: -0.008 },
+    { y: 1.42, rx: 0.2 * shoulders, rz: 0.113, z: -0.004 },
+    { y: 1.33, rx: 0.212 * shoulders, rz: 0.134, z: 0.006 },
+    { y: 1.12, rx: 0.186 * waist, rz: 0.13, z: 0.004 },
+    { y: 1, rx: 0.19 * hips, rz: 0.135, z: 0, fine: true },
+    { y: 0.88, rx: 0.202 * hips, rz: 0.144, z: -0.004 },
+    ...(hemM < 0.8 ? [{ y: 0.72, rx: 0.212 * hips, rz: 0.16, z: 0 }, { y: hemM, rx: 0.226 * hips, rz: 0.178, z: 0 }] : [{ y: hemM, rx: 0.205 * hips, rz: 0.148, z: -0.004 }]),
+  ].map((ring): Ring => ({ ...ring, arc: front(ring.y) }));
   return (figure) =>
-    figure.surface(rings, { sides: figure.detail.torso, dye, bones: TORSO_BONES, square: 2.5 });
+    figure.surface(rings, { sides: figure.detail.torso, dye, bones: TORSO_BONES, square: 2.5, lined: figure.detail.fine && !buttonedM ? 1 : 0 });
 }
+
+/** Plisa z guzikami i dwie kieszenie na piersi bluzy roboczej. */
+const jacketTrim: AddPart = (figure) => {
+  if (!figure.detail.fine) {
+    return;
+  }
+  const patch = (fromDeg: number, toDeg: number) => (y: number, rx: number, rz: number, z: number): Ring => ({
+    y, rx: rx + 0.003, rz: rz + 0.003, z, arc: [fromDeg, toDeg],
+  });
+  const options = { sides: 1, dye: 'outer', bones: TORSO_BONES, square: 2.5, shade: () => 0.8 } as const;
+  const placket = patch(-4, 4);
+  figure.surface([placket(1.345, 0.21, 0.13, 0.005), placket(1.33, 0.212, 0.134, 0.006), placket(1.12, 0.186, 0.13, 0.004), placket(0.88, 0.202, 0.144, -0.004), placket(0.82, 0.205, 0.148, -0.004)], options);
+  for (const [from, to] of [[24, 46], [-46, -24]]) {
+    const pocket = patch(from, to);
+    figure.surface([pocket(1.325, 0.212, 0.134, 0.006), pocket(1.22, 0.199, 0.132, 0.005)], options);
+  }
+};
 
 /** Ręka w rękawie do `sleeveM`, dalej goła aż do dłoni. */
 function arms(dye: Dye, { shoulders }: Build, sleeveM: number, loose = 0): AddPart {
@@ -82,7 +107,12 @@ function arms(dye: Dye, { shoulders }: Build, sleeveM: number, loose = 0): AddPa
       const edge = whole.find(({ y }) => y <= sleeveM) ?? whole.at(-1)!;
       const cuff = { ...edge, y: Math.max(sleeveM, 0.875) };
       const sides = figure.detail.limb;
-      figure.surface(widen([...sleeve, cuff], loose + 0.003), { sides, dye, bones });
+      const cloth = widen([...sleeve, cuff], loose + 0.003);
+      figure.surface(cloth, { sides, dye, bones });
+      if (figure.detail.fine) {
+        // Wnętrze rękawa, bo z bliska byłoby przez nie widać na wylot.
+        figure.surface([cloth.at(-1)!, { ...cuff, y: cuff.y + 0.004 }], { sides, dye, bones, shade: () => 0.6 });
+      }
       if (sleeveM > 0.95) {
         const bare = [{ ...cuff }, ...whole.filter(({ y }) => y < sleeveM - 0.02)];
         figure.surface(bare, { sides, dye: 'skin', bones });
@@ -92,50 +122,53 @@ function arms(dye: Dye, { shoulders }: Build, sleeveM: number, loose = 0): AddPa
   };
 }
 
+/** Dłoń zwrócona wnętrzem do ciała. Z bliska ma pięć palców, z daleka wystarcza jej obrys. */
 function hand(figure: FigureBuilder, side: number, inset: number): void {
-  const bones: Bone = side > 0 ? 'forearmL' : 'forearmR';
   const x = side * 0.185 + inset;
-  const rings: Ring[] = [
-    { y: 0.9, rx: 0.024, rz: 0.028, x },
-    { y: 0.85, rx: 0.023, rz: 0.041, x, z: 0.004, fine: true },
-    { y: 0.8, rx: 0.021, rz: 0.045, x: x - side * 0.004, z: 0.008 },
-    { y: 0.75, rx: 0.018, rz: 0.036, x: x - side * 0.014, z: 0.012, fine: true },
-    { y: 0.715, rx: 0, rz: 0, x: x - side * 0.026, z: 0.014 },
-  ];
-  figure.surface(rings, { sides: Math.max(4, figure.detail.limb - 2), dye: 'skin', bones });
-  if (figure.detail.fine) {
-    const thumb: Ring[] = [
-      { y: 0.862, rx: 0.012, rz: 0.012, x, z: 0.032 },
-      { y: 0.815, rx: 0.012, rz: 0.012, x: x - side * 0.008, z: 0.058 },
-      { y: 0.782, rx: 0, rz: 0, x: x - side * 0.016, z: 0.062 },
-    ];
-    figure.surface(thumb, { sides: 5, dye: 'skin', bones });
+  const options = { dye: 'skin', bones: side > 0 ? 'forearmL' : 'forearmR' } as const;
+  const at = (y: number, rx: number, rz: number, inwardsM = 0, z = 0): Ring => ({ y, rx, rz, x: x - side * inwardsM, z });
+  const sides = Math.max(4, figure.detail.limb - 2);
+  if (!figure.detail.fine) {
+    figure.surface([at(0.9, 0.024, 0.028), at(0.8, 0.021, 0.045, 0.004, 0.008), at(0.715, 0, 0, 0.026, 0.014)], { sides, ...options });
+    return;
   }
+  figure.surface([at(0.9, 0.024, 0.028), at(0.855, 0.02, 0.038, 0, 0.003), at(0.82, 0.019, 0.044, 0.002, 0.007), at(0.79, 0.015, 0.042, 0.004, 0.008), at(0.783, 0, 0, 0.005, 0.008)], {
+    sides, ...options,
+  });
+  // Od wskazującego do małego: miejsce w poprzek dłoni i długość.
+  for (const [z, lengthM] of [[0.039, 0.068], [0.0185, 0.077], [-0.002, 0.071], [-0.0215, 0.055]]) {
+    const joint = (share: number, radius: number, inwardsM: number) => at(0.796 - lengthM * share, radius, radius * 1.05, inwardsM, z);
+    figure.surface([joint(0, 0.0098, 0.004), joint(0.5, 0.0092, 0.01), joint(0.9, 0.0074, 0.021), joint(1, 0, 0.025)], { sides: 5, ...options });
+  }
+  figure.surface([at(0.866, 0.013, 0.013, 0.002, 0.03), at(0.815, 0.0115, 0.0115, 0.01, 0.06), at(0.785, 0.0085, 0.0085, 0.017, 0.066), at(0.777, 0, 0, 0.019, 0.066)], {
+    sides: 5, ...options,
+  });
 }
 
 /** Spodnie do kostek i buty. */
 function trousers(dye: Dye, { hips }: Build, loose = 0, topM = 1.02): AddPart {
   return (figure) => {
     const sides = figure.detail.limb;
+    // Dolny brzeg leży tuż przy udach, więc przejście w nogawki jest prawie niewidoczne.
     const waistband: Ring[] = [
       { y: topM, rx: 0.17 * hips, rz: 0.116 * hips },
       { y: 0.93, rx: 0.183 * hips, rz: 0.127 * hips, z: -0.004 },
-      { y: 0.85, rx: 0.172 * hips, rz: 0.12 * hips, z: -0.004 },
-      { y: 0.8, rx: 0.1, rz: 0.08 },
+      { y: 0.86, rx: 0.181 * hips, rz: 0.117 * hips, z: -0.003 },
+      { y: 0.785, rx: 0.176 * hips, rz: 0.1 * hips, z: -0.001 },
     ];
     figure.surface(widen(waistband, loose), {
       sides: figure.detail.torso,
       dye,
       bones: 'pelvis',
-      square: 2.4,
+      square: 2.3,
       shade: LEG_SHADE,
     });
     for (const side of [-1, 1]) {
       const x = side * 0.09 * hips;
       const [thigh, shin]: Bone[] = side > 0 ? ['thighL', 'shinL'] : ['thighR', 'shinR'];
       const rings: Ring[] = [
-        { y: 0.9, rx: 0.084, rz: 0.1, x },
-        { y: 0.76, rx: 0.083, rz: 0.094, x, fine: true },
+        { y: 0.9, rx: 0.08, rz: 0.094, x },
+        { y: 0.76, rx: 0.082, rz: 0.093, x, fine: true },
         { y: 0.6, rx: 0.07, rz: 0.077, x },
         { y: 0.5, rx: 0.064, rz: 0.071, x: x * 1.02 },
         { y: 0.38, rx: 0.062, rz: 0.069, x: x * 1.03, z: -0.004, fine: true },
@@ -273,8 +306,14 @@ function hair(endM: number, volume: number, sideDeg: number): AddPart {
     { y: 1.5, rx: 0.074 + volume * 1.4, rz: 0.084 + volume, z: -0.022, arc: open(sideDeg + 22), fine: true },
     { y: 1.43, rx: 0.08 + volume, rz: 0.07 + volume, z: -0.045, arc: open(sideDeg + 34) },
   ];
-  return (figure) =>
-    figure.surface(rings.filter(({ y }) => y >= endM), { sides: figure.detail.head, dye: 'hair', bones: 'head', square: 2.1 });
+  return (figure) => {
+    const options = { dye: 'hair', bones: 'head', square: 2.1 } as const;
+    const { head: sides, fine } = figure.detail;
+    figure.surface(rings.filter(({ y }) => y >= endM), { sides, tuck: 0.08 / (0.086 + volume), lined: fine ? 2 : 1, ...options });
+    // Włosy nad czołem przylegają do głowy, bo z dołu byłoby widać szparę.
+    const fringe = { arc: [-48, 48] } as const;
+    figure.surface([{ ...rings[1], ...fringe }, { y: 1.719, rx: 0.053, rz: 0.066, z: -0.009, ...fringe }], { sides: fine ? 6 : 3, ...options });
+  };
 }
 
 /** Kok z tyłu głowy. */
@@ -314,9 +353,14 @@ const flatCap: AddPart = (figure) => {
     ],
     { sides, dye: 'hat', bones: 'head' },
   );
-  figure.surface([{ y: 1.716, rx: 0.08, rz: 0.1, z: 0.012, arc: [-60, 60] }, { y: 1.696, rx: 0.09, rz: 0.165, z: 0.012, arc: [-52, 52] }], {
-    sides: Math.round(sides / 2), dye: 'hat', bones: 'head', shade: () => 0.8,
-  });
+  const peak = { sides: Math.round(sides / 2), dye: 'hat', bones: 'head' } as const;
+  const edge: Ring = { y: 1.696, rx: 0.09, rz: 0.165, z: 0.012, arc: [-52, 52] };
+  figure.surface([{ y: 1.716, rx: 0.08, rz: 0.1, z: 0.012, arc: [-60, 60] }, edge], { ...peak, shade: () => 0.8 });
+  if (figure.detail.fine) {
+    // Spód daszka i czapki, bo siedzący gracz patrzy na nie z dołu.
+    figure.surface([edge, { y: 1.702, rx: 0.07, rz: 0.085, z: -0.004, arc: [-60, 60] }], { ...peak, shade: () => 0.55 });
+    figure.surface([{ y: 1.7, rx: 0.092, rz: 0.112, z: -0.002 }, { y: 1.703, rx: 0.06, rz: 0.075, z: -0.009 }], { ...peak, sides, shade: () => 0.55 });
+  }
 };
 
 const beret: AddPart = (figure) => {
@@ -339,12 +383,16 @@ const helmet: AddPart = (figure) => {
     ],
     { sides, dye: 'hat', bones: 'head' },
   );
-  figure.surface([{ y: 1.71, rx: 0.111, rz: 0.134, z: 0 }, { y: 1.694, rx: 0.13, rz: 0.17, z: 0.012 }], {
-    sides, dye: 'hat', bones: 'head', shade: () => 0.86,
-  });
+  const brim: Ring = { y: 1.694, rx: 0.13, rz: 0.17, z: 0.012 };
+  figure.surface([{ y: 1.71, rx: 0.111, rz: 0.134, z: 0 }, brim], { sides, dye: 'hat', bones: 'head', shade: () => 0.86 });
   if (figure.detail.fine) {
-    // Podłużne przetłoczenie na czubku.
-    figure.surface([{ y: 1.834, rx: 0.012, rz: 0.075, z: -0.004 }, { y: 1.8, rx: 0.02, rz: 0.11, z: -0.004 }], { sides: 8, dye: 'hat', bones: 'head' });
+    // Spód daszka, bo siedzący gracz patrzy na kask z dołu.
+    figure.surface([brim, { y: 1.701, rx: 0.052, rz: 0.066, z: -0.006 }], { sides, dye: 'hat', bones: 'head', shade: () => 0.55 });
+    // Podłużne przetłoczenie od czoła do karku.
+    const ridge = (y: number, rx: number, rz: number): Ring => ({ y, rx, rz, z: -0.004 });
+    figure.surface([ridge(1.831, 0.008, 0.045), ridge(1.822, 0.017, 0.08), ridge(1.796, 0.02, 0.112), ridge(1.755, 0.018, 0.133), ridge(1.725, 0.012, 0.135)], {
+      sides: 8, dye: 'hat', bones: 'head',
+    });
   }
 };
 
@@ -376,26 +424,35 @@ const shadowBody: AddPart = (figure) => {
   }
 };
 
-/** Człowiek widziany z ponad pięćdziesięciu metrów: rusza rękami i nogami, ale każda część ma tylko kilka ścian. */
-const plainBody: AddPart = (figure) => {
+/** Człowiek widziany z daleka: rusza rękami i nogami, ale każda część ma tylko kilka ścian. */
+function plainBody(isInSkirt: boolean): AddPart {
   const at = (y: number, rx: number, rz: number, x = 0): Ring => ({ y, rx, rz, x });
-  figure.surface([at(1.5, 0.06, 0.06), at(1.41, 0.2, 0.12), at(1.08, 0.175, 0.12), at(0.84, 0.18, 0.13)], {
-    sides: 4, dye: 'outer', bones: TORSO_BONES, square: 2.5,
-  });
-  figure.surface([at(1.74, 0, 0), at(1.65, 0.082, 0.1), at(1.48, 0.052, 0.06)], { sides: 5, dye: 'skin', bones: 'head' });
-  figure.surface([at(1.82, 0, 0), at(1.77, 0.1, 0.12), at(1.69, 0.128, 0.155)], { sides: 5, dye: 'hat', bones: 'head' });
-  for (const side of [-1, 1]) {
-    const [upperArm, forearm, thigh, shin]: Bone[] =
-      side > 0 ? ['upperArmL', 'forearmL', 'thighL', 'shinL'] : ['upperArmR', 'forearmR', 'thighR', 'shinR'];
-    const [arm, leg] = [side * 0.19, side * 0.095];
-    figure.surface([at(1.43, 0.055, 0.06, arm), at(1.13, 0.05, 0.055, arm), at(0.76, 0.038, 0.05, arm)], {
-      sides: 3, dye: 'outer', bones: bend(upperArm, forearm, 1.13, 0.05),
+  const [shoulders, waist] = isInSkirt ? [0.175, 0.145] : [0.2, 0.175];
+  return (figure) => {
+    figure.surface([at(1.5, 0.06, 0.06), at(1.41, shoulders, 0.12), at(1.08, waist, 0.12), at(0.84, 0.18, 0.13)], {
+      sides: 4, dye: 'outer', bones: TORSO_BONES, square: 2.5,
     });
-    figure.surface([at(0.9, 0.088, 0.1, leg), at(0.5, 0.068, 0.076, leg), at(0, 0.066, 0.11, leg)], {
-      sides: 3, dye: 'bottom', bones: bend(thigh, shin, 0.5, 0.06), shade: LEG_SHADE,
-    });
-  }
-};
+    if (isInSkirt) {
+      figure.surface([at(0.98, 0.165, 0.12), at(0.48, 0.23, 0.19)], { sides: 5, dye: 'bottom', bones: 'pelvis' });
+    }
+    figure.surface([at(1.74, 0, 0), at(1.65, 0.082, 0.1), at(1.48, 0.052, 0.06)], { sides: 5, dye: 'skin', bones: 'head' });
+    figure.surface([at(1.82, 0, 0), at(1.77, 0.1, 0.12), at(1.69, 0.128, 0.155)], { sides: 5, dye: 'hat', bones: 'head' });
+    for (const side of [-1, 1]) {
+      const [upperArm, forearm, thigh, shin]: Bone[] =
+        side > 0 ? ['upperArmL', 'forearmL', 'thighL', 'shinL'] : ['upperArmR', 'forearmR', 'thighR', 'shinR'];
+      const [arm, leg] = [side * (shoulders - 0.01), side * 0.095];
+      figure.surface([at(1.43, 0.055, 0.06, arm), at(1.13, 0.05, 0.055, arm), at(0.76, 0.038, 0.05, arm)], {
+        sides: 3, dye: 'outer', bones: bend(upperArm, forearm, 1.13, 0.05),
+      });
+      const legs = isInSkirt
+        ? [at(0.55, 0.055, 0.06, leg), at(0, 0.045, 0.1, leg)]
+        : [at(0.9, 0.088, 0.1, leg), at(0.5, 0.068, 0.076, leg), at(0, 0.066, 0.11, leg)];
+      figure.surface(legs, {
+        sides: 3, dye: isInSkirt ? 'skin' : 'bottom', bones: isInSkirt ? shin : bend(thigh, shin, 0.5, 0.06), shade: LEG_SHADE,
+      });
+    }
+  };
+}
 
 /** Człowiek widziany z prawie dwustu metrów: tylko sylwetka i to, co ma na głowie. */
 const farBody: AddPart = (figure) => {
@@ -416,19 +473,19 @@ const PIECES = {
 
   /** Ogrodniczki na koszuli z podwiniętymi rękawami, jak na R6. */
   ogrodniczki: [torso('top', MAN, TUCKED_M), arms('top', MAN, 1.12, 0.006), trousers('bottom', MAN, 0.008, 1.06), bib('bottom'), shoes(1.08)],
-  bluza_robocza: [torso('top', MAN, 1.3), openCoat('outer', MAN, 0.82, 4), arms('outer', MAN, 0.86, 0.01), trousers('bottom', MAN, 0.008), shoes(1.08)],
+  bluza_robocza: [torso('top', MAN_IN_COAT, 1.3), coat('outer', MAN, 0.82, 12, 1.4), jacketTrim, arms('outer', MAN, 0.86, 0.01), trousers('bottom', MAN, 0.008), shoes(1.08)],
   koszula_robocza: [torso('top', MAN, TUCKED_M, 0.008), arms('top', MAN, 1.16, 0.01), trousers('bottom', MAN, 0.006, 1.04), belt(0.186, 0.13), shoes(1.08)],
   fartuch: [torso('top', MAN, TUCKED_M), arms('top', MAN, 0.86, 0.01), trousers('bottom', MAN, 0.008), apron, shoes(1.08)],
 
-  marynarka: [torso('top', MAN, TUCKED_M), openCoat('outer', MAN, 0.79, 11), arms('outer', MAN, 0.88, 0.009), trousers('bottom', MAN), shoes()],
+  marynarka: [torso('top', MAN_IN_COAT, TUCKED_M), coat('outer', MAN, 0.79, 11), arms('outer', MAN, 0.88, 0.009), trousers('bottom', MAN), shoes()],
   koszula: [torso('top', MAN, TUCKED_M, 0.004), arms('top', MAN, 1.14, 0.006), trousers('bottom', MAN, 0, 1.04), belt(0.18, 0.125), shoes()],
   sweter: [torso('top', MAN, 0.86, 0.012), arms('top', MAN, 0.87, 0.012), trousers('bottom', MAN), shoes()],
-  kamizelka: [torso('top', MAN, TUCKED_M), openCoat('outer', { ...MAN, shoulders: 0.9 }, 0.92, 13), arms('top', MAN, 0.87, 0.006), trousers('bottom', MAN), shoes()],
+  kamizelka: [torso('top', MAN_IN_COAT, TUCKED_M), coat('outer', MAN, 0.92, 13), arms('top', MAN, 0.87, 0.006), trousers('bottom', MAN), shoes()],
 
   sukienka: [torso('top', WOMAN, 1.03), arms('top', WOMAN, 1.24, 0.01), skirt('top', WOMAN, 0.5, 0.075), belt(0.152, 0.108), bareLegs(), shoes(0.88)],
   spodnica: [torso('top', WOMAN, 0.94, 0.004), arms('top', WOMAN, 1.17, 0.008), skirt('bottom', WOMAN, 0.52, 0.05), bareLegs(), shoes(0.88)],
-  kardigan: [torso('top', WOMAN), openCoat('outer', WOMAN, 0.8, 16), arms('outer', WOMAN, 0.88, 0.008), skirt('bottom', WOMAN, 0.42, 0.05), bareLegs(), shoes(0.9)],
-  plaszcz: [torso('top', WOMAN), openCoat('outer', WOMAN, 0.5, 5), arms('outer', WOMAN, 0.88, 0.01), belt(0.176, 0.14, 1.08), bareLegs(), shoes(0.9)],
+  kardigan: [torso('top', WOMAN_IN_COAT), coat('outer', WOMAN, 0.8, 16), arms('outer', WOMAN, 0.88, 0.008), skirt('bottom', WOMAN, 0.42, 0.05), bareLegs(), shoes(0.9)],
+  plaszcz: [torso('top', WOMAN_IN_COAT), coat('outer', WOMAN, 0.5, 5), arms('outer', WOMAN, 0.88, 0.01), belt(0.176, 0.14, 1.08), bareLegs(), shoes(0.9)],
 
   kask: [head, hair(1.55, -0.002, 78), helmet],
   maska: [head, helmet, weldingMask],
@@ -442,7 +499,8 @@ const PIECES = {
   kok: [head, hair(1.53, 0.008, 72), bun],
 
   cien: [shadowBody],
-  z_daleka: [plainBody],
+  z_daleka: [plainBody(false)],
+  z_daleka_spodnica: [plainBody(true)],
   z_bardzo_daleka: [farBody],
 } as const satisfies Record<string, readonly AddPart[]>;
 

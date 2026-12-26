@@ -1,4 +1,5 @@
 import type { VoiceLine } from '../content/scenes.ts';
+import type { Subtitle } from '../ui/subtitlePlate.ts';
 import type { AudioOutput } from './audioOutput.ts';
 import type { Recordings } from './recordings.ts';
 import { buildCues, estimateDuration, type SubtitleCue } from './subtitles.ts';
@@ -7,6 +8,8 @@ import { buildCues, estimateDuration, type SubtitleCue } from './subtitles.ts';
 const LINGER_S = 1.2;
 
 interface Playback {
+  /** Podpis pod napisami. Lektor go nie ma, bo nikogo nie gra. */
+  speaker: string | undefined;
   cues: SubtitleCue[];
   startedAt: number;
   durationS: number;
@@ -32,19 +35,20 @@ export class SpeechPlayer {
     return this.playback !== null && this.elapsedS < this.playback.durationS;
   }
 
-  play(line: VoiceLine): void {
-    const { context, speech } = this.output;
+  /** @param outlet miejsce, z którego dobiega głos. Bez niego słychać go tak samo z każdej strony, jak lektora. */
+  play(line: VoiceLine, outlet: AudioNode = this.output.speech): void {
+    const { context } = this.output;
     this.stop();
     const recording = this.recordings.get(line.plik);
     let source: AudioBufferSourceNode | null = null;
     if (recording) {
       source = new AudioBufferSourceNode(context, { buffer: recording });
-      source.connect(speech);
+      source.connect(outlet);
       source.start();
     }
     const durationS = recording?.duration ?? estimateDuration(line.tekst);
     const cues = buildCues(line.tekst, durationS, recording && line.napisy_od_s);
-    this.playback = { cues, startedAt: context.currentTime, durationS, source };
+    this.playback = { speaker: signatureOf(line), cues, startedAt: context.currentTime, durationS, source };
   }
 
   stop(): void {
@@ -53,17 +57,18 @@ export class SpeechPlayer {
   }
 
   /** Napis na tę chwilę albo `null`, gdy nie ma czego pokazać. */
-  currentSubtitle(): string | null {
+  currentSubtitle(): Subtitle | null {
     if (!this.playback) {
       return null;
     }
-    const { cues, durationS } = this.playback;
+    const { cues, durationS, speaker } = this.playback;
     const { elapsedS } = this;
     if (elapsedS >= durationS + LINGER_S) {
       this.playback = null;
       return null;
     }
-    return (cues.find((cue) => elapsedS < cue.toS) ?? cues.at(-1)!).text;
+    const { text } = cues.find((cue) => elapsedS < cue.toS) ?? cues.at(-1)!;
+    return { text, ...(speaker && { speaker }) };
   }
 
   /** Czas od początku kwestii, który gracz właśnie słyszy. Głośniki gogli grają z opóźnieniem. */
@@ -71,4 +76,8 @@ export class SpeechPlayer {
     const { currentTime, outputLatency } = this.output.context;
     return currentTime - (outputLatency || 0) - this.playback!.startedAt;
   }
+}
+
+function signatureOf({ rola }: VoiceLine): string | undefined {
+  return rola === 'lektor' ? undefined : rola.charAt(0).toLocaleUpperCase('pl') + rola.slice(1);
 }
