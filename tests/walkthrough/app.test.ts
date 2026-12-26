@@ -1,6 +1,6 @@
 /**
  * Przejście aplikacji w emulatorze gogli: ekran startowy, głos lektora, menu gogli, wyśrodkowanie
- * widoku, zmiana sceny, wyjście i ponowne wejście.
+ * widoku, wyjście i ponowne wejście.
  * Uruchomienie wszystkich przejść: `npm run build`, potem `npm run test:walkthrough`.
  */
 import assert from 'node:assert/strict';
@@ -22,12 +22,9 @@ test('przejście przez aplikację', async (t) => {
   await app.screenshot('ekran-startowy');
 
   await app.enterVr();
-  await app.waitForStage('TEST-2');
-  await app.screenshot('scena-testowa');
-
-  await app.pressAlong(-41, 2, () => window.playedS.length === 1);
-  await page.waitForTimeout(1500);
-  await app.screenshot('napisy');
+  await app.waitForStage('S2-1');
+  await app.waitForLine(2, 'L2-01');
+  await app.screenshot('s2-1-w-tlumie', 1500);
 
   // Menu gogli wstrzymuje głos, powrót do aplikacji go wznawia.
   await page.evaluate(() => window.headset.updateVisibilityState('visible-blurred'));
@@ -35,23 +32,20 @@ test('przejście przez aplikację', async (t) => {
   await page.evaluate(() => window.headset.updateVisibilityState('visible'));
   await page.waitForFunction(() => window.voice.state === 'running', undefined, { timeout: WAIT_MS });
 
-  // Wyśrodkowanie widoku zmienia układ odniesienia. Tablica ma dalej być przed graczem.
+  // Wyśrodkowanie widoku zmienia układ odniesienia. Brama ma dalej być przed graczem.
   await page.evaluate(() => {
     window.headset.recenter();
     window.bodyYawDeg = 0;
   });
   await page.waitForTimeout(1500);
-  await app.screenshot('po-wysrodkowaniu');
+  await app.screenshot('s2-1-po-wysrodkowaniu');
 
-  await app.pressAlong(-10, 2, () => document.body.innerText.includes('Etap: S1-1'));
-  // Wyjście z menu gogli.
-  await page.evaluate(() => window.headset.activeSession!.end());
+  // Wyjście przyciskiem w scenie, a za drugim razem z menu gogli.
+  await app.pressAlong(-86, 2, () => !('vr' in document.documentElement.dataset));
   await app.waitForStartPage();
-
-  // Drugie wejście i wyjście przyciskiem w scenie.
   await app.enterVr();
-  await app.waitForStage('TEST-2');
-  await app.pressAlong(10, 2, () => !('vr' in document.documentElement.dataset));
+  await app.waitForStage('S2-1');
+  await page.evaluate(() => window.headset.activeSession!.end());
   await app.waitForStartPage();
   await app.checkNoProblems();
 });

@@ -12,35 +12,127 @@
     {
       "id": "S2-1",
       "nazwa": "W tłumie",
-      "przebieg": [{ "kwestia": "L2-01" }, { "kwestia": "L2-02" }]
+      "miejsce": "w_tlumie",
+      "przebieg": [{ "kwestia": "L2-01", "po_s": 2 }, { "kwestia": "L2-02", "po_s": 4.5 }],
+      "dalej_gdy": "koniec_przebiegu",
+      "limit_s": 40
     },
     {
       "id": "S2-2",
       "nazwa": "Kogo zapytać",
+      "miejsce": "w_tlumie",
       "przebieg": [
         { "kwestia": "L2-03" },
-        { "kwestia": "N2-01" },
-        { "kwestia": "N2-02" },
-        { "kwestia": "N2-03" },
-        { "kwestia": "N2-04" }
-      ]
+        { "kwestia": "N2-01", "gdy_zapyta": "kobieta" },
+        { "kwestia": "N2-02", "gdy_zapyta": "mezczyzna" },
+        { "kwestia": "N2-03", "czekaj_na": "stoczniowiec" },
+        { "kwestia": "N2-04", "po_s": 2.4 }
+      ],
+      "polecenie": "L2-03",
+      "dalej_gdy": "koniec_przebiegu",
+      "limit_s": 75
     },
     {
       "id": "S2-3",
       "nazwa": "Wywołanie",
-      "przebieg": [{ "kwestia": "M2-01" }, { "kwestia": "L2-04" }]
+      "miejsce": "przed_krata",
+      "przebieg": [
+        { "kwestia": "M2-01", "po_s": 2.5 },
+        { "zdarzenie": "kartki", "po_s": 1 },
+        { "kwestia": "L2-04", "po_s": 3 }
+      ],
+      "dalej_gdy": "koniec_przebiegu",
+      "limit_s": 60
     },
     {
       "id": "S2-4",
       "nazwa": "Paczka",
-      "przebieg": [{ "kwestia": "L2-05" }, { "kwestia": "N2-05" }, { "kwestia": "L2-06" }]
+      "miejsce": "przy_kracie",
+      "przebieg": [
+        { "zdarzenie": "brat_podchodzi" },
+        { "kwestia": "L2-05", "po_s": 5 },
+        { "kwestia": "N2-05", "czekaj_na": "paczka_podana", "po_s": 0.4 },
+        { "kwestia": "L2-06", "po_s": 0.8 }
+      ],
+      "polecenie": "L2-05",
+      "dalej_gdy": "koniec_przebiegu",
+      "limit_s": 75
     },
     {
       "id": "S2-5",
       "nazwa": "Plansza",
+      "miejsce": "w_tlumie",
       "przebieg": []
     }
   ],
+  "przestrzen": {
+    "opis": "Metry. Środek układu to miejsce gracza w tłumie, −Z prowadzi do bramy, +X w prawo. Układ jest poglądowy. „zwrot_deg” to kierunek patrzenia: 0 na bramę, plus w lewo. „przed_krata” to miejsce, z którego widać i stoczniowców, i głośniki, a „przy_kracie” to miejsce, z którego dłoń sięga między pręty. Bliżej niż „wolne_wokol_m” nikt tam nie stoi.",
+    "miejsca_gracza": {
+      "w_tlumie": { "x_m": 0, "z_m": 0, "zwrot_deg": 0, "wolne_wokol_m": 1.7 },
+      "przed_krata": { "x_m": -1.1, "z_m": -3.4, "zwrot_deg": 20, "wolne_wokol_m": 1.2 },
+      "przy_kracie": { "x_m": 0.95, "z_m": -4.3, "zwrot_deg": 0, "wolne_wokol_m": 1.2 }
+    },
+    "brama": { "x_m": 0, "z_m": -5, "szerokosc_m": 8, "wysokosc_m": 3, "odstep_pretow_m": 0.2 },
+    "biuro_przepustek": { "x_m": 8.2, "z_m": -7.5, "szerokosc_m": 6.6, "glebokosc_m": 4.8, "wysokosc_m": 3 },
+    "tablice": [{ "x_m": 6.1, "z_m": -4.8 }, { "x_m": 7.45, "z_m": -4.8 }],
+    "slup_z_glosnikami": { "x_m": -6, "z_m": -5.9, "wysokosc_m": 6.4 }
+  },
+  "ludzie": {
+    "opis": "Rozmówcy mają swoje miejsca, a reszta tłumu rozstawia się sama według pól z „tlum”. Nikt nie zasłania graczowi bramy ani rozmówcy i nikt nie stoi tuż przy graczu.",
+    "rozmowcy": [
+      { "id": "mezczyzna_w_marynarce", "kogo": "mezczyzna", "x_m": 0.95, "z_m": -3.1, "ruch": "rece_na_biodrach" },
+      { "id": "kobieta_z_siatka", "kogo": "kobieta", "x_m": -2.2, "z_m": -1.7, "ruch": "stoi" },
+      { "id": "mezczyzna_w_berecie", "kogo": "mezczyzna", "x_m": 2.15, "z_m": -1.7, "ruch": "rece_splecione" },
+      { "id": "kobieta_w_chustce", "kogo": "kobieta", "x_m": -3.1, "z_m": -1.2, "ruch": "rece_splecione" },
+      { "id": "mezczyzna_w_kratce", "kogo": "mezczyzna", "x_m": 3.25, "z_m": -1.2, "ruch": "rece_skrzyzowane" },
+      { "id": "kobieta_z_kwiatami", "kogo": "kobieta", "x_m": 3.35, "z_m": -3.5, "ruch": "trzyma_kwiaty" },
+      { "id": "mezczyzna_w_kamizelce", "kogo": "mezczyzna", "x_m": -3.3, "z_m": -3.5, "ruch": "rece_na_biodrach" },
+      { "id": "kobieta_w_plaszczu", "kogo": "kobieta", "x_m": 2.2, "z_m": 1.3, "ruch": "stoi" },
+      { "id": "mezczyzna_w_swetrze", "kogo": "mezczyzna", "x_m": -2.3, "z_m": 1.3, "ruch": "stoi" },
+      { "id": "stoczniowiec_z_lewej", "kogo": "stoczniowiec", "x_m": -1.5, "z_m": -5.43, "ruch": "trzyma_krate" },
+      { "id": "stoczniowiec_w_srodku", "kogo": "stoczniowiec", "x_m": -0.5, "z_m": -5.43, "ruch": "opiera_sie" },
+      { "id": "stoczniowiec_z_prawej", "kogo": "stoczniowiec", "x_m": 0.3, "z_m": -5.43, "ruch": "trzyma_krate" }
+    ],
+    "przechodnie": [
+      { "strona": "plac", "x_m": 5.95, "z_m": -3.75, "ruch": "rece_splecione" },
+      { "strona": "plac", "x_m": 6.7, "z_m": -3.5, "ruch": "rece_skrzyzowane" },
+      { "strona": "plac", "x_m": 7.5, "z_m": -3.7, "ruch": "rece_na_biodrach" },
+      { "strona": "stocznia", "x_m": 2.3, "z_m": -5.45, "ruch": "opiera_sie" },
+      { "strona": "stocznia", "x_m": -2.35, "z_m": -5.95, "ruch": "rece_skrzyzowane" }
+    ],
+    "tlum": {
+      "przed_brama": 212,
+      "w_oddali": 66,
+      "za_brama": 12,
+      "najblizej_siebie_m": 0.7,
+      "odkryty_widok_na_brame_deg": 39
+    },
+    "brat": { "droga": [[3.4, -17], [1.4, -10], [1.1, -5.45]], "tempo_m_s": 1.35 }
+  },
+  "swiatlo": {
+    "opis": "Lampy i żarówki, które oświetlają ludzi, bramę i ziemię. „moc” to jasność tuż przy lampie, a w odległości „zasieg_m” zostaje z niej połowa. „slup” oznacza latarnię, którą widać.",
+    "lampy": [
+      { "x_m": -4.45, "y_m": 2.35, "z_m": -4.1, "kolor": "#ffb054", "moc": 1.5, "zasieg_m": 1.7 },
+      { "x_m": 4.45, "y_m": 2.35, "z_m": -4.1, "kolor": "#ffb054", "moc": 1.5, "zasieg_m": 1.7 },
+      { "x_m": -1.9, "y_m": 2.6, "z_m": -4.6, "kolor": "#ffa45c", "moc": 0.75, "zasieg_m": 1.6 },
+      { "x_m": 1.9, "y_m": 2.6, "z_m": -4.6, "kolor": "#ffa45c", "moc": 0.75, "zasieg_m": 1.6 },
+      { "x_m": 7, "y_m": 2.2, "z_m": -4.2, "kolor": "#ffc06a", "moc": 0.7, "zasieg_m": 1.6 },
+      { "x_m": -7.5, "y_m": 5.4, "z_m": 3.5, "kolor": "#ffb867", "moc": 1.5, "zasieg_m": 4, "slup": true },
+      { "x_m": 8, "y_m": 5.4, "z_m": 6, "kolor": "#ffb867", "moc": 1.5, "zasieg_m": 4, "slup": true },
+      { "x_m": -4.5, "y_m": 5.6, "z_m": -12, "kolor": "#ffb867", "moc": 1.7, "zasieg_m": 4, "slup": true },
+      { "x_m": 4.5, "y_m": 5.6, "z_m": -15, "kolor": "#ffb867", "moc": 1.7, "zasieg_m": 4, "slup": true },
+      { "x_m": -31, "y_m": 11, "z_m": -7, "kolor": "#ffa765", "moc": 1.7, "zasieg_m": 13 }
+    ]
+  },
+  "dzwieki": {
+    "opis": "„wzmocnienie” mnoży głośność nagrania, a „od_s” i „do_s” wybierają jego fragment. „szmer” to rozmowy tłumu: „z_lewej” i „z_prawej” to miejsca, z których dobiegają oba kanały. „dalekie_glosy” to głosy z głośników w głębi stoczni, bez słów, odzywające się co pewien czas, gdy scena czeka na gracza. Mowa ma ok. −19 LUFS i jest najgłośniejsza.",
+    "nagrania": {
+      "szmer": { "plik": "assets/audio/tlo/szmer.mp3", "wzmocnienie": 1.6 },
+      "glos_z_glosnikow": { "plik": "assets/audio/tlo/glosnik.mp3", "wzmocnienie": 0.5, "od_s": 3.4, "do_s": 9.5 }
+    },
+    "szmer": { "z_lewej": [-8, 3], "z_prawej": [8, 3] },
+    "dalekie_glosy": { "x_m": 12, "y_m": 8, "z_m": -60, "pierwszy_po_s": 4, "przerwa_s": [14, 24] }
+  },
   "kwestie": [
     {
       "id": "L2-01",

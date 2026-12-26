@@ -1,11 +1,8 @@
 /** Scena 1 w emulatorze gogli: gracz uczy się dźwigni, przenosi ładunek z placu i stawia go na podporach. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { getScene } from '../../src/content/scenes.ts';
 import { CAB } from '../../src/scenes/crane/craneState.ts';
-import { EmulatedApp, type EmulatedWindow, type Place, SEATED } from './emulator.ts';
-
-declare const window: EmulatedWindow;
+import { EmulatedApp, type Place, SEATED } from './emulator.ts';
 
 /** Wysokość gałki nad pulpitem. */
 const KNOB_M = 0.2;
@@ -27,10 +24,7 @@ test('gracz, który wykonuje polecenia, odkłada ładunek i widzi pochód', asyn
 
   // Prawą chwyta z daleka promieniem.
   const hand: Place = [0.3, 1.05, 0];
-  const [knobX, knobY, knobZ] = [CAB.dzwignia_haka_m[0], CAB.dzwignia_haka_m[1] + KNOB_M, CAB.dzwignia_haka_m[2]];
-  const [dx, dy, dz] = [knobX - hand[0], knobY - hand[1], knobZ - hand[2]];
-  await app.moveHand('right', hand);
-  await app.turn('right', degrees(Math.atan2(-dx, -dz)), degrees(Math.atan2(dy, Math.hypot(dx, dz))));
+  await app.aim('right', hand, [CAB.dzwignia_haka_m[0], CAB.dzwignia_haka_m[1] + KNOB_M, CAB.dzwignia_haka_m[2]]);
   await app.trigger('right', true);
   await app.moveHand('right', [hand[0], hand[1], hand[2] - PUSH_M]);
   await app.playUntilStage('S1-2');
@@ -45,16 +39,7 @@ test('gracz, który wykonuje polecenia, odkłada ładunek i widzi pochód', asyn
   await app.turn('head', 0, -5);
   await app.screenshot('s1-4-pochod', 1500);
 
-  // Nagrania poznajemy po długości, bo w dźwięku są też odgłosy stoczni.
-  const played = await app.page.evaluate(() => window.playedS);
-  const heard = getScene(1).kwestie.filter(({ czas_s }) => played.some((length) => Math.abs(length - czas_s) < 0.1));
-  assert.deepEqual(
-    heard.map(({ id }) => id).slice(0, 5),
-    ['L1-01', 'L1-02', 'L1-03', 'L1-04', 'L1-05'],
-  );
+  const heard = await app.heardLines(1);
+  assert.deepEqual(heard.slice(0, 5), ['L1-01', 'L1-02', 'L1-03', 'L1-04', 'L1-05']);
   await app.checkNoProblems();
 });
-
-function degrees(radians: number): number {
-  return (radians * 180) / Math.PI;
-}

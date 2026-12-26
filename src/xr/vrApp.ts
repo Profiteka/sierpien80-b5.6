@@ -9,8 +9,8 @@ import type { ErrorLog } from '../debug/errorLog.ts';
 import { Monitor } from '../debug/monitor.ts';
 import { CraneScene } from '../scenes/crane/craneScene.ts';
 import { SceneDirector } from '../scenes/director.ts';
+import { GateScene } from '../scenes/gate/gateScene.ts';
 import type { SceneActions, VrScene } from '../scenes/scene.ts';
-import { TestScene } from '../scenes/testScene.ts';
 import { loadFonts } from '../ui/fonts.ts';
 import { useNeutralControllers } from './controllers.ts';
 import { applyFrameRate } from './frameRate.ts';
@@ -94,7 +94,7 @@ export class VrApp {
     this.director = new SceneDirector(world, this.fade, (number, actions) => {
       this.monitor.reset();
       const scene = this.createScene(number, actions);
-      this.debugPanel?.placeAt(scene.debugPanelAt);
+      this.debugPanel?.follow(scene);
       return scene;
     });
     world.visibilityState.subscribe((state) => this.onVisibilityChange(state));
@@ -131,7 +131,7 @@ export class VrApp {
       startStage,
       measurements: () => (IS_TEST_VERSION ? this.monitor.summary() : []),
     };
-    return number === 1 ? new CraneScene(context) : new TestScene(context, number);
+    return number === 1 ? new CraneScene(context) : new GateScene(context);
   }
 
   private onVisibilityChange(state: VisibilityState): void {

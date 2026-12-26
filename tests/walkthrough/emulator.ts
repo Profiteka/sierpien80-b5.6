@@ -5,6 +5,7 @@ import type { TestContext } from 'node:test';
 import type { XRDevice } from 'iwer';
 import { chromium, type Page } from 'playwright-core';
 import { preview } from 'vite';
+import { getScene, type SceneNumber } from '../../src/content/scenes.ts';
 
 export interface EmulatedWindow extends Window {
   headset: XRDevice;
@@ -35,6 +36,7 @@ export interface Pose {
 export const WAIT_MS = 10_000;
 /** Najdłuższy etap sceny trwa 75 s, ale na wolnym serwerze czas sceny płynie wolniej. */
 const STAGE_MS = 180_000;
+const LINE_MS = 40_000;
 
 /** Folder na zrzuty ekranu. Bez niego obraz jest mały, żeby przeglądarki działające naraz nie zwalniały. */
 const SCREENSHOTS = process.env.SCREENSHOTS;
@@ -42,6 +44,8 @@ const VIEWPORT = SCREENSHOTS ? { width: 1000, height: 560 } : { width: 320, heig
 
 /** Gracz siedzi przodem do sceny w środku pokoju, więc miejsca w scenie i w pokoju są te same. */
 export const SEATED: Pose = { xM: 0, zM: 0, yawDeg: 0, eyesM: 1.2, handsM: 0.75 };
+/** To samo na stojąco. */
+export const STANDING: Pose = { ...SEATED, eyesM: 1.65, handsM: 1.05 };
 /** Gracz zakłada gogle z boku pokoju i jest odwrócony. Scena i tak ma się ustawić przed nim. */
 export const TURNED_AWAY: Pose = { xM: 1.2, zM: 0.8, yawDeg: 100, eyesM: 1.65, handsM: 1.25 };
 
@@ -142,6 +146,13 @@ export class EmulatedApp {
     await this.waitForFrames();
   }
 
+  /** Przenosi kontroler w podane miejsce pokoju i celuje nim w podany punkt. Tylko dla gracza zwróconego przodem. */
+  async aim(hand: Hand, from: Place, target: Place): Promise<void> {
+    const [dx, dy, dz] = target.map((value, axis) => value - from[axis]);
+    await this.moveHand(hand, from);
+    await this.turn(hand, degrees(Math.atan2(-dx, -dz)), degrees(Math.atan2(dy, Math.hypot(dx, dz))));
+  }
+
   /** Naciska albo puszcza spust. */
   async trigger(hand: Hand, isPressed: boolean): Promise<void> {
     await this.page.evaluate(
@@ -165,6 +176,22 @@ export class EmulatedApp {
       }
     }
     await this.page.waitForFunction(isDone, undefined, { timeout: 5000 });
+  }
+
+  /** Kwestie danej sceny, które już zagrały. Poznajemy je po długości, bo w dźwięku są też odgłosy. */
+  async heardLines(scene: SceneNumber): Promise<string[]> {
+    const played = await this.page.evaluate(() => window.playedS);
+    return getScene(scene).kwestie.filter(({ czas_s }) => played.some((length) => Math.abs(length - czas_s) < 0.1)).map(({ id }) => id);
+  }
+
+  /** Czeka, aż zacznie się podana kwestia, a w tym czasie co chwilę robi to, co podano. */
+  async waitForLine(scene: SceneNumber, line: string, meanwhile = async () => {}): Promise<void> {
+    const giveUp = Date.now() + LINE_MS;
+    while (!(await this.heardLines(scene)).includes(line)) {
+      assert.ok(Date.now() < giveUp, `Nie słychać ${line}`);
+      await meanwhile();
+      await this.page.waitForTimeout(200);
+    }
   }
 
   /** Po podanym czasie zapisuje obraz do folderu ze zmiennej SCREENSHOTS. Bez niej nic nie robi. */
@@ -193,6 +220,10 @@ export class EmulatedApp {
       2,
     );
   }
+}
+
+function degrees(radians: number): number {
+  return (radians * 180) / Math.PI;
 }
 
 /** Działa na stronie, zanim ruszy aplikacja: podstawia emulator gogli, liczy nagrania i pozwala wyłączyć rysowanie. */

@@ -13,7 +13,7 @@
       "brak_vr": "Ta przeglądarka nie obsługuje VR. Otwórz ten adres w przeglądarce Meta Quest na goglach.",
       "nieudane": "Nie udało się wejść do VR. Naciśnij przycisk jeszcze raz i zgódź się na tryb VR, jeśli przeglądarka o to zapyta.",
       "blad_ladowania": "Nie udało się wczytać aplikacji. Sprawdź połączenie z internetem i odśwież stronę.",
-      "wersja_robocza": "Wersja robocza: scena 1 jest cała, a scena 2 otwiera pustą scenę testową."
+      "wersja_robocza": "Wersja robocza: scena 1 jest cała, a scena 2 czeka jeszcze na ostatnie szczegóły."
     },
     "sterowanie_tytul": "Zanim zaczniesz",
     "sterowanie": [
@@ -37,19 +37,14 @@
       "pomoc": "Żuraw sam dokończy pracę. Możesz tylko patrzeć."
     }
   },
-  "scena_testowa": {
-    "tytul": "Scena testowa",
-    "wybrano": "Wybrana scena: {numer}. {tytul}",
-    "polecenia": [
-      "Spójrz pod nogi. Podłoga ma być na wysokości twoich stóp.",
-      "Po lewej są linie A–E. Znajdź najmniejszą, którą czytasz bez wysiłku.",
-      "Po prawej włącz głos lektora i czytaj napisy pod tą tablicą."
-    ],
-    "przycisk_zmiany": "Przejdź do sceny {numer}",
-    "czytelnosc_tytul": "Czytelność pisma",
-    "czytelnosc_probka": "Zażółć gęślą jaźń, 1980 r.",
-    "dzwiek_tytul": "Głos lektora",
-    "dzwiek_opis": "Skieruj kontroler na przycisk i naciśnij spust pod palcem wskazującym.",
-    "przycisk_glosu": "Posłuchaj lektora"
+  "brama": {
+    "polecenia": {
+      "zapytaj": "Wskaż promieniem osobę z żółtym dymkiem i naciśnij spust.",
+      "zapytaj_przy_bramie": "Teraz zapytaj stoczniowca, który stoi za kratą bramy.",
+      "podajesz_nazwisko": "Podajesz nazwisko i wydział brata.",
+      "czekaj": "Poczekaj przy kracie.",
+      "podaj_paczke": "Wsuń dłoń z paczką między pręty, obok brata.",
+      "pomoc": "Brat sam sięgnie po paczkę."
+    }
   }
 }

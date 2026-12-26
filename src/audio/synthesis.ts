@@ -12,6 +12,28 @@ export function createWind(context: BaseAudioContext): AudioBuffer {
   });
 }
 
+/** Szelest papieru: seria krótkich, cichnących trzasków szumu. */
+export function createRustle(context: BaseAudioContext): AudioBuffer {
+  const random = new SeededRandom(12);
+  const crackles = Array.from({ length: 26 }, () => ({
+    startS: random.between(0, 1) ** 1.4 * 0.55,
+    level: random.between(0.25, 1),
+    fadePerS: random.between(60, 220),
+  }));
+  let previous = 0;
+  return synthesize(context, 0.7, (second) => {
+    const noise = random.between(-1, 1);
+    // Różnica sąsiednich próbek zostawia same wysokie tony, jakie wydaje sztywny papier.
+    const crisp = noise - previous;
+    previous = noise;
+    const force = crackles.reduce(
+      (sum, { startS, level, fadePerS }) => sum + (second < startS ? 0 : level * Math.exp((startS - second) * fadePerS)),
+      0,
+    );
+    return 0.3 * crisp * force;
+  });
+}
+
 /** Odbicia na otwartym terenie: osiem coraz słabszych powtórzeń z każdej strony, bez wysokich tonów. */
 export function createEcho(context: BaseAudioContext): AudioBuffer {
   const { sampleRate } = context;

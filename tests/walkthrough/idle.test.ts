@@ -1,18 +1,18 @@
-/** Scena 1, gdy gracz nic nie robi. Każdy etap ma sam dojść do następnego. Limity co do sekundy sprawdza test jednostkowy. */
+/** Obie sceny, gdy gracz nic nie robi. Każdy etap ma sam dojść do następnego. Limity co do sekundy sprawdzają testy jednostkowe. */
 import { test } from 'node:test';
-import { getScene } from '../../src/content/scenes.ts';
+import { getScene, SCENE_NUMBERS } from '../../src/content/scenes.ts';
 import { EmulatedApp, SEATED } from './emulator.ts';
 
-test('scena idzie dalej bez gracza', { concurrency: true }, async (t) => {
-  const { etapy } = getScene(1);
+test('obie sceny idą dalej bez gracza', { concurrency: true }, async (t) => {
+  const steps = SCENE_NUMBERS.flatMap((scene) => getScene(scene).etapy.slice(1).map(({ id }, index) => [getScene(scene).etapy[index].id, id]));
   await Promise.all(
-    etapy.slice(0, -1).map(({ id }, index) =>
-      t.test(`${id} kończy się sam`, async (part) => {
-        const app = await EmulatedApp.open(part, `?debug=1&skip=${id}`, SEATED);
+    steps.map(([stage, next]) =>
+      t.test(`${stage} kończy się sam`, async (part) => {
+        const app = await EmulatedApp.open(part, `?debug=1&skip=${stage}`, SEATED);
         await app.waitForStartPage();
         await app.enterVr();
-        await app.waitForStage(id);
-        await app.playUntilStage(etapy[index + 1].id);
+        await app.waitForStage(stage);
+        await app.playUntilStage(next);
         await app.checkNoProblems();
       }),
     ),
