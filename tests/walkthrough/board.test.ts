@@ -24,16 +24,23 @@ test('w scenie 1 „Jeszcze raz” zaczyna od początku, a przycisk na ścianie 
   await app.checkNoProblems();
 });
 
-test('w scenie 2 „Zakończ” kończy VR, a „Jeszcze raz” zaczyna od początku', async (t) => {
+test('w scenie 2 „Zakończ” kończy VR, a następne wejście zaczyna ją od początku', async (t) => {
   const app = await EmulatedApp.open(t, '?debug=1&skip=S2-5', TURNED_AWAY);
   await app.waitForStartPage();
   await app.enterVr();
   await app.waitForStage('S2-5');
   await app.pressAlong(6, 16, () => !('vr' in document.documentElement.dataset));
   await app.waitForStartPage();
+  await app.enterVr();
+  await app.waitForStage('S2-1');
+  await app.checkNoProblems();
+});
 
+test('w scenie 2 „Jeszcze raz” zaczyna od początku', async (t) => {
+  const app = await EmulatedApp.open(t, '?debug=1&skip=S2-5', SEATED);
+  await app.waitForStartPage();
   await app.enterVr();
   await app.waitForStage('S2-5');
-  await app.pressAlong(-6, 16, () => document.body.innerText.includes('Etap: S2-1'));
+  await app.pressAlong(-6, 30, () => document.body.innerText.includes('Etap: S2-1'));
   await app.checkNoProblems();
 });

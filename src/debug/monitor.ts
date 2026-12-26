@@ -2,6 +2,8 @@ import type { WebGLRenderer } from '@iwsdk/core';
 import type { ErrorLog } from './errorLog.ts';
 import { FrameStats, type FrameSummary } from './frameStats.ts';
 
+const NO_STAGE = '–';
+
 /** Zbiera pomiary jednej sceny i podaje je jako wiersze tekstu dla obu nakładek diagnostycznych. */
 export class Monitor {
   /** Częstotliwość odświeżania sesji w hercach. */
@@ -11,7 +13,7 @@ export class Monitor {
   private readonly errors: ErrorLog;
   private readonly frames = new FrameStats();
   private lastFrameAt: number | null = null;
-  private stageName = '–';
+  private stageName = NO_STAGE;
   private drawCalls = { now: 0, max: 0 };
   private triangles = { now: 0, max: 0 };
 
@@ -24,6 +26,7 @@ export class Monitor {
   reset(): void {
     this.frames.reset();
     this.lastFrameAt = null;
+    this.stageName = NO_STAGE;
     this.drawCalls = { now: 0, max: 0 };
     this.triangles = { now: 0, max: 0 };
   }

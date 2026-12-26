@@ -10,9 +10,11 @@ test('obie sceny idą dalej bez gracza', { concurrency: true }, async (t) => {
       t.test(`${stage} kończy się sam`, async (part) => {
         const app = await EmulatedApp.open(part, `?debug=1&skip=${stage}`, SEATED);
         await app.waitForStartPage();
-        await app.enterVr();
-        await app.waitForStage(stage);
-        await app.playUntilStage(next);
+        await app.withoutDrawing(async () => {
+          await app.enterVr();
+          await app.waitForStage(stage);
+          await app.playUntilStage(next);
+        });
         await app.checkNoProblems();
       }),
     ),

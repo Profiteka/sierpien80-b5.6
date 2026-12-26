@@ -5,7 +5,7 @@
  */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { EmulatedApp, type EmulatedWindow, TURNED_AWAY, WAIT_MS } from './emulator.ts';
+import { EmulatedApp, type EmulatedWindow, TURNED_AWAY } from './emulator.ts';
 
 declare const window: EmulatedWindow;
 
@@ -28,9 +28,9 @@ test('przejście przez aplikację', async (t) => {
 
   // Menu gogli wstrzymuje głos, powrót do aplikacji go wznawia.
   await page.evaluate(() => window.headset.updateVisibilityState('visible-blurred'));
-  await page.waitForFunction(() => window.voice.state === 'suspended', undefined, { timeout: WAIT_MS });
+  await page.waitForFunction(() => window.voice.state === 'suspended');
   await page.evaluate(() => window.headset.updateVisibilityState('visible'));
-  await page.waitForFunction(() => window.voice.state === 'running', undefined, { timeout: WAIT_MS });
+  await page.waitForFunction(() => window.voice.state === 'running');
 
   // Wyśrodkowanie widoku zmienia układ odniesienia. Brama ma dalej być przed graczem.
   await page.evaluate(() => {

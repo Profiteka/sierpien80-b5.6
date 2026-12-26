@@ -1,6 +1,6 @@
 /** Wzmocnienie przed przesterem i po nim. Z obu tub razem głos ma być tylko trochę głośniejszy niż lektor. */
 const DRIVE = 5;
-const LEVEL = 0.3;
+const LEVEL = 0.24;
 const CURVE_POINTS = 1025;
 
 /** Tor, po którym zwykły głos brzmi jak z tuby głośnika: wąskie pasmo, lekki przester i nosowy środek. */

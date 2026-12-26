@@ -148,6 +148,7 @@ export class VrApp {
   }
 
   private begin(): void {
+    this.monitor.reset();
     this.world.renderMode = 'continuous';
     this.world.renderer.xr.setFoveation(FOVEATION);
     void this.setFrameRate(FRAME_RATES_HZ);

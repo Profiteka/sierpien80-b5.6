@@ -11,8 +11,8 @@ export interface EmulatedWindow extends Window {
   headset: XRDevice;
   /** Kierunek, w którym zwrócony jest gracz, w stopniach. Względem niego celują kontrolery. */
   bodyYawDeg: number;
-  /** Długości odtworzonych nagrań w sekundach, w kolejności. */
-  playedS: number[];
+  /** Odtworzone nagrania w kolejności: ile trwają i w której sekundzie się zaczęły. */
+  played: { lengthS: number; atS: number }[];
   /** Kontekst, w którym gra dźwięk. */
   voice: BaseAudioContext;
   /** Scena działa, ale nic nie jest rysowane. */
@@ -33,7 +33,8 @@ export interface Pose {
   handsM: number;
 }
 
-export const WAIT_MS = 10_000;
+/** Tyle czekamy na wszystko, co na goglach dzieje się od razu. Serwer bez karty graficznej potrzebuje dużo czasu. */
+const WAIT_MS = 60_000;
 /** Najdłuższy etap sceny trwa 75 s, ale na wolnym serwerze czas sceny płynie wolniej. */
 const STAGE_MS = 180_000;
 const LINE_MS = 40_000;
@@ -66,6 +67,7 @@ export class EmulatedApp {
     test.after(() => browser.close());
     // Lokalny serwer podglądu używa własnego, niepodpisanego certyfikatu.
     const page = await browser.newPage({ viewport: VIEWPORT, ignoreHTTPSErrors: true });
+    page.setDefaultTimeout(WAIT_MS);
     const address = server.resolvedUrls!.local[0];
     const app = new EmulatedApp(page, address);
     await page.addInitScript({ path: 'node_modules/iwer/build/iwer.min.js' });
@@ -91,31 +93,36 @@ export class EmulatedApp {
   }
 
   async enterVr(): Promise<void> {
-    await this.page.getByRole('button', { name: 'Wejdź do VR' }).click();
-    await this.page.locator('html[data-vr]').waitFor({ state: 'attached', timeout: WAIT_MS });
+    await this.withoutDrawing(async () => {
+      await this.page.getByRole('button', { name: 'Wejdź do VR' }).click();
+      await this.page.locator('html[data-vr]').waitFor({ state: 'attached' });
+    });
   }
 
   /** Czeka na etap, którego nazwę podaje nakładka diagnostyczna. */
   async waitForStage(stage: string, timeoutMs = WAIT_MS): Promise<void> {
-    await this.page.waitForFunction((name) => document.body.innerText.includes(`Etap: ${name}`), stage, {
-      timeout: timeoutMs,
-    });
+    await this.page.waitForFunction((name) => document.body.innerText.includes(`Etap: ${name}`), stage, { timeout: timeoutMs });
   }
 
   /**
-   * Gra scenę aż do podanego etapu i do tego czasu nic nie rysuje. Bez karty graficznej rysowanie
-   * tłumu trwa tak długo, że czas sceny płynąłby kilka razy wolniej niż prawdziwy.
+   * W tym czasie scena działa, ale nic nie jest rysowane. Bez karty graficznej rysowanie tłumu trwa tak długo,
+   * że czas sceny płynąłby kilka razy wolniej niż prawdziwy.
    */
-  async playUntilStage(stage: string): Promise<void> {
-    await this.page.evaluate(() => void (window.skipsDrawing = true));
-    await this.waitForStage(stage, STAGE_MS);
-    await this.page.evaluate(() => void (window.skipsDrawing = false));
+  async withoutDrawing(action: () => Promise<void>): Promise<void> {
+    const wasSkipping = await this.setSkipping(true);
+    await action();
+    await this.setSkipping(wasSkipping);
     await this.waitForFrames();
   }
 
+  /** Gra scenę aż do podanego etapu. */
+  async playUntilStage(stage: string): Promise<void> {
+    await this.withoutDrawing(() => this.waitForStage(stage, STAGE_MS));
+  }
+
   async waitForStartPage(): Promise<void> {
-    await this.page.locator('html:not([data-vr])').waitFor({ state: 'attached', timeout: WAIT_MS });
-    await this.page.getByRole('button', { name: 'Wejdź do VR' }).waitFor({ timeout: WAIT_MS });
+    await this.page.locator('html:not([data-vr])').waitFor({ state: 'attached' });
+    await this.page.getByRole('button', { name: 'Wejdź do VR' }).waitFor();
   }
 
   /** Obraca głowę albo kontroler w podanym kierunku. */
@@ -162,26 +169,49 @@ export class EmulatedApp {
     await this.waitForFrames();
   }
 
+  /** Naciska i puszcza spust. */
+  async click(hand: Hand): Promise<void> {
+    await this.trigger(hand, true);
+    await this.trigger(hand, false);
+  }
+
   /**
    * Prowadzi promień prawego kontrolera z góry na dół w podanym kierunku i co krok naciska spust,
    * aż stanie się to, na co czekamy. Dzięki temu test nie zna dokładnych położeń przycisków.
    */
   async pressAlong(yawDeg: number, fromPitchDeg: number, isDone: () => boolean): Promise<void> {
-    for (let pitchDeg = fromPitchDeg; pitchDeg > fromPitchDeg - 30; pitchDeg -= 2) {
-      await this.turn('right', yawDeg, pitchDeg);
-      await this.trigger('right', true);
-      await this.trigger('right', false);
-      if (await this.page.evaluate(isDone)) {
-        return;
+    await this.withoutDrawing(async () => {
+      for (let pitchDeg = fromPitchDeg; pitchDeg > fromPitchDeg - 30; pitchDeg -= 2) {
+        await this.turn('right', yawDeg, pitchDeg);
+        await this.click('right');
+        if (await this.page.evaluate(isDone)) {
+          return;
+        }
       }
-    }
-    await this.page.waitForFunction(isDone, undefined, { timeout: 5000 });
+      await this.page.waitForFunction(isDone);
+    });
   }
 
-  /** Kwestie danej sceny, które już zagrały. Poznajemy je po długości, bo w dźwięku są też odgłosy. */
+  /** Kwestie danej sceny, które już zagrały, w kolejności z dokumentacji. */
   async heardLines(scene: SceneNumber): Promise<string[]> {
-    const played = await this.page.evaluate(() => window.playedS);
-    return getScene(scene).kwestie.filter(({ czas_s }) => played.some((length) => Math.abs(length - czas_s) < 0.1)).map(({ id }) => id);
+    return [...(await this.lineStarts(scene)).keys()];
+  }
+
+  /** Ile sekund minęło od początku jednej kwestii do początku drugiej. */
+  async secondsBetween(scene: SceneNumber, first: string, second: string): Promise<number> {
+    const starts = await this.lineStarts(scene);
+    return starts.get(second)! - starts.get(first)!;
+  }
+
+  /** Początki kwestii, które już zagrały. Kwestie poznajemy po długości, bo w dźwięku są też odgłosy. */
+  private async lineStarts(scene: SceneNumber): Promise<Map<string, number>> {
+    const played = await this.page.evaluate(() => window.played);
+    return new Map(
+      getScene(scene).kwestie.flatMap(({ id, czas_s }) => {
+        const sound = played.find(({ lengthS }) => Math.abs(lengthS - czas_s) < 0.1);
+        return sound ? [[id, sound.atS] as const] : [];
+      }),
+    );
   }
 
   /** Czeka, aż zacznie się podana kwestia, a w tym czasie co chwilę robi to, co podano. */
@@ -208,16 +238,30 @@ export class EmulatedApp {
     assert.deepEqual(this.problems, []);
   }
 
+  /** Włącza albo wyłącza pomijanie rysowania i zwraca poprzedni stan. */
+  private setSkipping(skips: boolean): Promise<boolean> {
+    return this.page.evaluate((skips) => {
+      const before = window.skipsDrawing;
+      window.skipsDrawing = skips;
+      return before;
+    }, skips);
+  }
+
   /** Czeka, aż aplikacja zobaczy zmianę i na nią odpowie. Po wyjściu z VR nie ma na co czekać. */
   private async waitForFrames(): Promise<void> {
     await this.page.evaluate(
-      (count) =>
+      (longestMs) =>
         new Promise<void>((resolve) => {
-          const tick = () => (count-- > 0 ? window.headset.activeSession?.requestAnimationFrame(tick) : resolve());
-          tick();
-          setTimeout(resolve, 1000);
+          const session = window.headset.activeSession;
+          if (!session) {
+            resolve();
+            return;
+          }
+          session.addEventListener('end', () => resolve());
+          session.requestAnimationFrame(() => session.requestAnimationFrame(() => resolve()));
+          setTimeout(resolve, longestMs);
         }),
-      2,
+      WAIT_MS,
     );
   }
 }
@@ -245,10 +289,10 @@ function putOnHeadset(pose: Pose): void {
   window.headset = headset;
   window.bodyYawDeg = pose.yawDeg;
 
-  window.playedS = [];
+  window.played = [];
   const start = AudioBufferSourceNode.prototype.start;
   AudioBufferSourceNode.prototype.start = function (...when) {
-    window.playedS.push(this.buffer!.duration);
+    window.played.push({ lengthS: this.buffer!.duration, atS: this.context.currentTime });
     window.voice = this.context;
     start.apply(this, when);
   };
