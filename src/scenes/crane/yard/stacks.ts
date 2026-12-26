@@ -45,9 +45,6 @@ function addRoadside(solid: SolidBuilder): void {
   addPlates(solid, [-62, 0, -70], 86, 4);
   addCrates(solid, [14, 0, -62], 0);
   addBeams(solid, [20, 0, -70], 60);
-  addWorkbench(solid, [-13, 0, -74], 4);
-  addWorkbench(solid, [12.5, 0, -88], -6);
-  addWorkbench(solid, [-40, 0, -58], 30);
 }
 
 /** Stos blach na przekładkach. */
@@ -120,22 +117,6 @@ function addCrates(solid: SolidBuilder, at: Point3, turnDeg: number): void {
       .box([1.4, 1, 1.2], [-2.1, 0.5, 0.4], craneDark)
       .rod([1.6, 0, 2.1], [1.6, 1.1, 2.1], 0.42, craneDark, 12)
       .rod([2.6, 0, 2.3], [2.6, 1.1, 2.3], 0.42, crate, 12);
-  });
-}
-
-/** Stół warsztatowy i spawarka z R9. */
-function addWorkbench(solid: SolidBuilder, at: Point3, turnDeg: number): void {
-  const { steel, wood, primer, rubber } = COLORS;
-  solid.group(at, turnDeg, () => {
-    solid.box([3, 0.16, 1.3], [0, 1, 0], wood);
-    for (const x of [-1.3, 1.3]) {
-      solid.box([0.14, 1, 1.1], [x, 0.5, 0], steel);
-    }
-    solid
-      .box([1.4, 1.2, 1], [3.4, 0.8, 0.2], primer)
-      .box([1.1, 0.1, 0.7], [3.4, 1.45, 0.2], steel)
-      .rod([2.9, 0.22, -0.4], [2.9, 0.22, 0.8], 0.22, rubber, 10)
-      .rod([3.9, 0.22, -0.4], [3.9, 0.22, 0.8], 0.22, rubber, 10);
   });
 }
 

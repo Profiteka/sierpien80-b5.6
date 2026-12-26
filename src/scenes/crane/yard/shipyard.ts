@@ -8,6 +8,7 @@ import { paintGround } from './groundPaint.ts';
 import { addSlipway } from './slipway.ts';
 import { addStacks } from './stacks.ts';
 import { createGlitter, createWater } from './water.ts';
+import { addWorkpieces } from './workpieces.ts';
 
 /** Przy ziemi ściany są ciemniejsze, bo dociera tam mniej światła z nieba. */
 const GRIME = { heightM: 7, darkest: 0.7 } as const;
@@ -21,6 +22,7 @@ export function createShipyard(): Group {
   addBuildings(standing);
   addSlipway(standing);
   addStacks(standing);
+  addWorkpieces(standing);
   addCranes(standing);
   addRails(standing);
   const ground = paintGround(standing);

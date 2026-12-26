@@ -1,5 +1,5 @@
 import type { AudioOutput } from './audioOutput.ts';
-import { makeSeamless } from './splicing.ts';
+import { type Fragment, makeSeamless } from './splicing.ts';
 
 /** Tyle końca pętli przenika się z jej początkiem. */
 const OVERLAP_S = 1.5;
@@ -20,12 +20,12 @@ export class AmbientLoop {
   }
 
   /** Nagranie może dojść później niż pierwsze `fadeTo`, na przykład przy wolnym łączu. */
-  start(recording: AudioBuffer | undefined): void {
+  start(recording: AudioBuffer | undefined, fragment?: Fragment): void {
     if (!recording || this.isDisposed) {
       return;
     }
     this.source = new AudioBufferSourceNode(this.audio.context, {
-      buffer: makeSeamless(recording, OVERLAP_S),
+      buffer: makeSeamless(recording, OVERLAP_S, fragment),
       loop: true,
     });
     this.source.connect(this.volume);

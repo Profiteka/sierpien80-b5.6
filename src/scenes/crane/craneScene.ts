@@ -15,6 +15,7 @@ import { CraneStory, type StoryEvent } from './craneStory.ts';
 import { LeverDesk } from './leverDesk.ts';
 import { YardPeople } from './people/yardPeople.ts';
 import { Rigging } from './rigging.ts';
+import { SirenSign } from './sirenSign.ts';
 import { TargetMark } from './targetMark.ts';
 import { DAWN_FOG } from './yard/dawn.ts';
 import { createShipyard } from './yard/shipyard.ts';
@@ -47,6 +48,7 @@ export class CraneScene implements VrScene {
   private readonly desk: LeverDesk;
   private readonly rigging = new Rigging();
   private readonly target = new TargetMark();
+  private readonly siren = new SirenSign();
   private readonly people = new YardPeople();
   private readonly yardSounds: YardSounds;
   private readonly plate = new SubtitlePlate(PLATE.widthM, sizeForAngle(TEXT_DEG.subtitle, PLATE.distanceM));
@@ -66,7 +68,7 @@ export class CraneScene implements VrScene {
 
     const yard = new Group();
     yard.position.set(...YARD_ORIGIN_M);
-    yard.add(createShipyard(), this.target.object, this.people.object);
+    yard.add(createShipyard(), this.target.object, this.siren.object, this.people.object);
     world.activeLevel.value.object3D!.add(createCab(), yard, this.rigging.object, this.desk.object, this.plate.object);
     world.scene.fog = DAWN_FOG;
 
@@ -102,6 +104,7 @@ export class CraneScene implements VrScene {
     this.context.speech.stop();
     this.sounds.dispose();
     this.yardSounds.dispose();
+    this.people.dispose();
     this.context.world.scene.fog = null;
   }
 
@@ -112,6 +115,9 @@ export class CraneScene implements VrScene {
         break;
       case 'cue':
         this.yardSounds.play(event.name);
+        if (event.name === 'syrena') {
+          this.siren.show();
+        }
         break;
       case 'stageEnd':
         this.context.actions.blink(() => {
@@ -157,6 +163,7 @@ export class CraneScene implements VrScene {
     this.rigging.update(deltaS, crane);
     this.people.update(deltaS, signal).forEach((hammer) => this.yardSounds.strike(hammer));
     this.target.update(deltaS, isTransporting, crane.isAligned);
+    this.siren.update(deltaS);
     this.sounds.run(crane.motion.slew, crane.motion.hoist);
     this.placePlate();
   }

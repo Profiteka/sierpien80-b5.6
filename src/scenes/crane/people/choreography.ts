@@ -1,7 +1,8 @@
 import scena1 from '../../../../content/scena1.json' with { type: 'json' };
 import { SeededRandom } from '../../../random.ts';
+import { type Journey, towards } from '../../people/journey.ts';
+import type { MoveName } from '../../people/moveLibrary.ts';
 import type { Point2 } from '../../solidBuilder.ts';
-import type { Person, Work } from './crowd.ts';
 
 const PEOPLE = scena1.ludzie;
 const ROAD_HALF_M = scena1.przestrzen.droga.szerokosc_m / 2;
@@ -12,59 +13,124 @@ const DEPART_S = { from: 1.5, to: 15 } as const;
 /** Młoty, które słychać, milkną wcześniej, żeby przed syreną zapadła cisza. */
 const LAST_HAMMER_S = 9;
 const PACE_MS = { min: 1.05, max: 1.45 } as const;
+/** Z hal wychodzi po tyle osób z każdych wrót. */
+const PER_DOOR = 6;
+
+/** Co robią ludzie, gdy przerwali pracę i stoją w grupach. */
+const RESTING: readonly MoveName[] = [
+  'rozmawia', 'rozmawia', 'slucha', 'slucha', 'stoi', 'rece_na_biodrach', 'rece_skrzyzowane', 'pokazywanie',
+];
 
 type Place = { x_m: number; z_m: number };
+export type Station = (typeof PEOPLE.stanowiska)[number];
+
+/** Pracownik na dole: co robi przed strajkiem, dokąd potem idzie i jak stoi w grupie. */
+export interface Worker {
+  journey: Journey;
+  job: MoveName;
+  rest: MoveName;
+  /** Wysokość podłoża, na przykład rusztowania. */
+  floorM: number;
+  /** Od 0 do 1: przesunięcie ruchu względem innych. */
+  offset: number;
+  /** Stal, w którą uderza. Ma ją tylko ten, kogo młot słychać. */
+  struck?: string;
+  /** Trasa, którą chodzi z ładunkiem, zanim przerwie pracę. */
+  route?: Route;
+}
+
+export interface Route {
+  from: Point2;
+  to: Point2;
+}
+
+/** Połowa szerokości i połowa głębokości rzeczy, przy której ludzie pracują. Kształty rysuje `workpieces.ts`. */
+export const WORKPIECE_HALF_M: Record<string, Point2> = {
+  plyta: [1.7, 0.95],
+  burta: [1.5, 0.8],
+  belki: [1.9, 0.6],
+  rusztowanie: [1.6, 0],
+};
+/** Tyle od krawędzi stoi ten, kto pracuje, i ten, kto patrzy. */
+const STEP_BACK_M = { working: 0.34, watching: 1.25 } as const;
+/** Kolejne miejsca wokół rzeczy: najpierw dalszy bok, bo stamtąd widać twarze i narzędzia, potem końce i bliższy bok. */
+const PLACES: readonly Point2[] = [[-0.55, -1], [0.55, -1], [-1, 0], [1, 0], [0, 1]];
+/** Na pomoście wszyscy stoją po tej samej stronie, twarzą do kadłuba, a kto patrzy, stoi przy poręczy. */
+const PLACES_ON_SCAFFOLD: readonly Point2[] = [[-0.55, -1], [0.55, -1], [-1.8, -1]];
+const NEEDS_WORKPIECE: ReadonlySet<string> = new Set(['mlot_duzy', 'mlot', 'przecinak', 'spawanie', 'szlifowanie']);
+const STRIKING: ReadonlySet<string> = new Set(['mlot_duzy', 'mlot', 'przecinak']);
+
+/** Zwrot stanowiska: jego bliższy bok jest od strony żurawia. */
+export function stationFacing({ x_m, z_m, obrot_deg = 0 }: Station): number {
+  return towards([x_m, z_m], [0, 0]) + (obrot_deg * Math.PI) / 180;
+}
 
 /**
- * Etapy od S1-1 do S1-3. Ludzie pracują na stanowiskach, a gdy ruszy zegar marszu, odkładają narzędzia
- * i schodzą się w grupy. Kilkadziesiąt osób wychodzi z hal.
+ * Etapy od S1-1 do S1-3. Ludzie pracują na stanowiskach i noszą materiały, a gdy ruszy zegar marszu,
+ * odkładają narzędzia i schodzą się w grupy. Kilkadziesiąt osób wychodzi z hal.
  */
-export function gatherInGroups(): Person[] {
+export function gatherInGroups(): Worker[] {
   const random = new SeededRandom(1980);
   const seats = new Map(PEOPLE.grupy.map((group) => [group, 0]));
-  const workers = PEOPLE.stanowiska.flatMap((spot, spotIndex) =>
-    Array.from({ length: spot.liczba }, (_, index): Person => {
-      const from = aroundSpot(spot, index, spot.liczba, spot.szerokosc_m ?? 1.7, random);
-      const isHeard = spot.praca === 'mlot' && index === 0;
-      const facing = towards(from, [spot.x_m, spot.z_m]);
-      const common = {
-        from,
-        facing,
-        paceMS: random.between(PACE_MS.min, PACE_MS.max),
-        departS: random.between(DEPART_S.from, isHeard ? LAST_HAMMER_S : DEPART_S.to),
-        work: spot.praca as Work,
-        floorM: spot.podloga_m,
-        // Kolejne stanowiska kują w różnych chwilach.
-        heardPhase: isHeard ? (spotIndex * 0.618) % 1 : undefined,
-      };
+  const habits = () => ({ rest: random.pick(RESTING), offset: random.between(0, 1), floorM: 0 });
+  const paceMS = () => random.between(PACE_MS.min, PACE_MS.max);
+
+  const atStations = PEOPLE.stanowiska.flatMap((station) => {
+    const heard = station.zajecia.findIndex((job) => STRIKING.has(job));
+    return station.zajecia.map((job, index): Worker => {
+      const { from, facing } = placeAt(station, job, index);
+      const departS = random.between(DEPART_S.from, index === heard ? LAST_HAMMER_S : DEPART_S.to);
+      const isOnScaffold = station.podloga_m !== undefined;
       // Z rusztowania nikt nie schodzi: ludzie przerywają pracę i patrzą na plac.
-      return spot.podloga_m
-        ? { ...common, via: from, to: from, facingAtEnd: random.between(-2.2, -1) }
-        : { ...common, ...walkToGroup(from, seats, random) };
-    }),
-  );
+      const way = isOnScaffold
+        ? { via: from, to: from, facingAtEnd: random.between(-2.2, -1) }
+        : walkToGroup(from, seats, random);
+      return {
+        ...habits(),
+        journey: { from, facing, departS, paceMS: paceMS(), ...way },
+        job: job as MoveName,
+        floorM: station.podloga_m ?? 0,
+        ...(index === heard && { struck: station.stal }),
+      };
+    });
+  });
+
+  const carriers = PEOPLE.trasy.map(({ niesie, od, do: end }): Worker => {
+    const from: Point2 = [od[0], od[1]];
+    return {
+      ...habits(),
+      journey: { from, facing: 0, departS: random.between(DEPART_S.from, DEPART_S.to), paceMS: paceMS(), ...walkToGroup(from, seats, random) },
+      job: niesie as MoveName,
+      route: { from, to: [end[0], end[1]] },
+    };
+  });
+
   const fromHalls = PEOPLE.wrota_hal.flatMap((door) =>
-    Array.from({ length: 6 }, (_, index): Person => {
+    Array.from({ length: PER_DOOR }, (_, index): Worker => {
       const from: Point2 = [door.x_m, door.z_m + random.between(-2.2, 2.2)];
       const inwards = door.x_m < 0 ? 1 : -1;
       return {
-        from,
-        facing: (inwards * Math.PI) / 2,
-        paceMS: random.between(PACE_MS.min, PACE_MS.max),
-        departS: 5 + index * 2.6 + random.between(0, 2),
-        ...walkToGroup(from, seats, random),
+        ...habits(),
+        journey: {
+          from,
+          facing: (inwards * Math.PI) / 2,
+          paceMS: paceMS(),
+          departS: 5 + index * 2.6 + random.between(0, 2),
+          ...walkToGroup(from, seats, random),
+        },
+        job: 'stoi',
       };
     }),
   );
-  return [...workers, ...fromHalls];
+  return [...atStations, ...carriers, ...fromHalls];
 }
 
 /** Etap S1-4: pochód idzie drogą do bramy, a ludzie z grup dołączają do niego z boków. */
-export function formProcession(): Person[] {
+export function formProcession(): Journey[] {
   const { liczba, szerokosc_m, czolo_z_m, koniec_z_m, tempo_m_s, z_boku } = PEOPLE.pochod;
   const random = new SeededRandom(14);
   const inSquare = (): Point2 => [random.between(-24, 24), random.between(SQUARE.z_m[0] + 6, SQUARE.z_m[1])];
-  const column = Array.from({ length: liczba }, (_, index): Person => {
+  const column = Array.from({ length: liczba }, (_, index): Journey => {
     // Czoło pochodu jest trochę węższe i luźniejsze niż środek.
     const share = index / liczba;
     const z = czolo_z_m + (koniec_z_m - czolo_z_m) * share ** 0.94 + random.between(-0.8, 0.8);
@@ -80,7 +146,7 @@ export function formProcession(): Person[] {
       paceMS: tempo_m_s * random.between(0.96, 1.05),
     };
   });
-  const joining = Array.from({ length: z_boku }, (_, index): Person => {
+  const joining = Array.from({ length: z_boku }, (_, index): Journey => {
     const group = PEOPLE.grupy[index % PEOPLE.grupy.length];
     const from: Point2 = [group.x_m + random.between(-3.4, 3.4), group.z_m + random.between(-3.4, 3.4)];
     const side = Math.sign(group.x_m);
@@ -98,8 +164,14 @@ export function formProcession(): Person[] {
   return [...column, ...joining];
 }
 
+/** Człowiek na placu przy bramie i chwila, w której się tam pojawia. */
+export interface Attendee {
+  place: Point2;
+  appearsS: number;
+}
+
 /** Tłum na placu przy bramie. Najpierw zapełnia się miejsce przy samej bramie, potem dalsze. */
-export function fillSquare(): Person[] {
+export function fillSquare(): Attendee[] {
   const { x_m, z_m, na_poczatku, na_koncu, przybywa_przez_s } = SQUARE;
   const random = new SeededRandom(10);
   const gate = scena1.przestrzen.brama.z_m;
@@ -111,16 +183,23 @@ export function fillSquare(): Person[] {
   places.sort((a, b) => distance(a) - distance(b));
   return places.map((place, index) => {
     const joined = Math.max(0, index - na_poczatku) / (na_koncu - na_poczatku);
-    return {
-      from: place,
-      via: place,
-      to: place,
-      facing: Math.PI,
-      facingAtEnd: Math.PI,
-      departS: index < na_poczatku ? -10 : joined * przybywa_przez_s + random.between(0, 3),
-      paceMS: 0,
-    };
+    return { place, appearsS: index < na_poczatku ? -10 : joined * przybywa_przez_s + random.between(0, 3) };
   });
+}
+
+/** Miejsce przy rzeczy, nad którą się pracuje, twarzą do niej. */
+function placeAt(station: Station, job: string, index: number): { from: Point2; facing: number } {
+  const [halfX, halfZ] = WORKPIECE_HALF_M[station.przedmiot];
+  const [sideX, sideZ] = (station.podloga_m === undefined ? PLACES : PLACES_ON_SCAFFOLD)[index];
+  const back = NEEDS_WORKPIECE.has(job) ? STEP_BACK_M.working : STEP_BACK_M.watching;
+  const isAtEnd = sideZ === 0;
+  const local: Point2 = isAtEnd ? [sideX * (halfX + back), 0] : [sideX * halfX, sideZ * (halfZ + back)];
+  const angle = stationFacing(station);
+  const [sin, cos] = [Math.sin(angle), Math.cos(angle)];
+  return {
+    from: [station.x_m + local[0] * cos + local[1] * sin, station.z_m + local[1] * cos - local[0] * sin],
+    facing: angle + (isAtEnd ? Math.atan2(-sideX, 0) : Math.atan2(0, -sideZ)),
+  };
 }
 
 /** Człowiek idzie do najbliższej grupy i staje w kole, twarzą do środka. */
@@ -136,16 +215,4 @@ function walkToGroup(from: Point2, seats: Map<Place, number>, random: SeededRand
   const to: Point2 = [group.x_m + Math.cos(angle) * ring, group.z_m + Math.sin(angle) * ring];
   const via: Point2 = [(from[0] + to[0]) / 2 + random.between(-1, 1), (from[1] + to[1]) / 2 + random.between(-1, 1)];
   return { via, to, facingAtEnd: towards(to, [group.x_m, group.z_m]) };
-}
-
-/** Miejsce w kole wokół stanowiska. */
-function aroundSpot(spot: Place, index: number, count: number, radiusM: number, random: SeededRandom): Point2 {
-  const angle = (index / count) * 2 * Math.PI + random.between(-0.3, 0.3);
-  const reach = radiusM * random.between(0.85, 1.25);
-  return [spot.x_m + Math.cos(angle) * reach, spot.z_m + Math.sin(angle) * reach];
-}
-
-/** Zwrot postaci w stronę punktu. Zero to +Z, czyli strona gracza. */
-function towards([x, z]: Point2, [targetX, targetZ]: Point2): number {
-  return Math.atan2(targetX - x, targetZ - z);
 }

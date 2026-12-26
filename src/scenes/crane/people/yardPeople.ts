@@ -1,10 +1,11 @@
 import { Group } from '@iwsdk/core';
+import { MoveLibrary, MOVES } from '../../people/moveLibrary.ts';
+import { hasStruck } from '../../people/moves.ts';
 import type { CraneCommand } from '../craneState.ts';
-import { fillSquare, formProcession, gatherInGroups } from './choreography.ts';
-import { Crowd, type Person } from './crowd.ts';
-import { hasStruck } from './hammerRhythm.ts';
-import { Signalman } from './signalman.ts';
+import { gatherInGroups, type Worker } from './choreography.ts';
+import { Procession, SquareCrowd } from './marchers.ts';
 import { WeldingLights } from './weldingLights.ts';
+import { WORKER_CROWD_MOVES, WorkerCrowd } from './workerCrowd.ts';
 
 /** Etapy, w których rusza zegar marszu, i chwila, od której wtedy liczy. */
 const GATHERING_STAGE = 'S1-3';
@@ -14,70 +15,67 @@ const PROCESSION_STAGES: Record<string, number> = { 'S1-4': 0, 'S1-5': 42 };
 export class YardPeople {
   readonly object = new Group();
   /** Ludzie, których młoty słychać. */
-  readonly hammers: readonly Person[];
+  readonly hammers: readonly Worker[];
 
+  private readonly moves: MoveLibrary;
+  private readonly workers: WorkerCrowd;
+  private readonly procession: Procession;
+  private readonly square: SquareCrowd;
+  private readonly welding: WeldingLights;
   private clockS = 0;
-  private readonly workers: Crowd;
-  private readonly procession = Crowd.near(formProcession(), 4);
-  private readonly square = Crowd.distant(fillSquare(), 5);
-  private readonly signalman = new Signalman();
-  private readonly welding = new WeldingLights();
-  private walking: Crowd[] = [];
+  /** Zegar marszu: ujemny, dopóki ludzie nie ruszą. */
+  private walkS = -1;
+  private isProcession = false;
 
   constructor() {
     const workers = gatherInGroups();
-    this.hammers = workers.filter(({ heardPhase }) => heardPhase !== undefined);
-    this.workers = Crowd.near(workers, 3);
-    this.object.add(
-      this.workers.object,
-      this.procession.object,
-      this.square.object,
-      this.signalman.object,
-      this.welding.object,
-    );
+    this.hammers = workers.filter(({ struck }) => struck !== undefined);
+    this.moves = new MoveLibrary([...WORKER_CROWD_MOVES, ...workers.flatMap(({ job, rest }) => [job, rest])]);
+    this.workers = new WorkerCrowd(workers, this.moves);
+    this.procession = new Procession(this.moves);
+    this.square = new SquareCrowd(this.moves);
+    this.welding = new WeldingLights(workers.filter(({ job }) => job === 'spawanie'));
+    this.object.add(this.workers.object, this.procession.object, this.square.object, this.welding.object);
     this.showProcession(false);
   }
 
   beginStage(stage: string): void {
     const startS = PROCESSION_STAGES[stage];
     if (stage === GATHERING_STAGE) {
-      this.walking = [this.workers];
-      this.workers.time.walk.value = 0;
-      this.welding.stop();
+      this.walkS = 0;
     } else if (startS !== undefined) {
-      this.walking = [this.procession, this.square];
-      this.welding.object.visible = false;
-      for (const { time } of this.walking) {
-        time.walk.value = Math.max(time.walk.value, startS);
-      }
+      this.walkS = this.isProcession ? Math.max(this.walkS, startS) : startS;
       this.showProcession(true);
     }
   }
 
   /** Zwraca tych, których młoty uderzyły w tej klatce. */
-  update(deltaS: number, signal: CraneCommand): Person[] {
+  update(deltaS: number, signal: CraneCommand): Worker[] {
     this.clockS += deltaS;
-    for (const { time } of [this.workers, this.procession, this.square]) {
-      time.clock.value = this.clockS;
-    }
-    for (const { time } of this.walking) {
-      time.walk.value += deltaS;
-    }
-    if (!this.workers.object.visible) {
+    this.walkS += this.walkS >= 0 ? deltaS : 0;
+    if (this.isProcession) {
+      this.procession.update(this.clockS, this.walkS);
+      this.square.update(this.walkS);
       return [];
     }
-    this.signalman.update(deltaS, signal);
-    this.welding.update(deltaS);
-    const walkS = this.workers.time.walk.value;
+    this.workers.update(deltaS, this.clockS, this.walkS, signal);
+    this.welding.update(deltaS, this.walkS);
     return this.hammers.filter(
-      ({ departS, heardPhase }) => walkS < departS && hasStruck(this.clockS, deltaS, heardPhase!),
+      ({ job, journey, offset }) => this.walkS < journey.departS && hasStruck(MOVES[job], this.clockS, deltaS, offset),
     );
   }
 
+  /** Zwalnia to, co nie należy do żadnego materiału. */
+  dispose(): void {
+    this.moves.texture.dispose();
+    [this.workers, this.procession, this.square].forEach((crowd) => crowd.dispose());
+  }
+
   private showProcession(isVisible: boolean): void {
+    this.isProcession = isVisible;
     this.procession.object.visible = isVisible;
     this.square.object.visible = isVisible;
     this.workers.object.visible = !isVisible;
-    this.signalman.object.visible = !isVisible;
+    this.welding.object.visible = !isVisible;
   }
 }

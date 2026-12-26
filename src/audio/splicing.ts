@@ -5,14 +5,21 @@ export interface Repeat {
   razy: number;
 }
 
+/** Wybrana część nagrania w sekundach. Bez granic to całe nagranie. */
+export interface Fragment {
+  od_s?: number;
+  do_s?: number;
+}
+
 /**
- * Skleja koniec nagrania z początkiem, żeby w pętli nie było słychać przerwy. Pliki MP3 mają na obu
+ * Skleja koniec fragmentu z początkiem, żeby w pętli nie było słychać przerwy. Pliki MP3 mają na obu
  * końcach kilkadziesiąt milisekund ciszy.
  */
-export function makeSeamless(recording: AudioBuffer, overlapS: number): AudioBuffer {
-  const overlap = Math.round(overlapS * recording.sampleRate);
-  const length = recording.length - overlap;
-  return splice(recording, length, (source, target) => {
+export function makeSeamless(recording: AudioBuffer, overlapS: number, { od_s = 0, do_s = recording.duration }: Fragment = {}): AudioBuffer {
+  const [from, to, overlap] = [od_s, do_s, overlapS].map((second) => Math.round(second * recording.sampleRate));
+  const length = to - from - overlap;
+  return splice(recording, length, (channel, target) => {
+    const source = channel.subarray(from, to);
     target.set(source.subarray(0, length));
     for (let i = 0; i < overlap; i++) {
       // Szumy z dwóch miejsc nagrania są niezależne, więc sumujemy ich moce, a nie wychylenia.

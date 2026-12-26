@@ -1,5 +1,6 @@
 import {
   CircleGeometry,
+  Color,
   DirectionalLight,
   FogExp2,
   Group,
@@ -8,10 +9,12 @@ import {
   MeshBasicMaterial,
   type Object3D,
   PlaneGeometry,
+  Vector3,
 } from '@iwsdk/core';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { createGlowTexture } from '../../../ui/glow.ts';
 import { createSky } from '../../../ui/sky.ts';
+import type { PeopleLight } from '../../people/crowdMaterial.ts';
 import type { Point3 } from '../../solidBuilder.ts';
 import { SPACE } from '../craneState.ts';
 import { COLORS } from '../palette.ts';
@@ -102,15 +105,40 @@ function inSky(angleDeg: number, heightDeg: number, distanceM: number): Point3 {
   return around(distanceM, angleDeg, EYES_ABOVE_GROUND_M + distanceM * Math.tan((heightDeg * Math.PI) / 180));
 }
 
+const SUNSHINE = { color: '#ffb878', strength: 4 } as const;
+/** Rozproszone światło nieba od góry i odbite od ziemi od dołu. */
+const SKYLIGHT = { sky: '#cfc6ee', earth: '#b7989a', strength: 2.3 } as const;
+
 function createSunlight(): Group {
-  const light = new DirectionalLight('#ffb878', 4);
+  const light = new DirectionalLight(SUNSHINE.color, SUNSHINE.strength);
   light.position.set(...TOWARDS_SUN).multiplyScalar(100);
   const group = new Group();
   group.add(light, light.target);
   return group;
 }
 
-/** Rozproszone światło nieba od góry i odbite od ziemi od dołu. */
 function createSkylight(): HemisphereLight {
-  return new HemisphereLight('#cfc6ee', '#b7989a', 2.3);
+  return new HemisphereLight(SKYLIGHT.sky, SKYLIGHT.earth, SKYLIGHT.strength);
+}
+
+/** To samo światło dla ludzi, liczone w wierzchołkach. Biblioteka dzieli natężenie światła przez π. */
+export function createDawnLight(): PeopleLight {
+  const lit = (color: string, strength: number) => ({ value: new Color(color).multiplyScalar(strength / Math.PI) });
+  return {
+    glsl: /* glsl */ `
+uniform vec3 uSun;
+uniform vec3 uSky;
+uniform vec3 uEarth;
+uniform vec3 uTowardsSun;
+vec3 lightOn(vec3 place, vec3 normal) {
+  return mix(uEarth, uSky, 0.5 + 0.5 * normal.y) + uSun * max(0.0, dot(normal, uTowardsSun));
+}
+`,
+    uniforms: {
+      uSun: lit(SUNSHINE.color, SUNSHINE.strength),
+      uSky: lit(SKYLIGHT.sky, SKYLIGHT.strength),
+      uEarth: lit(SKYLIGHT.earth, SKYLIGHT.strength),
+      uTowardsSun: { value: new Vector3(...TOWARDS_SUN).normalize() },
+    },
+  };
 }

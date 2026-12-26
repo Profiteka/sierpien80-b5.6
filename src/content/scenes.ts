@@ -1,6 +1,6 @@
 import scena1 from '../../content/scena1.json' with { type: 'json' };
 import scena2 from '../../content/scena2.json' with { type: 'json' };
-import type { Repeat } from '../audio/splicing.ts';
+import type { Fragment, Repeat } from '../audio/splicing.ts';
 
 /** Kwestia mówiona: lektor, postać albo megafon. */
 export interface VoiceLine {
@@ -43,11 +43,9 @@ export interface EndBoardSection {
 }
 
 /** Nagranie tła. „wzmocnienie” mnoży jego głośność, a „od_s” i „do_s” wybierają fragment. */
-export interface BackgroundRecording {
+export interface BackgroundRecording extends Fragment {
   plik: string;
   wzmocnienie: number;
-  od_s?: number;
-  do_s?: number;
   powtorz?: Repeat;
 }
 

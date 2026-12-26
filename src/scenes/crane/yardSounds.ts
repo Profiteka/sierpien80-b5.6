@@ -3,15 +3,16 @@ import { AmbientLoop } from '../../audio/ambientLoop.ts';
 import type { AudioOutput } from '../../audio/audioOutput.ts';
 import type { Recordings } from '../../audio/recordings.ts';
 import { prolong } from '../../audio/splicing.ts';
-import { createSteelHit, createWind } from '../../audio/synthesis.ts';
+import { createStrike } from '../../audio/struckObject.ts';
+import { createWind } from '../../audio/synthesis.ts';
 import type { BackgroundRecording } from '../../content/scenes.ts';
 import { SeededRandom } from '../../random.ts';
 import type { Point3 } from '../solidBuilder.ts';
 import { SPACE } from './craneState.ts';
-import type { Person } from './people/crowd.ts';
+import type { Worker } from './people/choreography.ts';
 import { around, inPlayerSpace } from './yard/polar.ts';
 
-const { nagrania: RECORDINGS, praca: WORK, pochod: PROCESSION } = scena1.dzwieki;
+const { nagrania: RECORDINGS, praca: WORK, pochod: PROCESSION, mloty: STEEL } = scena1.dzwieki;
 const { zuraw_z_syrena: SIREN, glosnik: HORN } = SPACE;
 
 type Cue = 'syrena' | 'glos_z_glosnikow';
@@ -25,16 +26,26 @@ const WIND_LEVEL = 0.16;
 const FADE_IN_S = 3;
 /** Krótkie wejście i wyjście wyciętego fragmentu nagrania. */
 const EDGE_S = 0.4;
+/** Odbicie syreny i głośnika jest słabsze niż innych odgłosów, bo rozmywa kierunek, z którego dobiegają. */
+const CUE_ECHO = 0.4;
 /** Tyle przenikają się powtórzenia w przedłużonym nagraniu. */
 const REPEAT_OVERLAP_S = 0.35;
 
 /** Młot słychać tym słabiej i tym głuszej, im dalej jest od kabiny. */
-const HAMMER = { level: 0.17, muffleHz: 5200, atM: 50 } as const;
-const HAMMER_PITCHES_HZ = [410, 520, 640, 790] as const;
+const HAMMER = { level: 0.13, muffleHz: 3000, atM: 50 } as const;
+/** Każda stal ma kilka brzmień, bo młot za każdym razem trafia w inne miejsce. */
+const STRIKES_PER_STEEL = 5;
+
+/** Młot jednej osoby: skąd go słychać i jak brzmi. */
+interface Hammer {
+  outlet: AudioNode;
+  strikes: readonly AudioBuffer[];
+  lastStrike: number;
+}
 
 /**
  * Odgłosy stoczni: praca, która cichnie, wiatr, syrena, głos z głośników i kroki pochodu. Każdy dobiega
- * ze swojego miejsca, a uderzenia młotów padają wtedy, kiedy je widać.
+ * ze swojego miejsca, a uderzenia młotów padają wtedy, kiedy je widać, i różnią się między sobą.
  */
 export class YardSounds {
   private readonly audio: AudioOutput;
@@ -42,13 +53,12 @@ export class YardSounds {
   private readonly work: AmbientLoop;
   private readonly procession: AmbientLoop;
   private readonly wind: AmbientLoop;
-  private readonly hits: AudioBuffer[];
-  private readonly hammers: Map<Person, AudioNode>;
+  private readonly hammers: ReadonlyMap<Worker, Hammer>;
   private readonly cues = new Map<string, AudioBuffer>();
   /** Węzły podłączone do wspólnych torów dźwięku. Scena odłącza je, gdy się kończy. */
   private readonly outlets: AudioNode[] = [];
 
-  constructor(audio: AudioOutput, recordings: Recordings, hammers: readonly Person[]) {
+  constructor(audio: AudioOutput, recordings: Recordings, hammers: readonly Worker[]) {
     const { context } = audio;
     this.audio = audio;
     this.work = this.loop(recordings, RECORDINGS.praca, WORK);
@@ -56,10 +66,13 @@ export class YardSounds {
     this.wind = new AmbientLoop(audio, WIND_LEVEL, audio.effects);
     this.wind.start(createWind(context));
     this.wind.fadeTo(1, FADE_IN_S);
-    this.hits = HAMMER_PITCHES_HZ.map((pitchHz) =>
-      createSteelHit(context, { pitchHz, ringS: 0.32, crack: 0.5 }, this.random),
+    const strikes = this.createStrikes();
+    this.hammers = new Map(
+      hammers.map((worker) => [
+        worker,
+        { outlet: this.outletFor(worker), strikes: strikes.get(worker.struck!)!, lastStrike: -1 },
+      ]),
     );
-    this.hammers = new Map(hammers.map((hammer) => [hammer, this.outletFor(hammer)]));
     (Object.keys(CUE_PLACES) as Cue[]).forEach((cue) => void this.prepare(recordings, cue));
   }
 
@@ -96,22 +109,25 @@ export class YardSounds {
     volume.gain.setValueAtTime(level, end - EDGE_S);
     volume.gain.linearRampToValueAtTime(0, end);
     volume.connect(this.at(CUE_PLACES[cue as Cue]));
-    volume.connect(echo);
+    volume.connect(new GainNode(context, { gain: CUE_ECHO })).connect(echo);
     this.outlets.push(volume);
     const source = new AudioBufferSourceNode(context, { buffer });
     source.connect(volume);
     source.start(now, fromS, toS - fromS);
   }
 
-  /** Uderzenie młota w stal. */
-  strike(hammer: Person): void {
+  /** Uderzenie młota w stal. To samo brzmienie nigdy nie pada dwa razy z rzędu. */
+  strike(worker: Worker): void {
     const { context } = this.audio;
+    const hammer = this.hammers.get(worker)!;
+    const { strikes, lastStrike } = hammer;
+    hammer.lastStrike = (lastStrike + 1 + Math.floor(this.random.between(0, strikes.length - 1))) % strikes.length;
     const source = new AudioBufferSourceNode(context, {
-      buffer: this.random.pick(this.hits),
-      playbackRate: this.random.between(0.94, 1.06),
+      buffer: strikes[hammer.lastStrike],
+      playbackRate: this.random.between(0.93, 1.07),
     });
-    const force = new GainNode(context, { gain: this.random.between(0.6, 1) });
-    source.connect(force).connect(this.hammers.get(hammer)!);
+    const force = new GainNode(context, { gain: this.random.between(0.4, 1) });
+    source.connect(force).connect(hammer.outlet);
     source.start();
   }
 
@@ -140,12 +156,22 @@ export class YardSounds {
     const channels = new ChannelSplitterNode(audio.context, { numberOfOutputs: 2 });
     [places.z_lewej, places.z_prawej].forEach(([x, z], channel) => channels.connect(this.at([x, 0, z]), channel));
     const loop = new AmbientLoop(audio, recording.wzmocnienie, channels);
-    void recordings.load(recording.plik).then(() => loop.start(recordings.get(recording.plik)));
+    void recordings.load(recording.plik).then(() => loop.start(recordings.get(recording.plik), recording));
     return loop;
   }
 
-  private outletFor({ from: [x, z], floorM = 0 }: Person): AudioNode {
+  private createStrikes(): Map<string, AudioBuffer[]> {
+    return new Map(
+      Object.entries(STEEL).map(([name, { od_hz, do_hz, tony, tlumienie, zetkniecie_ms }]) => {
+        const steel = { lowHz: od_hz, highHz: do_hz, tones: tony, damping: tlumienie, contactMs: zetkniecie_ms };
+        return [name, Array.from({ length: STRIKES_PER_STEEL }, () => createStrike(steel, this.random))];
+      }),
+    );
+  }
+
+  private outletFor({ journey, floorM }: Worker): AudioNode {
     const { context, echo } = this.audio;
+    const [x, z] = journey.from;
     const nearness = HAMMER.atM / Math.hypot(...inPlayerSpace([x, floorM, z]));
     const muffle = new BiquadFilterNode(context, { type: 'lowpass', frequency: HAMMER.muffleHz * nearness });
     const volume = new GainNode(context, { gain: HAMMER.level * nearness });

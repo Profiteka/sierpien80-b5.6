@@ -55,7 +55,7 @@
     }
   ],
   "przestrzen": {
-    "opis": "Metry i stopnie. Środek układu to oś żurawia na ziemi. Oś Y w górę, −Z prowadzi do bramy, +X w prawo. Kąt liczymy od kierunku bramy, dodatni w lewo.",
+    "opis": "Metry i stopnie. Środek układu to oś żurawia na ziemi. Oś Y w górę, −Z prowadzi do bramy, +X w prawo. Kąt liczymy od kierunku bramy, dodatni w lewo. Przez „znak_przez_s” sekund od żurawia z syreną rozchodzą się żółte pierścienie.",
     "ladunek": { "dlugosc_m": 10, "szerokosc_m": 6, "wysokosc_m": 4 },
     "plac": { "promien_m": 28, "kat_deg": 33, "spod_ladunku_m": 11 },
     "podpory": { "promien_m": 30, "kat_deg": -33, "wysokosc_m": 1.6 },
@@ -71,7 +71,7 @@
     "plac_przy_bramie": { "od_z_m": -188, "do_z_m": -249, "szerokosc_m": 108 },
     "brama": { "z_m": -250, "szerokosc_m": 8, "wysokosc_m": 3 },
     "nabrzeze": { "od_osi_m": 136, "kat_deg": -33, "bok_x_m": 76 },
-    "zuraw_z_syrena": { "promien_m": 118, "kat_deg": -55, "obrot_deg": 118, "wysokosc_syreny_m": 31 },
+    "zuraw_z_syrena": { "promien_m": 118, "kat_deg": -55, "obrot_deg": 118, "wysokosc_syreny_m": 31, "znak_przez_s": 17 },
     "drugi_zuraw": { "promien_m": 94, "kat_deg": -21, "obrot_deg": -62 },
     "glosnik": { "x_m": -10, "z_m": -60, "wysokosc_m": 8 },
     "slonce": { "kat_deg": -30, "wysokosc_deg": 5 }
@@ -98,26 +98,38 @@
     "spod_ladunku_min_m": 6
   },
   "ludzie": {
-    "opis": "Metry od osi żurawia. „praca” to mlot, spawanie albo pomoc. Kto stoi na rusztowaniu, ma „podloga_m” i nie schodzi. „szerokosc_m” to rozrzut ludzi wokół miejsca.",
+    "opis": "Metry od osi żurawia. „przedmiot” to rzecz na środku stanowiska: plyta, burta albo belki, a „rusztowanie” wisi przy kadłubie. „zajecia” to ruchy kolejnych osób wokół niej. „stal” wybiera dźwięk pierwszego młota na stanowisku. Kto stoi na rusztowaniu, ma „podloga_m” i nie schodzi. „trasy” to drogi ludzi, którzy coś niosą albo idą.",
     "sygnalista": { "x_m": -4.9, "z_m": -33.5, "wzrost_wzgledem_innych": 1.5 },
     "stanowiska": [
-      { "x_m": -40, "z_m": -57, "liczba": 5, "praca": "mlot" },
-      { "x_m": -13, "z_m": -72.5, "liczba": 4, "praca": "mlot" },
-      { "x_m": 12.5, "z_m": -86.5, "liczba": 4, "praca": "mlot" },
-      { "x_m": -34, "z_m": -73, "liczba": 5, "praca": "spawanie" },
-      { "x_m": -56, "z_m": -50, "liczba": 5, "praca": "spawanie" },
-      { "x_m": 14, "z_m": -59, "liczba": 3, "praca": "pomoc" },
-      { "x_m": -19, "z_m": -36, "liczba": 4, "praca": "mlot" },
-      { "x_m": -17, "z_m": -112, "liczba": 5, "praca": "mlot" },
-      { "x_m": 18, "z_m": -122, "liczba": 5, "praca": "spawanie" },
-      { "x_m": -18, "z_m": -150, "liczba": 5, "praca": "pomoc" },
-      { "x_m": 17, "z_m": -160, "liczba": 4, "praca": "mlot" },
-      { "x_m": 34, "z_m": -51, "liczba": 4, "praca": "spawanie" },
-      { "x_m": 45.5, "z_m": -69, "liczba": 4, "praca": "mlot" },
-      { "x_m": -72, "z_m": -38, "liczba": 4, "praca": "pomoc" },
-      { "x_m": -72, "z_m": -92, "liczba": 4, "praca": "mlot" },
-      { "x_m": 47.6, "z_m": -52.8, "liczba": 3, "praca": "mlot", "podloga_m": 6.9, "szerokosc_m": 0.5 },
-      { "x_m": 58.5, "z_m": -69.6, "liczba": 3, "praca": "spawanie", "podloga_m": 11.1, "szerokosc_m": 0.5 }
+      { "x_m": -40, "z_m": -57, "przedmiot": "plyta", "stal": "blacha", "zajecia": ["mlot_duzy", "mlot", "szlifowanie", "plan"] },
+      { "x_m": -13, "z_m": -72.5, "przedmiot": "burta", "stal": "sekcja", "zajecia": ["mlot", "spawanie", "przecinak", "pokazywanie"] },
+      { "x_m": 12.5, "z_m": -86.5, "przedmiot": "belki", "stal": "szyna", "zajecia": ["szlifowanie", "mlot_duzy", "rece_na_biodrach", "mlot"] },
+      { "x_m": -34, "z_m": -73, "przedmiot": "burta", "stal": "blacha", "zajecia": ["spawanie", "szlifowanie", "spawanie", "zamiatanie", "slucha"] },
+      { "x_m": -56, "z_m": -50, "przedmiot": "plyta", "stal": "rura", "zajecia": ["spawanie", "mlot", "plan", "rozmawia", "spawanie"] },
+      { "x_m": 14, "z_m": -59, "przedmiot": "belki", "stal": "szyna", "zajecia": ["pokazywanie", "plan", "zamiatanie"] },
+      { "x_m": -19, "z_m": -36, "przedmiot": "plyta", "stal": "klin", "zajecia": ["mlot_duzy", "przecinak", "szlifowanie", "rece_skrzyzowane"] },
+      { "x_m": -17, "z_m": -112, "przedmiot": "plyta", "stal": "sekcja", "zajecia": ["mlot", "mlot_duzy", "rozmawia", "slucha", "szlifowanie"] },
+      { "x_m": 18, "z_m": -122, "przedmiot": "burta", "stal": "blacha", "zajecia": ["spawanie", "szlifowanie", "spawanie", "zamiatanie", "stoi"] },
+      { "x_m": -18, "z_m": -150, "przedmiot": "belki", "stal": "szyna", "zajecia": ["plan", "rozmawia", "szlifowanie", "slucha"] },
+      { "x_m": 17, "z_m": -160, "przedmiot": "plyta", "stal": "blacha", "zajecia": ["mlot_duzy", "mlot", "pokazywanie", "spawanie"] },
+      { "x_m": 34, "z_m": -51, "przedmiot": "burta", "stal": "blacha", "zajecia": ["spawanie", "szlifowanie", "spawanie", "rece_na_biodrach"] },
+      { "x_m": 45.5, "z_m": -69, "przedmiot": "belki", "stal": "rura", "zajecia": ["przecinak", "mlot", "stoi"] },
+      { "x_m": -72, "z_m": -38, "przedmiot": "belki", "stal": "szyna", "zajecia": ["rozmawia", "slucha", "zamiatanie", "plan"] },
+      { "x_m": -72, "z_m": -92, "przedmiot": "plyta", "stal": "sekcja", "zajecia": ["mlot", "szlifowanie", "pokazywanie", "mlot_duzy"] },
+      { "x_m": 48.7, "z_m": -52.1, "obrot_deg": 99, "przedmiot": "rusztowanie", "stal": "sekcja", "podloga_m": 6.9, "zajecia": ["mlot", "przecinak", "rece_na_biodrach"] },
+      { "x_m": 59.6, "z_m": -68.9, "obrot_deg": 97, "przedmiot": "rusztowanie", "stal": "sekcja", "podloga_m": 11.1, "zajecia": ["spawanie", "spawanie", "pokazywanie"] }
+    ],
+    "trasy": [
+      { "niesie": "belka", "od": [-4.6, -46], "do": [-4.6, -84] },
+      { "niesie": "skrzynka", "od": [4.6, -58], "do": [4.6, -96] },
+      { "niesie": "wozek", "od": [0.4, -96], "do": [0.4, -146] },
+      { "niesie": "wozek", "od": [-3.4, -40], "do": [3.6, -74] },
+      { "niesie": "belka", "od": [4.4, -108], "do": [4.4, -152] },
+      { "niesie": "skrzynka", "od": [-26, -44], "do": [-46, -44] },
+      { "niesie": "idzie", "od": [-5, -92], "do": [-5, -134] },
+      { "niesie": "idzie", "od": [5.4, -40], "do": [5.4, -82] },
+      { "niesie": "idzie", "od": [2.6, -120], "do": [2.6, -170] },
+      { "niesie": "belka", "od": [-62, -30], "do": [-44, -40] }
     ],
     "wrota_hal": [
       { "x_m": -31.5, "z_m": -119 },
@@ -151,9 +163,9 @@
     "tlum_na_placu": { "x_m": [-42, 52], "z_m": [-246, -190], "na_poczatku": 1100, "na_koncu": 3200, "przybywa_przez_s": 42 }
   },
   "dzwieki": {
-    "opis": "„wzmocnienie” mnoży głośność nagrania, a „od_s” i „do_s” wybierają jego fragment. „powtorz” przedłuża wycie syreny. „z_lewej” i „z_prawej” to miejsca w metrach od osi żurawia, z których dobiegają oba kanały. Mowa ma ok. −19 LUFS i jest najgłośniejsza.",
+    "opis": "„wzmocnienie” mnoży głośność nagrania, a „od_s” i „do_s” wybierają jego fragment. „powtorz” przedłuża wycie syreny. „z_lewej” i „z_prawej” to miejsca w metrach od osi żurawia, z których dobiegają oba kanały. Mowa ma ok. −19 LUFS i jest najgłośniejsza. „mloty” opisują drgania uderzanej stali: najniższy i najwyższy ton, liczbę tonów, tłumienie i czas zetknięcia.",
     "nagrania": {
-      "praca": { "plik": "assets/audio/tlo/praca.mp3", "wzmocnienie": 0.75 },
+      "praca": { "plik": "assets/audio/tlo/praca.mp3", "wzmocnienie": 0.75, "od_s": 0.1, "do_s": 12.4 },
       "pochod": { "plik": "assets/audio/tlo/pochod.mp3", "wzmocnienie": 2.2 },
       "syrena": {
         "plik": "assets/audio/tlo/syrena.mp3",
@@ -161,6 +173,13 @@
         "powtorz": { "od_s": 3.5, "do_s": 4.7585, "razy": 4 }
       },
       "glos_z_glosnikow": { "plik": "assets/audio/tlo/glosnik.mp3", "wzmocnienie": 2, "od_s": 3.4, "do_s": 9.5 }
+    },
+    "mloty": {
+      "blacha": { "od_hz": 210, "do_hz": 3600, "tony": 48, "tlumienie": 0.014, "zetkniecie_ms": 0.55 },
+      "sekcja": { "od_hz": 150, "do_hz": 2600, "tony": 44, "tlumienie": 0.0075, "zetkniecie_ms": 0.75 },
+      "rura": { "od_hz": 330, "do_hz": 3300, "tony": 10, "tlumienie": 0.007, "zetkniecie_ms": 0.6 },
+      "klin": { "od_hz": 260, "do_hz": 1900, "tony": 16, "tlumienie": 0.07, "zetkniecie_ms": 1.1 },
+      "szyna": { "od_hz": 270, "do_hz": 2700, "tony": 14, "tlumienie": 0.011, "zetkniecie_ms": 0.7 }
     },
     "praca": { "z_lewej": [-70, -50], "z_prawej": [45, -60], "cichnie_przez_s": 10 },
     "pochod": { "z_lewej": [-14, -45], "z_prawej": [14, -45], "narasta_przez_s": 8, "przy_planszy": 0.5 }

@@ -1,43 +1,5 @@
 import { SeededRandom } from '../random.ts';
 
-/** Tony uderzonej blachy: wysokość względem najniższego i udział w głośności. Nie są harmoniczne, stąd brzęk. */
-const STEEL_TONES = [
-  [1, 0.31],
-  [1.83, 0.23],
-  [2.71, 0.19],
-  [4.12, 0.13],
-  [5.93, 0.09],
-  [8.21, 0.05],
-] as const;
-
-export interface Steel {
-  /** Najniższy ton. Im cięższa stal, tym niższy. */
-  pitchHz: number;
-  /** Czas wybrzmiewania najniższego tonu. Wyższe gasną szybciej. */
-  ringS: number;
-  /** Głośność krótkiego trzasku na początku. */
-  crack: number;
-}
-
-/** Jedno uderzenie w stal. Szczyt ma głośność bliską 1. */
-export function createSteelHit(context: BaseAudioContext, steel: Steel, random: SeededRandom): AudioBuffer {
-  const { pitchHz, ringS, crack } = steel;
-  const tones = STEEL_TONES.map(([ratio, level]) => ({
-    level,
-    turnS: 2 * Math.PI * pitchHz * ratio * random.between(0.96, 1.04),
-    phase: random.between(0, 2 * Math.PI),
-    decayS: ringS / (3 * Math.sqrt(ratio)),
-  }));
-  return synthesize(context, 1.6 * ringS, (second) => {
-    let sample = crack * random.between(-1, 1) * Math.exp(-second / 0.004);
-    for (const { level, turnS, phase, decayS } of tones) {
-      sample += level * Math.exp(-second / decayS) * Math.sin(turnS * second + phase);
-    }
-    // Pół milisekundy narastania, żeby początek nie był cyfrowym trzaskiem.
-    return sample * Math.min(1, second / 0.0005);
-  });
-}
-
 /** Spokojny wiatr na wysokości kabiny: przytłumiony szum o zmiennej sile. */
 export function createWind(context: BaseAudioContext): AudioBuffer {
   const random = new SeededRandom(3);

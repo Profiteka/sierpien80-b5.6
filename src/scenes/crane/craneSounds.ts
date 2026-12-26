@@ -1,5 +1,5 @@
 import type { AudioOutput } from '../../audio/audioOutput.ts';
-import { createSteelHit } from '../../audio/synthesis.ts';
+import { createStrike } from '../../audio/struckObject.ts';
 import { SeededRandom } from '../../random.ts';
 import { SPACE } from './craneState.ts';
 import { around, inPlayerSpace } from './yard/polar.ts';
@@ -11,8 +11,8 @@ const FAST_PITCH = 1.3;
 const MOTOR_TONES = [1, 2.01, 3.02] as const;
 
 /** Sekcja kadłuba stająca na podporach: niski, długi brzęk. */
-const LANDING = { pitchHz: 165, ringS: 1.5, crack: 0.3 } as const;
-const LANDING_LEVEL = 0.3;
+const LANDING = { lowHz: 95, highHz: 1700, tones: 40, damping: 0.0045, contactMs: 1.5 } as const;
+const LANDING_LEVEL = 0.5;
 
 /** Odgłosy żurawia gracza, tworzone w przeglądarce: dwa silniki i stuk stali o podpory. */
 export class CraneSounds {
@@ -26,7 +26,7 @@ export class CraneSounds {
     this.audio = audio;
     this.slewMotor = new Motor(audio, 92);
     this.hoistMotor = new Motor(audio, 131);
-    this.landing = createSteelHit(audio.context, LANDING, new SeededRandom(8));
+    this.landing = createStrike(LANDING, new SeededRandom(8));
     const { promien_m, kat_deg, wysokosc_m } = SPACE.podpory;
     this.landingPlace = audio.at(inPlayerSpace(around(promien_m, kat_deg, wysokosc_m)));
   }
