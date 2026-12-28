@@ -170,7 +170,7 @@ Odległości są z `03_SCENY.md`, a pozycje w `content/scena1.json`. Zgodność 
 
 Hale, pochylnia, statek i żurawie to jedna siatka z kolorami zapisanymi w wierzchołkach. Ziemia to trzy płaszczyzny (D-27), a każdy tłum to jedno wywołanie na postacie i jedno na cienie (D-28).
 
-Emulator rysuje każde oko osobno, więc nalicza mniej więcej dwa razy tyle, ile gogle, które rysują oba oczy naraz. W przeliczeniu na gogle scena 1 ma najwyżej ok. 52 wywołania i 370 tys. trójkątów, a scena 2 ok. 65 wywołań i 222 tys. trójkątów. Limit to 100 wywołań.
+Emulator rysuje każde oko osobno, więc nalicza mniej więcej dwa razy tyle, ile gogle, które rysują oba oczy naraz. W przeliczeniu na gogle scena 1 ma najwyżej ok. 52 wywołania i 372 tys. trójkątów, a scena 2 ok. 74 wywołania i 232 tys. trójkątów. Limit to 100 wywołań. W teście K3 gogle pokazały najwyżej 71.
 
 Po zakończeniu sceny aplikacja zwalnia pamięć karty graficznej. Biblioteka robi to tylko dla modeli, które sama wczytała, więc bez tego każde „Jeszcze raz” zajmowałoby kolejną porcję pamięci.
 
@@ -231,7 +231,7 @@ Plansza stoi 1,2 m przed graczem. Od góry są na niej fakty i fikcja, niżej pr
 
 Stoczniowcy i mieszkańcy składają się z tych samych części: ubrania, głowy i rzeczy, które niosą. Części jest kilkadziesiąt, a każda osoba ma własne kolory, kraty albo wzory. Dzięki temu nikt nie wygląda jak kopia sąsiada, a obie sceny pasują do siebie. Twarze zostają gładkie w całej aplikacji, więc nikt nie przypomina konkretnej osoby.
 
-Postać ma szkielet z jedenastu kości i miejsce na narzędzie. Trzydzieści sześć ruchów, od kucia po machanie, liczymy raz, przy starcie sceny, i zapisujemy w teksturze. Procesor podaje potem tylko miejsce i ruch każdej osoby, a pozę wylicza karta graficzna. Jedna część stroju to jedno wywołanie rysowania dla wszystkich, którzy ją noszą.
+Postać ma szkielet z jedenastu kości i miejsce na narzędzie. Czterdzieści jeden ruchów, od kucia po machanie, liczymy raz, przy starcie sceny, i zapisujemy w teksturze. Procesor podaje potem tylko miejsce i ruch każdej osoby, a pozę wylicza karta graficzna. Jedna część stroju to jedno wywołanie rysowania dla wszystkich, którzy ją noszą.
 
 Szczegółowość zależy od odległości: tuż obok gracza osoba ma ok. 2000 trójkątów, dalej ok. 700, w głębi tłumu ok. 100, a na placu widzianym z kabiny 16.
 
@@ -252,10 +252,10 @@ Dokumentacja mówi, że gracz stoi ok. 5 m od bramy, potem czeka przy kracie, a 
 | Miejsce | Etapy | Co jest na wprost |
 | --- | --- | --- |
 | W tłumie, 5 m od bramy | S2-1, S2-2, plansza | Środek bramy |
-| Przed kratą, 1,6 m od niej | S2-3 | Stoczniowcy i słup z głośnikami, 20 stopni w lewo |
+| Przed kratą, 1,8 m od niej | S2-3 | Stoczniowcy, podawane kartki i słup z głośnikami, 28 stopni w lewo |
 | Przy kracie, 0,7 m od niej | S2-4 | Miejsce, do którego podchodzi brat |
 
-Przed bramą jest 290 osób, a za nią 17 stoczniowców i brat. Nikt nie stoi tuż przy graczu ani nie zasłania bramy, rozmówców i drogi brata. Pilnuje tego test jednostkowy. Pozycje są w `content/scena2.json`. Układ jest poglądowy.
+Przed bramą jest 290 osób, a za nią 23 stoczniowców. W etapie z kartkami dochodzą trzy osoby przed bramą i jeden stoczniowiec, a potem brat. Nikt nie stoi tuż przy graczu ani nie zasłania bramy, rozmówców i drogi brata. Pilnuje tego test jednostkowy. Pozycje są w `content/scena2.json`. Układ jest poglądowy.
 
 ### D-36. Kogo można zapytać i jak
 
@@ -273,7 +273,7 @@ Miejsce podania pokazuje żółty pierścień na kracie, a w nim dłoń brata. W
 
 ### D-38. Napisy w scenie 2
 
-Gracz rozgląda się tu na wszystkie strony, więc tabliczka z napisami krąży wokół niego w odległości 1,2 m, trochę poniżej wzroku. Rusza dopiero wtedy, gdy wzrok odejdzie od niej o ponad 28 stopni, więc nie jest przyklejona do głowy. Gdy mówi osoba, którą gracz widzi, tabliczka staje pod nią. Nad napisem jest podane, kto mówi.
+Gracz rozgląda się tu na wszystkie strony, więc tabliczka z napisami krąży wokół niego w odległości 1,2 m, trochę poniżej wzroku. Rusza dopiero wtedy, gdy wzrok odejdzie od niej o ponad 28 stopni, więc nie jest przyklejona do głowy. Gdy mówi osoba, którą gracz widzi, tabliczka staje pod nią. Nad napisem jest podane, kto mówi. W etapie z kartkami tabliczka wisi niżej, żeby nie zasłaniała dłoni.
 
 Przy kracie nie ma na nią miejsca, więc wisi na prętach, z lewej strony brata.
 
@@ -286,6 +286,36 @@ Dziesięć lamp i sznury żarówek świecą na ludzi, bramę i ziemię tym samym
 Szmer tłumu to jedno nagranie, rozłożone na lewą i prawą stronę. Każdy rozmówca mówi ze swojego miejsca. Wezwanie z megafonu to wspólne nagranie M2-01 przepuszczone w przeglądarce przez wąskie pasmo i lekki przester. Wychodzi z obu głośników na słupie i odbija się od hal. Jest trochę głośniejsze od lektora, a szmer tłumu jest od niego o ok. 13 dB cichszy, więc każde słowo słychać wyraźnie.
 
 Dalekie głosy bez słów odzywają się tylko wtedy, gdy scena czeka na gracza. Dzięki temu nie wchodzą w żadną kwestię.
+
+## Zmiany po teście K3
+
+### D-41. Kartki idą z rąk do rąk przez bramę
+
+`03_SCENY.md` mówi, że w tłumie przechodzą z rąk do rąk kartki bez czytelnej treści. Według F2-08 wiadomości wynosili stoczniowcy, dlatego plik zaczyna drogę po stronie stoczni. Przechodzi między prętami bramy i trafia do tłumu. Gracz stoi obok i widzi całą drogę, a lektor mówi wtedy o komunikatach i odezwach.
+
+W łańcuchu jest sześć osób, oddalonych o długość dwóch wyciągniętych rąk. Kolejny krok zaczyna się dopiero wtedy, gdy obie osoby skończyły ruch, więc plik nie przeskakuje między dłońmi. Kolejność i miejsca są w `content/scena2.json`, a test jednostkowy sprawdza, czy plik trafia w środek przerwy między prętami i czy zdąży przed końcem etapu.
+
+Cztery osoby z łańcucha pojawiają się dopiero w tym etapie, w czasie wygaszenia. Wcześniej zasłaniałyby bramę. Na kartkach są szare kreski zamiast liter. To, jak wyglądały prawdziwe odezwy i którędy trafiały do ludzi, jest pytaniem do konsultanta (K-16, K-21).
+
+### D-42. Cała scena rysuje się raz w ciemności
+
+Pierwsze rysowanie każdej rzeczy trwa długo, bo karta graficzna dostaje wtedy jej bryłę, teksturę i program cieniujący. Do K3 działo się to w trakcie grania, na przykład przy pierwszym promieniu albo przy paczce. Teraz scena odsłania wszystko na jedną klatkę, zanim obraz się rozjaśni, i dopiero wtedy ustawia gracza. Ta klatka nie wchodzi do pomiarów.
+
+### D-43. W trakcie sceny procesor liczy tylko to, co się rusza
+
+Położenie budynków, bramy i ziemi liczymy raz, przy pierwszym rysowaniu. Obliczenia w pętli klatek używają wciąż tych samych obiektów pomocniczych. Przeglądarka rzadziej sprząta więc pamięć, a sprzątanie potrafi zatrzymać klatkę.
+
+W emulatorze najdłuższa klatka pracy procesora skróciła się z 10,4 do 8,1 ms, a zwykła z 1,3 do 1,1 ms. Wynik na goglach pokaże test K4.
+
+### D-44. Licznik zgubionych klatek
+
+Średnia i najgorszy 1% nie mówią, gdzie obraz się zacina ani dlaczego. Tryb `?debug=1` liczy dlatego także klatki, na które aplikacja nie zdążyła, osobno w każdym etapie. Podaje też, ile trwa praca procesora zwykle, a ile przed zgubioną klatką. Gdy obie liczby są podobne, winna jest karta graficzna. Te dwa wiersze są tylko na ekranie startowym, po wyjściu z VR.
+
+### D-45. Kwiaty i ozdoby bramy według R5
+
+Kwiat to kilka lub kilkanaście płaskich płatków, z których każdy ma jedną barwę i jeden kierunek. Tak wyglądają na R5 hortensje, lilie i żółte gałązki. Położenie kwiatów wokół obu ram jest przeniesione z obrazu. Każdy kształt powstaje raz i powtarza się w wielu miejscach, za każdym razem inaczej obrócony. Nowe ozdoby mają ok. 11 tys. trójkątów, poprzednie miały ok. 27 tys.
+
+Z R5 pochodzą też dziób statku w rusztowaniach nad lewym skrzydłem bramy, kanciaste chmury, różowy horyzont i ciepłe światło, które wpada na plac przez kratę. Flag dalej nie ma, bo czekają na decyzję konsultanta (K-10).
 
 ## Odpowiedzi studenta
 

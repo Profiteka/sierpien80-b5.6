@@ -4,7 +4,7 @@ Aplikacja WebXR na gogle Meta Quest 3. Zwiedzający przez kilka minut jest uczes
 
 **Adres aplikacji: <https://profiteka.github.io/sierpien80-b5.6/>**
 
-Stan: punkt kontrolny K3. Scena 1 jest gotowa i sprawdzona na goglach. Scenę 2 da się przejść od tłumu przed bramą do planszy z faktami. Brakuje w niej jeszcze kartek podawanych z rąk do rąk. Dalszą pracę opisuje [docs/PLAN.md](docs/PLAN.md).
+Stan: punkt kontrolny K4. Obie sceny są gotowe w całości, od pierwszej kwestii lektora do planszy z faktami. Scena 1 jest sprawdzona na goglach, a ostatnie zmiany w scenie 2 czekają na test. Dalszą pracę opisuje [docs/PLAN.md](docs/PLAN.md).
 
 ## Uruchomienie w goglach
 
@@ -16,7 +16,7 @@ Stan: punkt kontrolny K3. Scena 1 jest gotowa i sprawdzona na goglach. Scenę 2 
 | --- | --- |
 | `?scene=1`, `?scene=2` | Zaznacza scenę na ekranie startowym |
 | `?skip=S1-3` | Zaczyna scenę od podanego etapu. Działa przy pierwszym wejściu do VR |
-| `?debug=1` | Pokazuje nakładkę diagnostyczną: klatki na sekundę, wywołania rysowania, trójkąty, etap i błędy. W VR to tabliczka po lewej stronie gracza, na stronie jest w rogu ekranu. Wynik całej sceny jest pod planszą końcową także bez tego parametru |
+| `?debug=1` | Pokazuje nakładkę diagnostyczną: klatki na sekundę, wywołania rysowania, trójkąty, etap i błędy. W VR to tabliczka po lewej stronie gracza, na stronie jest w rogu ekranu. Po wyjściu z VR strona podaje też liczbę zgubionych klatek i czas pracy procesora. Wynik całej sceny jest pod planszą końcową także bez tego parametru |
 
 Parametry można łączyć, na przykład `?debug=1&skip=S1-2`.
 
@@ -58,7 +58,7 @@ src/xr/             sesja VR, kontrolery, drgania, ustawienie gracza, wygaszanie
 src/scenes/         wymiana scen, automat etapów i bryły wspólne dla obu scen
 src/scenes/people/  postacie obu scen: szkielet, ruchy, ubrania, narzędzia i rysowanie tłumu
 src/scenes/crane/   scena 1: przebieg, kabina, dźwignie, ruch żurawia, dźwięki, a w yard/ stocznia i w people/ ludzie
-src/scenes/gate/    scena 2: przebieg, brama i plac, wskazywanie, paczka, światło, dźwięki, a w people/ tłum, rozmówcy i brat
+src/scenes/gate/    scena 2: przebieg, brama i plac, wskazywanie, paczka, światło, dźwięki, a w people/ tłum, rozmówcy, kartki i brat
 src/ui/             tablice, przyciski, napisy, niebo i czcionki
 src/audio/          mowa z napisami, tła, dźwięki syntetyzowane, megafon i kierunek, z którego dobiega dźwięk
 src/debug/          pomiary i nakładki diagnostyczne

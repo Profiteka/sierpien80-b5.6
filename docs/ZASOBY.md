@@ -48,8 +48,10 @@ Nie zużywają limitów.
 | Scena 1: rzeczy, przy których pracują ludzie | Geometria z prostych brył | Kod w `src/scenes/crane/yard/workpieces.ts` | 26.12.2026 |
 | Scena 1: silniki żurawia, stuk ładunku o podpory, wiatr i echo | Dźwięk syntetyzowany w przeglądarce | Kod w `src/audio/synthesis.ts` i `src/scenes/crane/craneSounds.ts` | 25.12.2026 |
 | Scena 1: uderzenia młotów w pięć rodzajów stali | Dźwięk syntetyzowany w przeglądarce | Kod w `src/audio/struckObject.ts`, liczby w `content/scena1.json` | 26.12.2026 |
-| Scena 2: brama, mur, biuro przepustek, głośniki, hale, żurawie, kwiaty, wianek, żarówki i paczka | Geometria z prostych brył, kolory w wierzchołkach | Kod w `src/scenes/gate/` | 26.12.2026 |
-| Scena 2: nawierzchnia placu, niebo, poświaty żarówek i dymki nad rozmówcami | Tekstury malowane w przeglądarce przy starcie sceny | Kod w `src/scenes/gate/` i `src/ui/` | 26.12.2026 |
+| Scena 2: brama, mur, biuro przepustek, głośniki, hale, żurawie, statek, bloki, żarówki i paczka | Geometria z prostych brył, kolory w wierzchołkach | Kod w `src/scenes/gate/` | 28.12.2026 |
+| Scena 2: kwiaty, wianek, wiązanki i złote ramy z pustym wypełnieniem | Geometria z płaskich płatków i liści, układ według R5 | Kod w `src/scenes/gate/flowers.ts` i `src/scenes/gate/decorations.ts` | 28.12.2026 |
+| Scena 2: kartki podawane z rąk do rąk | Białe prostokąty z szarymi kreskami zamiast tekstu | Kod w `src/scenes/people/props.ts` | 28.12.2026 |
+| Scena 2: nawierzchnia placu, niebo z chmurami, poświaty żarówek i dymki nad rozmówcami | Tekstury i płaskie kształty tworzone w przeglądarce przy starcie sceny | Kod w `src/scenes/gate/` i `src/ui/` | 28.12.2026 |
 | Scena 2: szelest papieru i brzmienie megafonu | Dźwięk syntetyzowany w przeglądarce i filtry na wspólnym nagraniu M2-01 | Kod w `src/audio/synthesis.ts` i `src/audio/megaphone.ts` | 26.12.2026 |
 
 ## Czcionki

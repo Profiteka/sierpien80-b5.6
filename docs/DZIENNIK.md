@@ -144,3 +144,50 @@ Do poprawy były trzy rzeczy: kłujący w uszy młot, zbyt prości ludzie przy p
 **Dalej**
 
 Po teście K3: poprawki i K4, czyli dokończenie sceny 2. Potem K5: zasoby docelowe, płynność i dokumentacja do oceny.
+
+## Cykl 5, 28 grudnia 2026 r., wynik K3 i punkt K4
+
+**Wynik K3**
+
+Punkt K3 jest zaliczony: na goglach działają brama, tłum, pytanie rozmówców i paczka. Student bez pomocy wiedział, kogo zapytać, i bez pomocy podał paczkę. Obraz był płynny, średnio 89,2 klatki na sekundę, a samopoczucie po teście to 0. Wersja z testu to commit `5bd52578353d31cd5201e213ba632e152d4082d6`, na nim powinien stanąć tag `k3`. Zakłada go student.
+
+Tagi `k0`, `k1` i `k2` są już na GitHubie, każdy na właściwym commicie.
+
+Student nie zgłosił uwag i potwierdził poprawki po K2: młoty, ludzi przy pracy i kierunek syreny. Niesprawdzone zostało siedzenie i podanie paczki prawą ręką, więc ten krok wraca w teście K4. Do poprawy był jeden pomiar: najgorszy 1% klatek w scenie 2 miał 50,1 klatki na sekundę (U-12 w `TESTY.md`).
+
+**Zrobione w scenie 2**
+
+- Kartki: gdy lektor mówi o wiadomościach ze stoczni, plik kartek idzie z rąk do rąk. Zaczyna u dwóch stoczniowców, przechodzi między prętami bramy i trafia do czterech osób w tłumie. Po drodze każdy zostawia sobie jedną kartkę i ją czyta. Na kartkach są szare kreski, nie da się nic przeczytać. Przy każdym podaniu szeleści papier.
+- Kwiaty, wianek i wiązanki mają nowe kształty: hortensje, lilie, żółte gałązki i zwisające pędy. Układ jest przeniesiony z obrazu R5. Trójkątów jest przy tym ponad dwa razy mniej niż wcześniej.
+- Ramy na bramie są złote i mają ścięte krawędzie. Wypełnienie zostaje puste.
+- Nad lewym skrzydłem bramy widać dziób statku w rusztowaniach. Za bramą stoi więcej stoczniowców: 25 zamiast 18, razem z bratem.
+- Niebo jest bardziej różowe przy horyzoncie, chmury są kanciaste jak na R5, a na ziemię przed bramą pada ciepłe światło ze stoczni. Bloki za plecami gracza mają balkony.
+- Ludzie, którzy trzymają się kraty, naprawdę dotykają prętów.
+
+**Zrobione dla płynności**
+
+- Cała scena rysuje się raz w ciemności, zanim gracz ją zobaczy. Dzięki temu nic nie wczytuje się do karty graficznej w trakcie grania.
+- W każdej klatce powstaje mniej tymczasowych obiektów, a położenie stojących rzeczy nie jest liczone od nowa.
+- Tryb `?debug=1` liczy zgubione klatki w każdym etapie i czas pracy procesora.
+
+**Zrobione na ekranie startowym**
+
+- W niskim oknie przeglądarki nie ma już pustego pasa między obrazami scen a przyciskiem.
+- Zniknął dopisek o wersji roboczej, bo obie sceny są całe.
+
+**Problemy znalezione i poprawione przed testem w goglach**
+
+- W pierwszej wersji dłonie z kartkami były zasłonięte, raz przez kobietę przy kracie, raz przez tabliczkę z napisami. Gracz stoi teraz w innym miejscu, a tabliczka wisi w tym etapie niżej.
+- Kartki kończyłyby drogę w tej samej chwili, w której gaśnie obraz. Ruszają teraz wcześniej, na końcu wezwania z megafonu.
+- Statek miał otwarty dziób i przez szparę było widać niebo. Kadłub jest teraz zamkniętą bryłą.
+- Próbne rysowanie w ciemności zawyżałoby wynik pod planszą. Licznik je pomija, pilnuje tego test jednostkowy.
+
+**Czego jeszcze nie wiemy**
+
+- Czy najgorszy 1% klatek na goglach jest teraz lepszy. Emulator tego nie pokazuje.
+- Czy gracz zauważa kartki, gdy słucha lektora.
+- Czy na siedząco da się podać paczkę prawą ręką.
+
+**Dalej**
+
+Po teście K4: poprawki i K5, czyli wersja do oceny. Zostają decyzja o zasobach z generatorów, płynność, rozmiar, przejście całości przez osobę, która nie zna gogli, i dokumentacja razem z `PRZENOSZENIE.md`.

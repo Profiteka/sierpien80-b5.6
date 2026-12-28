@@ -31,6 +31,8 @@ Pytania, na które nie odpowiada `docs/pakiet/02_KARTA_FAKTOW.md`. Do czasu odpo
 | K-17 | W co pakowano żywność dla strajkujących poza paczkami i papierowymi workami (F2-05)? | Paczka w szarym papierze, przewiązana sznurkiem, bez etykiet | |
 | K-19 | Jak ubrani byli mieszkańcy pod bramą wieczorem 27 sierpnia? Czy przychodziły całe rodziny z dziećmi? | Sukienki, swetry, marynarki, berety i chustki według R6. Dzieci nie pokazujemy | |
 | K-20 | Czy ludzie rozmawiali i podawali paczki wprost przez pręty bramy, czy przez furtkę albo ludzi pilnujących wejścia? | Gracz rozmawia przez kratę i podaje paczkę między prętami, tak jak w `03_SCENY.md` | |
+| K-21 | Jak komunikaty i odezwy trafiały ze stoczni do ludzi przed bramą: podawano je przez kratę czy wynoszono na zewnątrz? | Stoczniowiec podaje plik kartek między prętami, a ludzie podają go dalej | |
+| K-22 | Co było widać za bramą nr 2 z placu: hale, żurawie, statek na pochylni? | Hale, żurawie i dziób statku w rusztowaniach, jak na obrazie R5. Układ jest poglądowy | |
 
 ## Co wymaga zatwierdzenia przed pokazem publicznym
 
