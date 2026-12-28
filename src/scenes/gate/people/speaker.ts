@@ -23,10 +23,9 @@ export const SPEAKER_MOVES: readonly MoveName[] = [
 export class Speaker {
   readonly kind: Addressee;
   readonly place: Point2;
+  readonly performer: Performer;
 
   private readonly crowd: Crowd;
-  private readonly person: number;
-  private readonly performer: Performer;
   private readonly restingMove: MoveName;
   /** Zwrot, gdy nikt o nic nie pyta, i gdy gracz szuka rozmówcy. */
   private readonly facings: { alone: number; open: number; answering: number };
@@ -35,7 +34,6 @@ export class Speaker {
 
   constructor(crowd: Crowd, moves: MoveLibrary, person: number, { kogo, x_m, z_m, ruch }: (typeof scena2.ludzie.rozmowcy)[number]) {
     this.crowd = crowd;
-    this.person = person;
     this.kind = kogo as Addressee;
     this.place = [x_m, z_m];
     this.restingMove = ruch as MoveName;
@@ -71,7 +69,7 @@ export class Speaker {
   }
 
   highlight(strength: number): void {
-    this.crowd.highlight(this.person, strength);
+    this.crowd.highlight(this.performer.person, strength);
   }
 
   update(deltaS: number): void {

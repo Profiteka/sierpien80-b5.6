@@ -1,5 +1,6 @@
+import { shorterWay } from '../../angles.ts';
+import type { Point2 } from '../solidBuilder.ts';
 import type { Crowd } from './crowd.ts';
-import { turnBetween } from './journey.ts';
 import { type MoveLibrary, type MoveName, MOVES } from './moveLibrary.ts';
 import { phaseAt } from './moves.ts';
 
@@ -7,6 +8,8 @@ const BLEND_S = 0.35;
 const TURN_DEG_S = 150;
 /** Przy większym obrocie człowiek przestępuje z nogi na nogę, zamiast obracać się jak figurka. */
 const STEPPING_DEG = 12;
+/** Od tego obrotu człowiek stoi już dokładnie tak, jak miał stanąć. */
+const SETTLED_DEG = 1.5;
 
 export interface Placement {
   x: number;
@@ -25,11 +28,13 @@ interface Performance {
 /** Osoba z tłumu, która reaguje: płynnie zmienia ruchy i obraca się w wybraną stronę. */
 export class Performer {
   readonly person: number;
+  isVisible = true;
 
   private readonly crowd: Crowd;
   private readonly moves: MoveLibrary;
   private readonly placement: Required<Placement>;
   private wantedMove: MoveName;
+  private steppingMove: MoveName = 'drepcze';
   private wantedFacing: number;
   private current: Performance;
   private next: Performance | null = null;
@@ -47,8 +52,20 @@ export class Performer {
     this.wantedFacing = placement.facing;
   }
 
-  perform(move: MoveName): void {
+  /** Miejsce, w którym stoi. */
+  get place(): Point2 {
+    return [this.placement.x, this.placement.z];
+  }
+
+  /** Czy skończył się obracać i jest już cały w wybranym ruchu. */
+  get isSettled(): boolean {
+    return this.next === null && this.current.move === this.wantedMove && Math.abs(this.missingTurn) < (SETTLED_DEG * Math.PI) / 180;
+  }
+
+  /** @param whileTurning ruch na czas większego obrotu. Musi go mieć ten, kto coś wtedy trzyma. */
+  perform(move: MoveName, whileTurning: MoveName = 'drepcze'): void {
     this.wantedMove = move;
+    this.steppingMove = whileTurning;
   }
 
   turnTo(facing: number): void {
@@ -64,17 +81,20 @@ export class Performer {
   update(deltaS: number): void {
     this.clockS += deltaS;
     const isTurning = this.turn(deltaS);
-    this.blend(deltaS, isTurning ? 'drepcze' : this.wantedMove);
+    this.blend(deltaS, isTurning ? this.steppingMove : this.wantedMove);
     const { x, z, floorM, facing, scale } = this.placement;
-    this.crowd.place(this.person, x, floorM, z, facing, scale);
+    this.crowd.place(this.person, x, floorM, z, facing, this.isVisible ? scale : 0);
     this.crowd.move(this.person, this.poseOf(this.current), this.poseOf(this.next ?? this.current), this.share);
   }
 
+  private get missingTurn(): number {
+    return shorterWay(this.wantedFacing - this.placement.facing);
+  }
+
   private turn(deltaS: number): boolean {
-    const { placement } = this;
-    const missing = turnBetween(0, this.wantedFacing - placement.facing, 1);
+    const missing = this.missingTurn;
     const step = (TURN_DEG_S * Math.PI * deltaS) / 180;
-    placement.facing += Math.min(step, Math.max(-step, missing * Math.min(1, deltaS * 6)));
+    this.placement.facing += Math.min(step, Math.max(-step, missing * Math.min(1, deltaS * 6)));
     return Math.abs(missing) > (STEPPING_DEG * Math.PI) / 180;
   }
 

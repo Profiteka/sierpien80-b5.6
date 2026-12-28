@@ -38,8 +38,8 @@
       "miejsce": "przed_krata",
       "przebieg": [
         { "kwestia": "M2-01", "po_s": 2.5 },
-        { "zdarzenie": "kartki", "po_s": 1 },
-        { "kwestia": "L2-04", "po_s": 3 }
+        { "zdarzenie": "kartki", "po_s": 3.2 },
+        { "kwestia": "L2-04", "po_s": 0.8 }
       ],
       "dalej_gdy": "koniec_przebiegu",
       "limit_s": 60
@@ -66,10 +66,10 @@
     }
   ],
   "przestrzen": {
-    "opis": "Metry. Środek układu to miejsce gracza w tłumie, −Z prowadzi do bramy, +X w prawo. Układ jest poglądowy. „zwrot_deg” to kierunek patrzenia: 0 na bramę, plus w lewo. „przed_krata” to miejsce, z którego widać i stoczniowców, i głośniki, a „przy_kracie” to miejsce, z którego dłoń sięga między pręty. Bliżej niż „wolne_wokol_m” nikt tam nie stoi.",
+    "opis": "Metry. Środek układu to miejsce gracza w tłumie, −Z prowadzi do bramy, +X w prawo. Układ jest poglądowy. „zwrot_deg” to kierunek patrzenia: 0 na bramę, plus w lewo. „przed_krata” to miejsce, z którego widać stoczniowców, podawane kartki i głośniki, a „przy_kracie” to miejsce, z którego dłoń sięga między pręty. Bliżej niż „wolne_wokol_m” nikt tam nie stoi.",
     "miejsca_gracza": {
       "w_tlumie": { "x_m": 0, "z_m": 0, "zwrot_deg": 0, "wolne_wokol_m": 1.7 },
-      "przed_krata": { "x_m": -1.1, "z_m": -3.4, "zwrot_deg": 20, "wolne_wokol_m": 1.2 },
+      "przed_krata": { "x_m": -0.8, "z_m": -3.2, "zwrot_deg": 28, "wolne_wokol_m": 1.4 },
       "przy_kracie": { "x_m": 0.95, "z_m": -4.3, "zwrot_deg": 0, "wolne_wokol_m": 1.2 }
     },
     "brama": { "x_m": 0, "z_m": -5, "szerokosc_m": 8, "wysokosc_m": 3, "odstep_pretow_m": 0.2 },
@@ -97,13 +97,24 @@
       { "strona": "plac", "x_m": 5.95, "z_m": -3.75, "ruch": "rece_splecione" },
       { "strona": "plac", "x_m": 6.7, "z_m": -3.5, "ruch": "rece_skrzyzowane" },
       { "strona": "plac", "x_m": 7.5, "z_m": -3.7, "ruch": "rece_na_biodrach" },
-      { "strona": "stocznia", "x_m": 2.3, "z_m": -5.45, "ruch": "opiera_sie" },
-      { "strona": "stocznia", "x_m": -2.35, "z_m": -5.95, "ruch": "rece_skrzyzowane" }
+      { "strona": "stocznia", "x_m": 1.9, "z_m": -5.6, "ruch": "rece_skrzyzowane" }
     ],
+    "kartki": {
+      "opis": "Plik kartek idzie z rąk do rąk w tej kolejności: od stoczniowca, między prętami bramy, w głąb tłumu. Każdy bierze jedną kartkę i podaje resztę. Ludzie bez podanego miejsca to rozmówcy. Pozostali stają tu dopiero w etapie z kartkami, bo wcześniej zasłanialiby bramę. Sąsiadów dzieli „odstep_m”, czyli dwie wyciągnięte ręce.",
+      "odstep_m": 0.94,
+      "lancuch": [
+        { "id": "stoczniowiec_z_kartkami", "x_m": -2.27, "z_m": -5.97, "ruch": "trzyma_kartki" },
+        { "id": "stoczniowiec_z_lewej" },
+        { "id": "kobieta_przy_kracie", "x_m": -1.896, "z_m": -4.578, "ruch": "trzyma_krate" },
+        { "id": "mezczyzna_w_wiatrowce", "x_m": -2.791, "z_m": -4.291, "ruch": "rece_splecione" },
+        { "id": "mezczyzna_w_kamizelce" },
+        { "id": "kobieta_w_spodnicy", "x_m": -3.597, "z_m": -2.608, "ruch": "stoi" }
+      ]
+    },
     "tlum": {
       "przed_brama": 212,
       "w_oddali": 66,
-      "za_brama": 12,
+      "za_brama": 19,
       "najblizej_siebie_m": 0.7,
       "odkryty_widok_na_brame_deg": 39
     },
@@ -121,7 +132,7 @@
       { "x_m": 8, "y_m": 5.4, "z_m": 6, "kolor": "#ffb867", "moc": 1.5, "zasieg_m": 4, "slup": true },
       { "x_m": -4.5, "y_m": 5.6, "z_m": -12, "kolor": "#ffb867", "moc": 1.7, "zasieg_m": 4, "slup": true },
       { "x_m": 4.5, "y_m": 5.6, "z_m": -15, "kolor": "#ffb867", "moc": 1.7, "zasieg_m": 4, "slup": true },
-      { "x_m": -31, "y_m": 11, "z_m": -7, "kolor": "#ffa765", "moc": 1.7, "zasieg_m": 13 }
+      { "x_m": -21, "y_m": 12, "z_m": -20, "kolor": "#ffa765", "moc": 1.3, "zasieg_m": 12 }
     ]
   },
   "dzwieki": {

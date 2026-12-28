@@ -2,6 +2,9 @@ import type { Point3 } from '../solidBuilder.ts';
 import { idle, mix, mixPoint, type Move, pose, smooth, STANCE_WIDE, sway, walk } from './moves.ts';
 import type { Stance } from './skeleton.ts';
 
+/** Pręt, za który chwyta dłoń, jest tak daleko z boku, gdy człowiek stoi dokładnie między dwoma prętami. */
+const BAR_ASIDE_M = 0.3;
+
 /** Dłoń nad głową, która macha: raz na pętlę w prawo i w lewo. */
 const waving = (phase: number): Pick<Stance, 'handR' | 'elbowR'> => ({
   handR: [-0.34 - 0.17 * sway(phase), 1.86, 0.18],
@@ -20,6 +23,42 @@ const reaching = (phase: number): Partial<Stance> => ({
   footL: [0.1, 0.08, 0.16],
   prop: [0, 1.15, 0.66],
 });
+
+/** Tak daleko przed sobą i tak wysoko dwie osoby spotykają się dłońmi, gdy podają sobie kartki. */
+export const PASS_M = { ahead: 0.47, height: 1.3 } as const;
+
+/** Prawa ręka wyciągnięta po kartki albo z kartkami. Obie osoby stoją twarzą do siebie i trzymają plik za dwa końce. */
+const passing = (phase: number): Partial<Stance> => ({
+  hips: [0, -0.012, 0.02],
+  chestTurn: { pitch: 6 + 0.6 * sway(phase), yaw: 7 },
+  headTurn: { pitch: 7, yaw: -4 },
+  handR: [-0.02, PASS_M.height - 0.02, PASS_M.ahead - 0.1],
+  handL: [0.16, 1.06, 0.21],
+  elbowR: [-0.8, -1, -0.2],
+  elbowL: [0.9, -0.5, -0.5],
+  footL: [0.1, 0.08, 0.1],
+  prop: [0, PASS_M.height, PASS_M.ahead],
+});
+
+/** Plik kartek trzymany oburącz przed sobą. */
+const HOLDING_SHEETS: Partial<Stance> = {
+  handR: [-0.085, 1.12, 0.26],
+  handL: [0.085, 1.12, 0.26],
+  elbowL: [0.8, -0.8, -0.4],
+  elbowR: [-0.8, -0.8, -0.4],
+  prop: [0, 1.14, 0.3],
+  propTurn: { pitch: -14 },
+  propScale: 1,
+};
+
+/** Drepcze w miejscu, gdy się obraca. */
+const stepping = (phase: number, carry: Partial<Stance> = {}): Stance =>
+  pose({
+    hips: [0.015 * sway(phase), -0.015, 0],
+    footL: [0.1, 0.08 + 0.06 * Math.max(0, sway(phase)), 0.02],
+    footR: [-0.1, 0.08 + 0.06 * Math.max(0, -sway(phase)), 0],
+    ...carry,
+  });
 
 /**
  * Odpowiada graczowi i wyciągniętą ręką pokazuje bramę.
@@ -53,8 +92,8 @@ export const AT_THE_GATE = {
       pose({
         ...idle(phase, 20),
         chestTurn: { pitch: 7 + sway(phase, 2), yaw: 3 * sway(phase) },
-        handL: [0.21, 1.28, 0.4],
-        handR: [-0.21, 1.2, 0.4],
+        handL: [BAR_ASIDE_M, 1.28, 0.4],
+        handR: [-BAR_ASIDE_M, 1.2, 0.4],
         elbowL: [0.6, -1, -0.3],
         elbowR: [-0.6, -1, -0.3],
       }),
@@ -66,7 +105,7 @@ export const AT_THE_GATE = {
       pose({
         ...idle(phase, 18),
         chestTurn: { pitch: 6, roll: -5, yaw: 6 },
-        handR: [-0.24, 1.52, 0.38],
+        handR: [-BAR_ASIDE_M, 1.52, 0.4],
         elbowR: [-1, -0.6, 0],
         handL: [0.19, 1.02, 0.03],
         elbowL: [1, -0.1, -0.5],
@@ -114,14 +153,30 @@ export const AT_THE_GATE = {
   pokazuje_w_prawo: pointing(-1, -0.16),
   pokazuje_przed_siebie_w_lewo: pointing(1, 0.42),
   pokazuje_przed_siebie_w_prawo: pointing(-1, 0.42),
-  /** Drepcze w miejscu, gdy się obraca. */
-  drepcze: {
-    loop: 0.9,
+  drepcze: { loop: 0.9, pose: (phase) => stepping(phase) },
+
+  siega_po_kartki: { loop: 5, pose: (phase) => pose(passing(phase)) },
+  /** Ta sama poza z kartką w dłoni. */
+  podaje_kartki: { loop: 5, pose: (phase) => pose({ ...passing(phase), propScale: 1 }) },
+  trzyma_kartki: {
+    loop: 9,
+    pose: (phase) => pose({ ...idle(phase, 0), headTurn: { pitch: 12 + 6 * sway(phase, 2), yaw: 9 * sway(phase) }, ...HOLDING_SHEETS }),
+  },
+  drepcze_z_kartkami: { loop: 0.9, pose: (phase) => stepping(phase, HOLDING_SHEETS) },
+  /** Jedna kartka trzymana oburącz na wysokości piersi. Wzrok idzie po wierszach. */
+  czyta_kartke: {
+    loop: 7,
     pose: (phase) =>
       pose({
-        hips: [0.015 * sway(phase), -0.015, 0],
-        footL: [0.1, 0.08 + 0.06 * Math.max(0, sway(phase)), 0.02],
-        footR: [-0.1, 0.08 + 0.06 * Math.max(0, -sway(phase)), 0],
+        ...idle(phase, 0),
+        headTurn: { pitch: 21 + 2 * sway(phase), yaw: 4 * sway(phase, 3) },
+        handR: [-0.09, 1.17 + 0.006 * sway(phase, 2), 0.29],
+        handL: [0.09, 1.17 + 0.006 * sway(phase, 2), 0.29],
+        elbowL: [0.7, -1, -0.3],
+        elbowR: [-0.7, -1, -0.3],
+        prop: [0, 1.24 + 0.006 * sway(phase, 2), 0.32],
+        propTurn: { pitch: -52 },
+        propScale: 1,
       }),
   },
 } as const satisfies Record<string, Move>;

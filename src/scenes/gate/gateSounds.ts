@@ -19,7 +19,7 @@ const RUSTLE_LEVEL = 0.5;
 /** Tyle głosu z megafonu wraca jako odbicie od murów i hal. */
 const MEGAPHONE_ECHO = 0.9;
 
-/** Dźwięki pod bramą: szmer tłumu, dalekie głośniki, szelest paczki oraz miejsca, z których mówią ludzie i megafon. */
+/** Dźwięki pod bramą: szmer tłumu, dalekie głośniki, szelest papieru oraz miejsca, z których mówią ludzie i megafon. */
 export class GateSounds {
   private readonly audio: AudioOutput;
   private readonly recordings: Recordings;
@@ -50,7 +50,7 @@ export class GateSounds {
     return this.megaphone;
   }
 
-  /** Szelest papieru, gdy paczka zmienia właściciela. */
+  /** Szelest papieru, gdy paczka albo kartki zmieniają właściciela. */
   rustle(place: Point3): void {
     const { context } = this.audio;
     const source = new AudioBufferSourceNode(context, { buffer: this.rustling });

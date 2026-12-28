@@ -7,8 +7,8 @@ import { sizeForAngle } from '../../ui/textPanel.ts';
 import type { Point2 } from '../solidBuilder.ts';
 import { type PlayerPlace, playerPlace, SPACE } from './gateSpace.ts';
 
-/** Tabliczka, która krąży wokół gracza, trochę poniżej wzroku. */
-const AROUND = { widthM: 1.1, distanceM: 1.2, pitch: radians(-13) } as const;
+/** Tabliczka, która krąży wokół gracza, trochę poniżej wzroku. Przed kratą wisi niżej, żeby nie zasłaniać dłoni z kartkami. */
+const AROUND = { widthM: 1.1, distanceM: 1.2, pitch: radians(-13), pitchBelowHands: radians(-20) } as const;
 /** Przy kracie nie ma na nią miejsca, więc inna tabliczka wisi na prętach, z lewej strony brata. */
 const AT_BARS = { widthM: 0.44, asideM: 0.33, beforeBarsM: 0.12, aboveEyesM: 0.06, yaw: radians(20), textDeg: 1.4 } as const;
 /** Tabliczka staje pod osobą, która mówi, jeśli gracz ma ją w polu widzenia. */
@@ -24,6 +24,7 @@ export class SubtitleStand {
   private player: Point2 = [0, 0];
   private eyesM = 0;
   private isAtBars = false;
+  private pitch: number = AROUND.pitch;
   private hasMoved = false;
 
   constructor() {
@@ -36,6 +37,7 @@ export class SubtitleStand {
     this.player = playerPlace(place);
     this.eyesM = eyesM;
     this.isAtBars = place === 'przy_kracie';
+    this.pitch = place === 'przed_krata' ? AROUND.pitchBelowHands : AROUND.pitch;
     const [x] = this.player;
     this.atBars.object.position.set(x - AT_BARS.asideM, eyesM + AT_BARS.aboveEyesM, SPACE.brama.z_m + AT_BARS.beforeBarsM);
     this.atBars.object.rotation.y = AT_BARS.yaw;
@@ -70,7 +72,8 @@ export class SubtitleStand {
   }
 
   private placeAround(yaw: number): void {
-    const { distanceM, pitch } = AROUND;
+    const { pitch } = this;
+    const { distanceM } = AROUND;
     const [x, z] = this.player;
     const forwardM = distanceM * Math.cos(pitch);
     const { object } = this.around;

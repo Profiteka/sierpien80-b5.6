@@ -5,7 +5,7 @@ import type { MoveName } from '../../people/moveLibrary.ts';
 import type { Point2 } from '../../solidBuilder.ts';
 import { playerPlace, SPACE } from '../gateSpace.ts';
 
-const { rozmowcy: SPEAKERS, przechodnie: EXTRAS, tlum: CROWD, brat: BROTHER } = scena2.ludzie;
+const { rozmowcy: SPEAKERS, przechodnie: EXTRAS, kartki: LEAFLETS, tlum: CROWD, brat: BROTHER } = scena2.ludzie;
 const { brama: GATE, biuro_przepustek: OFFICE } = SPACE;
 const PLAYER_PLACES = Object.values(SPACE.miejsca_gracza);
 
@@ -20,6 +20,11 @@ export interface Bystander {
   facing: number;
   move: MoveName;
 }
+
+/** Ludzie, którzy pojawiają się dopiero z kartkami. Pozostali w łańcuchu są rozmówcami. */
+export const PASSERS = LEAFLETS.lancuch.flatMap(({ id, x_m, z_m, ruch }) =>
+  x_m === undefined ? [] : [{ id, place: [x_m, z_m] as Point2, move: ruch as MoveName }],
+);
 
 /** Na tyle prób losujemy miejsce dla jednej osoby, zanim uznamy, że jest już za ciasno. */
 const TRIES = 60;
@@ -41,7 +46,7 @@ interface Area {
 
 const SQUARE: Area = { side: 'plac', x: [-11, 11], z: [GATE.z_m + 0.9, 12], looserPerM: 0.03 };
 const FAR_SQUARE: Area = { side: 'plac', x: [-19, 19], z: [GATE.z_m + 1.2, 20], except: SQUARE, looserPerM: 0.03 };
-const YARD: Area = { side: 'stocznia', x: [-7, OFFICE.x_m - OFFICE.szerokosc_m / 2 - 0.5], z: [-15, GATE.z_m - 1.2], looserPerM: 0.03 };
+const YARD: Area = { side: 'stocznia', x: [-7, OFFICE.x_m - OFFICE.szerokosc_m / 2 - 0.5], z: [-12, GATE.z_m - 1.2], looserPerM: 0.03 };
 
 /**
  * Rozstawia tłum. Nikt nie stoi tuż przy graczu ani w miejscu, z którego zasłoniłby mu bramę, rozmówcę albo brata.
@@ -53,7 +58,7 @@ export function arrangeCrowd(): Bystander[] {
     const side = strona as Side;
     return { side, x: x_m, z: z_m, facing: side === 'plac' ? Math.PI : 0, move: ruch as MoveName };
   });
-  const taken: Point2[] = [...SPEAKERS, ...EXTRAS].map(({ x_m, z_m }) => [x_m, z_m]);
+  const taken = [...[...SPEAKERS, ...EXTRAS].map(({ x_m, z_m }): Point2 => [x_m, z_m]), ...PASSERS.map(({ place }) => place)];
   const place = (area: Area, amount: number) => fillArea(random, area, amount, taken);
   return [...extras, ...place(SQUARE, CROWD.przed_brama), ...place(FAR_SQUARE, CROWD.w_oddali), ...place(YARD, CROWD.za_brama)];
 }

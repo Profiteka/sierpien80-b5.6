@@ -37,6 +37,8 @@ export interface Ring {
   fine?: boolean;
 }
 
+const UP = new Vector3(0, 1, 0);
+
 /** Kość albo dwie kości i udział drugiej, zależnie od miejsca. */
 type Skin = Bone | ((x: number, y: number, z: number) => readonly [Bone, Bone, number]);
 
@@ -133,19 +135,17 @@ export class FigureBuilder {
     return this;
   }
 
-  /** Prostopadłościan o podanym środku, na przykład element narzędzia. */
-  box(size: Point3, center: Point3, options: Omit<SurfaceOptions, 'sides'>): this {
+  /** Prostopadłościan o podanym środku, na przykład element narzędzia, obrócony wokół własnego pionu. */
+  box(size: Point3, center: Point3, options: Omit<SurfaceOptions, 'sides'>, yawDeg = 0): this {
     const half = size.map((length) => length / 2);
+    const turn = (vector: Vector3) => vector.applyAxisAngle(UP, (yawDeg * Math.PI) / 180);
     for (const axis of [0, 1, 2]) {
       for (const sign of [-1, 1]) {
-        const normal = new Vector3().setComponent(axis, sign);
+        const normal = turn(new Vector3().setComponent(axis, sign));
         const [u, v] = [(axis + 1) % 3, (axis + 2) % 3];
         const first = this.positions.length / 3;
         for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
-          const corner = new Vector3()
-            .setComponent(axis, sign * half[axis])
-            .setComponent(u, a * half[u])
-            .setComponent(v, b * half[v])
+          const corner = turn(new Vector3().setComponent(axis, sign * half[axis]).setComponent(u, a * half[u]).setComponent(v, b * half[v]))
             .add(new Vector3(...center));
           this.addVertex(corner, normal, a * half[u], options);
         }

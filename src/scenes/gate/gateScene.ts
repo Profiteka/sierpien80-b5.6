@@ -56,6 +56,7 @@ export class GateScene implements VrScene {
   private readonly megaphoneSign = createMegaphoneSign();
   private readonly subtitles = new SubtitleStand();
   private readonly exit: PanelButton;
+  private readonly headTurn = new Quaternion();
   private hasBegun = false;
   /** Osoba, którą gracz zapytał jako ostatnią, i ta, która właśnie odpowiada. */
   private asked: Speaker | null = null;
@@ -103,10 +104,13 @@ export class GateScene implements VrScene {
     story.update(deltaS, acts, speech.isSpeaking).forEach((event) => this.react(event));
     this.guide(deltaS);
     parcel.update(deltaS, (hand) => !pointer.isAiming(hand));
-    people.update(deltaS);
+    const passedAt = people.update(deltaS);
+    if (passedAt) {
+      this.sounds.rustle(passedAt);
+    }
     this.megaphoneSign.update(deltaS);
     this.sounds.update(deltaS, !speech.isSpeaking && (story.canAsk || story.isParcelAwaited || story.isOver));
-    const gaze = headYaw(world.player.head.getWorldQuaternion(new Quaternion()));
+    const gaze = headYaw(world.player.head.getWorldQuaternion(this.headTurn));
     this.subtitles.update(deltaS, gaze, this.voicePlace, speech.currentSubtitle(), story.task && TASKS[story.task]);
   }
 
@@ -121,7 +125,7 @@ export class GateScene implements VrScene {
     return this.story.stage.miejsce as PlayerPlace;
   }
 
-  /** Pierwsza klatka etapu. Obraz jest jeszcze ciemny, więc gracz nie widzi przestawiania tabliczek. */
+  /** Pierwsza klatka etapu. Obraz jest jeszcze ciemny, więc gracz nie widzi, jak zmieniają miejsce tabliczki i ludzie. */
   private beginStage(): void {
     this.hasBegun = true;
     const { world, actions, measurements } = this.context;
@@ -129,6 +133,9 @@ export class GateScene implements VrScene {
     this.voicePlace = null;
     this.subtitles.begin(this.place, eyesM);
     this.placeExit();
+    if (this.place === 'przed_krata') {
+      this.people.bringLeaflets();
+    }
     if (this.story.isOver) {
       this.parcel.object.visible = false;
       addEndBoard(world, {
@@ -155,15 +162,22 @@ export class GateScene implements VrScene {
         this.say(content.kwestie.find(({ id }) => id === event.id)!);
         break;
       case 'cue':
-        if (event.name === 'brat_podchodzi') {
-          this.people.brother.approach();
-        }
+        this.playCue(event.name);
         break;
       case 'stageEnd':
         this.context.actions.blink(() => {
           this.story.nextStage();
           this.beginStage();
         });
+    }
+  }
+
+  private playCue(name: string): void {
+    const { people } = this;
+    if (name === 'kartki') {
+      people.passLeaflets();
+    } else if (name === 'brat_podchodzi') {
+      people.brother.approach();
     }
   }
 

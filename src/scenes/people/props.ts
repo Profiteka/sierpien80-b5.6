@@ -63,6 +63,25 @@ const BOUQUET: AddPart = (figure) => {
   }
 };
 
+/** Kartka z odezwą. Szerokość mieści się między prętami bramy, a dłuższy bok wskazuje osobę, która po nią sięga. */
+const SHEET = { width: 0.132, length: 0.2, thickness: 0.0015 } as const;
+const PAPER = '#f6f2e8';
+
+/** Szare kreski w miejscu tekstu: z żadnej odległości nie da się ich przeczytać. */
+const UNREADABLE_LINES: AddPart = (figure) => {
+  for (let row = 0; row < 6; row++) {
+    const z = (row - 2.5) * 0.028;
+    figure.box([SHEET.width * 0.74, 0.001, 0.007], [0, SHEET.thickness, z], { dye: 'own', tint: '#a9a4ad', bones: 'prop' });
+  }
+};
+
+/** Plik kilku kartek ułożonych niedbale. Po obrocie o pół koła wygląda tak samo, więc może zmieniać właściciela. */
+const LEAFLETS: AddPart = (figure) => {
+  for (const [layer, yawDeg] of [6, -4, 9, -7, 1].entries()) {
+    figure.box([SHEET.width, 0.0026, SHEET.length], [0, (layer - 2) * 0.0032, 0], { dye: 'own', tint: PAPER, bones: 'prop' }, yawDeg);
+  }
+};
+
 export const PROPS = {
   mlot_duzy: [shaft(0.93, -0.06, 0.017, WOOD), block(IRON, [0.08, 0.08, 0.22], [0, 0.9, 0])],
   mlot: [shaft(0.33, -0.05, 0.014, WOOD), block(IRON, [0.045, 0.045, 0.14], [0, 0.31, 0])],
@@ -102,6 +121,8 @@ export const PROPS = {
       }
     },
   ],
+  kartka: [block(PAPER, [SHEET.width, SHEET.thickness, SHEET.length], [0, 0, 0]), UNREADABLE_LINES],
+  kartki: [LEAFLETS],
   siatka: [NET_BAG],
   torebka: [HANDBAG],
   bukiet: [BOUQUET],

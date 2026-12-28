@@ -4,20 +4,28 @@ import { SeededRandom } from '../../../random.ts';
 import { Crowd, type Figure } from '../../people/crowd.ts';
 import { MoveLibrary, MOVES } from '../../people/moveLibrary.ts';
 import { phaseAt } from '../../people/moves.ts';
+import { Performer } from '../../people/performer.ts';
 import { dressTownsman, dressTownswoman, dressWorker, seenFromFar } from '../../people/wardrobe.ts';
+import type { Point3 } from '../../solidBuilder.ts';
 import { createDuskLight } from '../dusk.ts';
 import { SPACE } from '../gateSpace.ts';
 import { Brother, BROTHER_MOVES } from './brother.ts';
 import { BROTHER, CAST } from './cast.ts';
-import { arrangeCrowd, type Bystander, distance } from './layout.ts';
+import { arrangeCrowd, type Bystander, distance, PASSERS } from './layout.ts';
+import { LEAFLET_MOVES, LeafletChain } from './leafletChain.ts';
 import { Speaker, SPEAKER_MOVES } from './speaker.ts';
 
-const { rozmowcy: SPEAKERS } = scena2.ludzie;
+const { rozmowcy: SPEAKERS, kartki: LEAFLETS } = scena2.ludzie;
+/** Postacie w tłumie są ponumerowane w tej kolejności, a po nich idą wszyscy, którzy tylko stoją. */
+const BROTHER_AT = SPEAKERS.length;
+const PASSERS_AT = BROTHER_AT + 1;
+const STACK_AT = PASSERS_AT + PASSERS.length;
+const BYSTANDERS_AT = STACK_AT + 1;
 /** Do tych odległości od gracza postacie są szczegółowe i średnio szczegółowe. Dalej mają około stu trójkątów. */
 const DETAIL_M = { near: 3.6, middle: 8.5 } as const;
 const SHADE = { kind: 'contact', color: '#1c1438', strength: 0.55 } as const;
 
-/** Wszyscy ludzie pod bramą. Rozmówcy i brat reagują, a reszta tłumu czeka, rozmawia i patrzy na bramę. */
+/** Wszyscy ludzie pod bramą. Rozmówcy, brat i podający kartki reagują, a reszta tłumu czeka, rozmawia i patrzy na bramę. */
 export class GatePeople {
   readonly speakers: readonly Speaker[];
   readonly brother: Brother;
@@ -25,19 +33,33 @@ export class GatePeople {
   private readonly crowd: Crowd;
   private readonly moves: MoveLibrary;
   private readonly bystanders: readonly { person: number; look: Bystander; offset: number }[];
+  private readonly passers: readonly Performer[];
+  private readonly leaflets: LeafletChain;
   private clockS = 0;
 
   constructor() {
     const random = new SeededRandom(16);
-    const crowd = arrangeCrowd();
-    const brother = SPEAKERS.length;
-    const figures: Figure[] = [...SPEAKERS.map(({ id }) => CAST[id]), BROTHER, ...crowd.map((look) => dress(random, look))];
-    this.moves = new MoveLibrary([...SPEAKER_MOVES, ...BROTHER_MOVES, ...crowd.map(({ move }) => move)]);
+    const bystanders = arrangeCrowd();
+    const figures: Figure[] = [
+      ...SPEAKERS.map(({ id }) => CAST[id]),
+      BROTHER,
+      ...PASSERS.map(({ id }) => CAST[id]),
+      { pieces: ['kartki'], detail: 'near' },
+      ...bystanders.map((look) => dress(random, look)),
+    ];
+    this.moves = new MoveLibrary([
+      ...SPEAKER_MOVES,
+      ...BROTHER_MOVES,
+      ...LEAFLET_MOVES,
+      ...[...PASSERS, ...bystanders].map(({ move }) => move),
+    ]);
     this.crowd = new Crowd(figures, this.moves, { light: createDuskLight(), isPatterned: true, shadow: SHADE });
     this.speakers = SPEAKERS.map((speaker, person) => new Speaker(this.crowd, this.moves, person, speaker));
-    this.brother = new Brother(this.crowd, this.moves, brother);
-    this.bystanders = crowd.map((look, index) => {
-      const person = brother + 1 + index;
+    this.brother = new Brother(this.crowd, this.moves, BROTHER_AT);
+    this.passers = this.createPassers();
+    this.leaflets = this.createLeaflets();
+    this.bystanders = bystanders.map((look, index) => {
+      const person = BYSTANDERS_AT + index;
       this.crowd.place(person, look.x, 0, look.z, look.facing, random.between(0.94, 1.05));
       return { person, look, offset: random.between(0, 1) };
     });
@@ -53,7 +75,20 @@ export class GatePeople {
     return workers.reduce((middle, worker) => (Math.abs(worker.place[0]) < Math.abs(middle.place[0]) ? worker : middle));
   }
 
-  update(deltaS: number): void {
+  /** Stawia na miejscach ludzi z kartkami. Wywołaj, gdy obraz jest ciemny. */
+  bringLeaflets(): void {
+    this.passers.forEach((passer) => {
+      passer.isVisible = true;
+    });
+  }
+
+  /** Kartki zaczynają iść z rąk do rąk. */
+  passLeaflets(): void {
+    this.leaflets.start();
+  }
+
+  /** Zwraca miejsce, w którym kartki właśnie zmieniły właściciela. */
+  update(deltaS: number): Point3 | null {
     const { crowd, moves } = this;
     this.clockS += deltaS;
     for (const { person, look: { move }, offset } of this.bystanders) {
@@ -61,12 +96,32 @@ export class GatePeople {
     }
     this.speakers.forEach((speaker) => speaker.update(deltaS));
     this.brother.update(deltaS);
+    this.passers.forEach((passer) => passer.update(deltaS));
+    const passedAt = this.leaflets.update(deltaS);
     crowd.commit();
+    return passedAt;
   }
 
   dispose(): void {
     this.crowd.dispose();
     this.moves.texture.dispose();
+  }
+
+  private createPassers(): Performer[] {
+    return PASSERS.map(({ place: [x, z], move }, index) => {
+      const facing = z < SPACE.brama.z_m ? 0 : Math.PI;
+      const passer = new Performer(this.crowd, this.moves, PASSERS_AT + index, { x, z, facing }, move, index * 0.3);
+      passer.isVisible = false;
+      return passer;
+    });
+  }
+
+  private createLeaflets(): LeafletChain {
+    const performers = new Map([
+      ...SPEAKERS.map(({ id }, index) => [id, this.speakers[index].performer] as const),
+      ...PASSERS.map(({ id }, index) => [id, this.passers[index]] as const),
+    ]);
+    return new LeafletChain(this.crowd, LEAFLETS.lancuch.map(({ id }) => performers.get(id)!), STACK_AT);
   }
 }
 
