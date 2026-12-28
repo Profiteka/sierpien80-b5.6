@@ -1,19 +1,17 @@
 import {
-  type BufferGeometry,
+  BufferGeometry,
   type CanvasTexture,
   Color,
+  DoubleSide,
   Float32BufferAttribute,
   Fog,
   Group,
   Mesh,
   MeshBasicMaterial,
-  PlaneGeometry,
   Vector3,
-  Vector4,
 } from '@iwsdk/core';
-import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import scena2 from '../../../content/scena2.json' with { type: 'json' };
-import { createGlowTexture } from '../../ui/glow.ts';
+import { radians } from '../../angles.ts';
 import { createSky } from '../../ui/sky.ts';
 import type { PeopleLight } from '../people/crowdMaterial.ts';
 
@@ -51,8 +49,9 @@ vec3 lightOn(vec3 place, vec3 normal) {
     uniforms: {
       uSky: ambient(AMBIENT.sky),
       uEarth: ambient(AMBIENT.earth),
-      uLamps: { value: LAMPS.map(({ x_m, y_m, z_m, zasieg_m }) => new Vector4(x_m, y_m, z_m, zasieg_m ** 2)) },
-      uLampColors: { value: LAMPS.map(({ kolor, moc }) => new Color(kolor).multiplyScalar(moc)) },
+      // Gotowe tablice liczb. Listę obiektów biblioteka przepisywałaby do nich od nowa w każdej klatce.
+      uLamps: { value: new Float32Array(LAMPS.flatMap(({ x_m, y_m, z_m, zasieg_m }) => [x_m, y_m, z_m, zasieg_m ** 2])) },
+      uLampColors: { value: new Float32Array(LAMPS.flatMap(({ kolor, moc }) => new Color(kolor).multiplyScalar(moc).toArray())) },
     },
   };
 }
@@ -107,10 +106,10 @@ export function createDuskSky(): Group {
   const sky = new Group();
   sky.add(
     createSky([
-      { height: 0, color: '#c8698a' },
-      { height: 0.05, color: '#96589a' },
-      { height: 0.13, color: '#584a9c' },
-      { height: 0.32, color: '#2b3a88' },
+      { height: 0, color: '#dd7088' },
+      { height: 0.06, color: '#ab5c9a' },
+      { height: 0.16, color: '#664f9f' },
+      { height: 0.36, color: '#2f3d8e' },
       { height: 1, color: '#151f55' },
     ]),
     createClouds(),
@@ -119,30 +118,58 @@ export function createDuskSky(): Group {
 }
 
 const CLOUD_DISTANCE_M = 850;
-/** Smugi chmur: kąt od kierunku bramy, wysokość, szerokość i grubość w stopniach. */
+/** Chmury jak na R5: kąt od kierunku bramy, wysokość, szerokość i grubość w stopniach. */
 const CLOUDS = [
-  [-6, 21, 34, 2.4],
-  [24, 15, 40, 2.2],
-  [44, 24, 36, 2.8],
-  [-38, 17, 44, 2.6],
-  [-70, 25, 40, 3],
-  [96, 16, 60, 3],
-  [180, 20, 70, 3.4],
-  [-120, 15, 60, 2.8],
+  [-13, 17, 26, 3.2],
+  [17, 22, 30, 3.6],
+  [34, 12.5, 22, 2.2],
+  [-33, 24, 30, 3.8],
+  [-52, 13, 26, 2.6],
+  [58, 19, 34, 4],
+  [96, 14, 36, 3.4],
+  [140, 22, 40, 4.4],
+  [-96, 18, 40, 4.2],
+  [-150, 14, 38, 3.4],
+] as const;
+/** Kanciasty płat chmury: połowy szerokości i grubości, od lewego końca górą i z powrotem dołem. */
+const CLOUD_OUTLINE = [
+  [-1, -0.1], [-0.52, 0.42], [-0.16, 0.6], [0.2, 1], [0.58, 0.5],
+  [1, 0.12], [0.44, -0.5], [-0.08, -0.72], [-0.55, -0.42],
+] as const;
+/** Każda chmura to dwa płaty: szeroki i mniejszy, jaśniejszy, przesunięty w górę. */
+const CLOUD_LAYERS = [
+  { color: '#8a5c9e', size: 1, up: 0 },
+  { color: '#a869a6', size: 0.56, up: 0.55 },
 ] as const;
 
 function createClouds(): Mesh {
-  const perDegreeM = (CLOUD_DISTANCE_M * Math.PI) / 180;
-  const planes = CLOUDS.map(([angle, height, width, thickness]) => {
-    const yaw = (-angle * Math.PI) / 180;
-    const place = new Vector3(-Math.sin(yaw), Math.tan((height * Math.PI) / 180), -Math.cos(yaw)).multiplyScalar(CLOUD_DISTANCE_M);
-    return new PlaneGeometry(width * perDegreeM, thickness * perDegreeM).rotateY(yaw).translate(...place.toArray());
+  const [positions, colors]: [number[], number[]] = [[], []];
+  CLOUDS.forEach(([angle, height, width, thickness], index) => {
+    const isMirrored = index % 2 === 1;
+    const at = (x: number, y: number) => {
+      const [yaw, pitch] = [radians(-(angle + (isMirrored ? -x : x) * width * 0.5)), radians(height + y * thickness * 0.5)];
+      const aheadM = CLOUD_DISTANCE_M * Math.cos(pitch);
+      return new Vector3(-Math.sin(yaw) * aheadM, CLOUD_DISTANCE_M * Math.sin(pitch), -Math.cos(yaw) * aheadM);
+    };
+    for (const { color, size, up } of CLOUD_LAYERS) {
+      const tint = new Color(color).toArray();
+      const outline = CLOUD_OUTLINE.map(([x, y]) => at(x * size, y * size + up));
+      for (let i = 1; i + 1 < outline.length; i++) {
+        positions.push(...[outline[0], outline[i], outline[i + 1]].flatMap((corner) => corner.toArray()));
+        colors.push(...tint, ...tint, ...tint);
+      }
+    }
   });
+  const shape = new BufferGeometry();
+  shape.setAttribute('position', new Float32BufferAttribute(positions, 3));
+  shape.setAttribute('color', new Float32BufferAttribute(colors, 3));
   const clouds = new Mesh(
-    mergeGeometries(planes),
+    shape,
     new MeshBasicMaterial({
-      map: createGlowTexture('178, 104, 172', [0.42, 0.34, 0.18, 0.05, 0]),
+      vertexColors: true,
       transparent: true,
+      opacity: 0.5,
+      side: DoubleSide,
       depthWrite: false,
       fog: false,
       toneMapped: false,

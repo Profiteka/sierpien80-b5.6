@@ -21,6 +21,7 @@ export function createSquare(): Mesh {
   brush.fillRect(AREA.x[0], AREA.z[0], WIDTH_M, LENGTH_M);
   paintSlabs(brush);
   paintWear(brush);
+  paintYardLight(brush);
   map.shade(barShadows(), fadingShadow(brush), 0.022);
   map.shade(wallFeet(), 'rgba(48, 38, 78, 0.65)', 0.22);
   return map.build(createLitMaterial, CELL_M);
@@ -63,11 +64,23 @@ function paintWear(brush: CanvasRenderingContext2D): void {
   }
 }
 
+/** Ciepłe światło lampy ze stoczni, które wpada przez kratę. Najjaśniej jest tuż przy bramie, jak na R5. */
+function paintYardLight(brush: CanvasRenderingContext2D): void {
+  const halfM = GATE.szerokosc_m / 2;
+  const light = brush.createLinearGradient(0, GATE.z_m - 3, 0, GATE.z_m + 4.6);
+  light.addColorStop(0, 'rgba(255, 196, 128, 0)');
+  light.addColorStop(0.38, 'rgba(255, 196, 128, 0.72)');
+  light.addColorStop(0.55, 'rgba(255, 190, 126, 0.42)');
+  light.addColorStop(1, 'rgba(255, 184, 122, 0)');
+  brush.fillStyle = light;
+  brush.fillRect(-halfM, GATE.z_m - 3, 2 * halfM, 7.6);
+}
+
 /** Cień prętów blednie z odległością od bramy, bo tam lampa ze stoczni świeci słabiej niż uliczne. */
 function fadingShadow(brush: CanvasRenderingContext2D): CanvasGradient {
   const fade = brush.createLinearGradient(0, GATE.z_m, 0, GATE.z_m + 4.6);
-  fade.addColorStop(0, 'rgba(46, 34, 78, 0.62)');
-  fade.addColorStop(0.45, 'rgba(46, 34, 78, 0.34)');
+  fade.addColorStop(0, 'rgba(46, 34, 78, 0.7)');
+  fade.addColorStop(0.45, 'rgba(46, 34, 78, 0.4)');
   fade.addColorStop(1, 'rgba(46, 34, 78, 0)');
   return fade;
 }

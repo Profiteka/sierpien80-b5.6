@@ -1,7 +1,7 @@
 import { SeededRandom } from '../../random.ts';
 import { addCrane } from '../crane/yard/cranes.ts';
-import { addScaffolding, addShip } from '../crane/yard/slipway.ts';
 import { COLORS } from './palette.ts';
+import { addShip } from './ship.ts';
 import type { Solids } from './structures.ts';
 
 /** Stocznia za bramą: hale z zapalonymi oknami, żurawie i statek w rusztowaniach, jak na R5 i R8. */
@@ -17,11 +17,8 @@ export function addShipyard(solids: Solids): void {
   addCrane(lit, [15, 0, -78], 62);
   addCrane(lit, [44, 0, -120], -40);
   addCrane(lit, [-6, 0, -150], 104);
-  // Dziób statku wystaje nad murem po lewej, za słupem z głośnikami.
-  lit.group([-29, 0, 1], 68, () => {
-    addShip(lit);
-    addScaffolding(lit);
-  });
+  const [x, z, yawDeg] = [-8.5, -34, 73];
+  lit.group([x, 0, z], yawDeg, () => bright.group([x, 0, z], yawDeg, () => addShip(solids)));
 }
 
 interface Hall {
@@ -75,13 +72,41 @@ function addWindowRow(bright: Solids['bright'], random: SeededRandom, { from, to
   }
 }
 
+interface Block {
+  x: number;
+  z: number;
+  width: number;
+  height: number;
+  depth: number;
+  /** Blok przy ulicy z boku placu stoi do niego dłuższą ścianą. */
+  isSide: boolean;
+}
+
+/** Rzędy balkonów co drugie okno, od strony placu. */
+function addBalconies(lit: Solids['lit'], { x, z, width, height, depth, isSide }: Block): void {
+  const half = (isSide ? depth : width) / 2;
+  for (let along = -half + 5.4; along < half - 3; along += 6.8) {
+    for (let y = 4.4; y < height - 1.5; y += 3) {
+      if (isSide) {
+        lit.box([1, 0.85, 2.6], [x - Math.sign(x) * (width / 2 + 0.5), y, z + along], COLORS.townLight);
+      } else {
+        lit.box([2.6, 0.85, 1], [x + along, y, z - depth / 2 - 0.5], COLORS.townLight);
+      }
+    }
+  }
+}
+
 /** Miasto za plecami gracza: bloki z zapalonymi oknami i drzewa. */
 export function addTown({ lit, bright }: Solids): void {
   const random = new SeededRandom(44);
   for (const [x, z, width, height] of [[-46, 52, 38, 13], [2, 66, 44, 16], [48, 54, 34, 12], [-78, 14, 16, 12], [80, 18, 18, 13]] as const) {
     const isSide = Math.abs(x) > 60;
     const depth = isSide ? 44 : 12;
-    lit.box([width, height, depth], [x, height / 2, z], COLORS.town);
+    lit
+      .box([width, height, depth], [x, height / 2, z], COLORS.town)
+      .box([width + 0.5, 0.45, depth + 0.5], [x, height + 0.1, z], COLORS.townLight)
+      .box([4, 1.9, 4], [x + (isSide ? 0 : width * 0.22), height + 1, z + (isSide ? 9 : 0)], COLORS.town);
+    addBalconies(lit, { x, z, width, height, depth, isSide });
     for (let y = 2.4; y < height - 1; y += 3) {
       const [from, to] = isSide ? [z - 20, z + 20] : [x - width / 2 + 2, x + width / 2 - 2];
       addWindowRow(bright, random, {

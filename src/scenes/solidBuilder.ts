@@ -88,6 +88,25 @@ export class SolidBuilder {
     return this.add(geometry, new Matrix4().makeTranslation(0, topM - thicknessM, 0), color);
   }
 
+  /** Pas płaskich ścianek między dwoma zamkniętymi obrysami o tej samej liczbie punktów, na przykład skos ramy. */
+  strip(outer: readonly Point3[], inner: readonly Point3[], color: string): this {
+    const vertices = outer.flatMap((corner, i) => {
+      const next = (i + 1) % outer.length;
+      return [corner, outer[next], inner[next], corner, inner[next], inner[i]].flat();
+    });
+    const geometry = new BufferGeometry();
+    geometry.setAttribute('position', new BufferAttribute(new Float32Array(vertices), 3));
+    geometry.computeVertexNormals();
+    return this.add(geometry, new Matrix4(), color);
+  }
+
+  /** Gotowy, kolorowy kształt, na przykład kwiat, który powtarza się w wielu miejscach. */
+  insert(shape: BufferGeometry, place: Point3, turn = new Quaternion(), size = 1): this {
+    const matrix = new Matrix4().compose(new Vector3(...place), turn, new Vector3().setScalar(size));
+    this.parts.push(shape.clone().applyMatrix4(matrix).applyMatrix4(this.frame));
+    return this;
+  }
+
   /**
    * Obrysy cieni, które bryły rzucają na ziemię, gdy światło biegnie w podanym kierunku: po jednym na bryłę.
    * Kierunek prosto w dół daje obrysy samych brył. Wywołaj przed złożeniem siatki.
