@@ -174,6 +174,7 @@ Student nie zgłosił uwag i potwierdził poprawki po K2: młoty, ludzi przy pra
 
 - W niskim oknie przeglądarki nie ma już pustego pasa między obrazami scen a przyciskiem.
 - Zniknął dopisek o wersji roboczej, bo obie sceny są całe.
+- Okienko z pomiarami (`?debug=1`) pokazuje w zwykłym oknie gogli wszystkie wiersze bez przewijania. Da się je zwinąć, gdy zasłania kafelek sceny.
 
 **Problemy znalezione i poprawione przed testem w goglach**
 

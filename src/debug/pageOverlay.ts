@@ -5,7 +5,7 @@ import './pageOverlay.css';
 const REFRESH_MS = 1000;
 const COPY_LABEL = 'Kopiuj raport';
 
-/** Nakładka diagnostyczna na ekranie startowym. Po wyjściu z VR pokazuje pomiary ostatniej sceny. */
+/** Nakładka diagnostyczna na ekranie startowym. Po wyjściu z VR pokazuje pomiary ostatniej sceny. Da się ją zwinąć. */
 export class PageOverlay {
   private monitor: Monitor | null = null;
   private loadedAfterS: number | null = null;
@@ -25,9 +25,12 @@ export class PageOverlay {
       copy.textContent = 'Skopiowano';
       setTimeout(() => (copy.textContent = COPY_LABEL), 2000);
     });
-    const box = document.createElement('aside');
+    const title = document.createElement('summary');
+    title.textContent = 'Pomiary';
+    const box = document.createElement('details');
     box.className = 'diagnostics';
-    box.append(this.report, copy);
+    box.open = true;
+    box.append(title, this.report, copy);
     document.body.append(box);
 
     const refresh = () => (this.report.textContent = this.text());
@@ -45,8 +48,9 @@ export class PageOverlay {
     return [
       `Kompilacja: ${__BUILD_ID__}`,
       `Ładowanie: ${this.loadedAfterS?.toLocaleString('pl-PL', { maximumFractionDigits: 1 }) ?? '–'} s`,
-      `VR w tej przeglądarce: ${this.vrSupported ? 'tak' : 'nie'}`,
-      ...(this.monitor ? [...this.monitor.lines(), ...this.monitor.details()] : []),
+      ...(this.monitor
+        ? [...this.monitor.lines(), ...this.monitor.details()]
+        : [`VR w tej przeglądarce: ${this.vrSupported ? 'tak' : 'nie'}`]),
       ...this.errors.latest.map(({ text, count }) => `Błąd ×${count}: ${text}`),
     ].join('\n');
   }

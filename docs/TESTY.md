@@ -133,14 +133,14 @@ Adres aplikacji z `README.md` z dopiskiem `?debug=1&scene=2`. Jedno przejście s
 
 | Nr | Co zrobić | Oczekiwany wynik | Wynik |
 | --- | --- | --- | --- |
-| 1 | Otwórz adres w przeglądarce gogli i odczytaj kod „Kompilacja” z ciemnego okienka | Kod jest taki sam jak w wiadomości. Zaznaczona jest scena 2 | |
+| 1 | Otwórz adres w przeglądarce gogli i odczytaj kod „Kompilacja” z okienka „Pomiary” | Kod jest taki sam jak w wiadomości. Zaznaczona jest scena 2 | |
 | 2 | Usiądź i naciśnij „Wejdź do VR”. Przez pierwsze pół minuty tylko się rozglądaj | Siedzisz w tłumie o zmierzchu. Brama ma kwiaty, wianek i żarówki, a nad jej lewym skrzydłem widać dziób statku. Nic nie wygląda sztucznie | |
 | 3 | Zapytaj jedną osobę z tłumu, a potem stoczniowca za kratą | Z krzesła widać dymki nad głowami. Obie osoby odpowiadają, potem obraz gaśnie i jesteś bliżej bramy | |
 | 4 | Posłuchaj megafonu, a potem lektora. Patrz na ludzi przy kracie | Widzisz, co robią z rękami i co sobie podają. Niczego nie da się przeczytać | |
 | 5 | Gdy jesteś tuż przy kracie, zbliż prawą dłoń do paczki i naciśnij spust | Paczka przechodzi do prawej dłoni | |
 | 6 | Gdy lektor powie „Podaj mu paczkę przez kratę”, wsuń prawą dłoń z paczką między pręty | Z krzesła da się dosięgnąć kraty. Brat bierze paczkę i dziękuje | |
 | 7 | Odczytaj pomiary pod planszą, potem naciśnij „Zakończ” | Średnio co najmniej 72 klatki na sekundę, najgorszy 1% lepszy niż 50,1, „Błędy: brak” | |
-| 8 | Na stronie odczytaj wiersze „Zgubione klatki” i „Praca procesora” | Oba wiersze mają liczby | |
+| 8 | Na stronie odczytaj z okienka „Pomiary” wiersze „Zgubione klatki” i „Praca procesora” | Oba wiersze mają liczby | |
 | 9 | Oceń samopoczucie od 0 do 10 | 0 albo 1 | |
 
 ## Uwagi z testów i poprawki

@@ -16,7 +16,7 @@ Stan: punkt kontrolny K4. Obie sceny są gotowe w całości, od pierwszej kwesti
 | --- | --- |
 | `?scene=1`, `?scene=2` | Zaznacza scenę na ekranie startowym |
 | `?skip=S1-3` | Zaczyna scenę od podanego etapu. Działa przy pierwszym wejściu do VR |
-| `?debug=1` | Pokazuje nakładkę diagnostyczną: klatki na sekundę, wywołania rysowania, trójkąty, etap i błędy. W VR to tabliczka po lewej stronie gracza, na stronie jest w rogu ekranu. Po wyjściu z VR strona podaje też liczbę zgubionych klatek i czas pracy procesora. Wynik całej sceny jest pod planszą końcową także bez tego parametru |
+| `?debug=1` | Pokazuje nakładkę diagnostyczną: klatki na sekundę, wywołania rysowania, trójkąty, etap i błędy. W VR to tabliczka po lewej stronie gracza, na stronie to okienko „Pomiary” w rogu ekranu, które można zwinąć. Po wyjściu z VR strona podaje też liczbę zgubionych klatek i czas pracy procesora. Wynik całej sceny jest pod planszą końcową także bez tego parametru |
 
 Parametry można łączyć, na przykład `?debug=1&skip=S1-2`.
 
