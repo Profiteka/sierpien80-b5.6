@@ -28,6 +28,8 @@ export class Pointer {
 
   private readonly world: World;
   private readonly places: readonly Point2[];
+  private readonly rays: Record<Hand, Ray> = { left: new Ray(), right: new Ray() };
+  private readonly turn = new Quaternion();
   private readonly beams: Record<Hand, Beam> = { left: new Beam(), right: new Beam() };
   private readonly targets: Record<Hand, number | null> = { left: null, right: null };
 
@@ -72,9 +74,11 @@ export class Pointer {
   }
 
   private rayOf(hand: Hand): Ray {
+    const ray = this.rays[hand];
     const space = this.world.player.raySpaces[hand];
-    const direction = new Vector3(0, 0, -1).applyQuaternion(space.getWorldQuaternion(new Quaternion()));
-    return new Ray(space.getWorldPosition(new Vector3()), direction);
+    space.getWorldPosition(ray.origin);
+    ray.direction.set(0, 0, -1).applyQuaternion(space.getWorldQuaternion(this.turn));
+    return ray;
   }
 }
 
@@ -89,6 +93,7 @@ class Beam {
     new SphereGeometry(0.02, 12, 8),
     new MeshBasicMaterial({ color: HINT_COLOR, fog: false, toneMapped: false }),
   );
+  private readonly end = new Vector3();
 
   constructor() {
     this.object.add(this.line, this.tip);
@@ -96,10 +101,10 @@ class Beam {
 
   /** Promień przeskakuje na osobę, w którą celuje, nawet gdy dłoń trochę chybia. */
   reach(ray: Ray, aim: Aim | null): void {
-    const end = aim?.point ?? ray.at(IDLE_REACH_M, new Vector3());
+    const end = aim ? this.end.copy(aim.point) : ray.at(IDLE_REACH_M, this.end);
     const lengthM = end.distanceTo(ray.origin);
     this.object.position.copy(ray.origin);
-    this.object.quaternion.setFromUnitVectors(ALONG, end.clone().sub(ray.origin).normalize());
+    this.object.quaternion.setFromUnitVectors(ALONG, end.sub(ray.origin).normalize());
     this.line.scale.y = lengthM;
     this.line.material.color.set(aim ? HINT_COLOR : INK);
     this.tip.position.y = lengthM;

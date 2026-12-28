@@ -3,7 +3,6 @@ import {
   BufferGeometry,
   DataTexture,
   FloatType,
-  Group,
   InstancedBufferAttribute,
   InstancedBufferGeometry,
   type Material,
@@ -12,6 +11,7 @@ import {
   SRGBColorSpace,
 } from 'three';
 import type { Point3 } from '../solidBuilder.ts';
+import { StillGroup } from '../stillGroup.ts';
 import {
   createContactShadeMaterial,
   createPersonMaterial,
@@ -54,7 +54,8 @@ export interface CrowdOptions extends PersonMaterialOptions {
  * kto gdzie stoi i jaki ruch wykonuje, a pozy wylicza karta graficzna.
  */
 export class Crowd {
-  readonly object = new Group();
+  /** Same bryły nie ruszają się z miejsca. Ludzi ustawia i porusza karta graficzna. */
+  readonly object = new StillGroup();
 
   private readonly state: Float32Array;
   private readonly people: DataTexture;

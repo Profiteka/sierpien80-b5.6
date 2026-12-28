@@ -99,6 +99,7 @@ export class VrApp {
     });
     world.visibilityState.subscribe((state) => this.onVisibilityChange(state));
     world.onXRFrame((_frame, deltaS) => this.onFrame(deltaS));
+    world.scene.onAfterRender = () => this.monitor.finish(performance.now());
   }
 
   /** Wywołuj w obsłudze kliknięcia: tego wymagają i wejście do VR, i dźwięk. */
@@ -175,6 +176,7 @@ export class VrApp {
   }
 
   private onFrame(deltaS: number): void {
+    const startedAt = performance.now();
     // Otwarte menu gogli wstrzymuje scenę razem z dźwiękiem.
     if (this.world.visibilityState.peek() !== VisibilityState.Visible) {
       this.monitor.skip();
@@ -186,7 +188,7 @@ export class VrApp {
     if (stage === null) {
       this.monitor.skip();
     } else {
-      this.monitor.sample(performance.now(), stage);
+      this.monitor.sample(startedAt, stage);
       this.guardFrameRate(deltaS);
     }
     this.debugPanel?.update(deltaS);

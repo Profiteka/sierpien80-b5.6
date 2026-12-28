@@ -46,7 +46,7 @@ export class PageOverlay {
       `Kompilacja: ${__BUILD_ID__}`,
       `Ładowanie: ${this.loadedAfterS?.toLocaleString('pl-PL', { maximumFractionDigits: 1 }) ?? '–'} s`,
       `VR w tej przeglądarce: ${this.vrSupported ? 'tak' : 'nie'}`,
-      ...(this.monitor?.lines() ?? []),
+      ...(this.monitor ? [...this.monitor.lines(), ...this.monitor.details()] : []),
       ...this.errors.latest.map(({ text, count }) => `Błąd ×${count}: ${text}`),
     ].join('\n');
   }

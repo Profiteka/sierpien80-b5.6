@@ -3,7 +3,6 @@ import {
   type BufferGeometry,
   Color,
   Float32BufferAttribute,
-  Group,
   Mesh,
   MeshBasicMaterial,
   type Object3D,
@@ -14,6 +13,7 @@ import { canvasTexture, createCanvas } from '../../ui/canvas.ts';
 import { createGlowTexture } from '../../ui/glow.ts';
 import { SeededRandom } from '../../random.ts';
 import { type Point3, SolidBuilder } from '../solidBuilder.ts';
+import { StillGroup } from '../stillGroup.ts';
 import { addDecorations } from './decorations.ts';
 import { createDuskSky, createLitMaterial, subdivide } from './dusk.ts';
 import { SPACE } from './gateSpace.ts';
@@ -26,7 +26,7 @@ import { addBushes, addGate, addLoudspeakers, addPassOffice, addStreetLamps, add
 const NEAR_EDGE_M = 0.8;
 
 /** Wszystko, co pod bramą stoi nieruchomo. Każda grupa brył to jedno wywołanie rysowania. */
-export function createSurroundings(): Group {
+export function createSurroundings(): StillGroup {
   const near: Solids = { lit: new SolidBuilder(), bright: new SolidBuilder() };
   const far: Solids = { lit: new SolidBuilder(), bright: near.bright };
   addGate(near);
@@ -39,7 +39,7 @@ export function createSurroundings(): Group {
   addShipyard(far);
   addTown(far);
 
-  const root = new Group();
+  const root = new StillGroup();
   root.add(
     createDuskSky(),
     createOuterGround(),

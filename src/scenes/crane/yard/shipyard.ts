@@ -1,5 +1,6 @@
-import { type BufferGeometry, Group } from '@iwsdk/core';
+import type { BufferGeometry } from '@iwsdk/core';
 import { SolidBuilder } from '../../solidBuilder.ts';
+import { StillGroup } from '../../stillGroup.ts';
 import { addBuildings } from './buildings.ts';
 import { addCranes } from './cranes.ts';
 import { createDawn } from './dawn.ts';
@@ -17,7 +18,7 @@ const GRIME = { heightM: 7, darkest: 0.7 } as const;
  * Otoczenie żurawia z prostych brył. Punkt zero to oś żurawia na ziemi, −Z prowadzi do bramy.
  * Układ jest poglądowy, pozycje są w `content/scena1.json`.
  */
-export function createShipyard(): Group {
+export function createShipyard(): StillGroup {
   const standing = new SolidBuilder();
   addBuildings(standing);
   addSlipway(standing);
@@ -29,7 +30,7 @@ export function createShipyard(): Group {
   const buildings = standing.build();
   darkenNearGround(buildings.geometry);
 
-  const yard = new Group();
+  const yard = new StillGroup();
   yard.add(...ground, createOuterGround(), createWater(), createGlitter(), buildings, ...createDawn());
   return yard;
 }

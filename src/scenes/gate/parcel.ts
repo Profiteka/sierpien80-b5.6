@@ -22,6 +22,9 @@ const GLOW = { plain: 1, reachable: 1.6 } as const;
 
 const UP = new Vector3(0, 1, 0);
 
+/** Obiekty do obliczeń, wspólne dla wszystkich klatek. */
+const scratch = { grip: new Vector3(), pull: new Vector3(), string: new Vector3(), ahead: new Vector3(), turn: new Quaternion() };
+
 /** Paczka z jedzeniem, którą gracz trzyma za sznurek. Lekko się buja i nie da się jej zgubić. */
 export class Parcel {
   readonly object: Mesh;
@@ -90,18 +93,19 @@ export class Parcel {
   private hang(deltaS: number): void {
     const { place, speed, object } = this;
     const grip = this.gripOf(this.heldBy);
-    const rest = grip.clone().addScaledVector(UP, -HANGS_M);
-    if (place.distanceTo(rest) > JUMP_M) {
-      place.copy(rest);
+    const pull = scratch.pull.copy(grip).addScaledVector(UP, -HANGS_M).sub(place);
+    if (pull.length() > JUMP_M) {
+      place.add(pull);
+      pull.set(0, 0, 0);
       speed.set(0, 0, 0);
       this.yaw = this.yawOf(this.heldBy);
     }
-    speed.addScaledVector(rest.sub(place), SWING.pull * deltaS).multiplyScalar(Math.exp(-SWING.calm * deltaS));
+    speed.addScaledVector(pull, SWING.pull * deltaS).multiplyScalar(Math.exp(-SWING.calm * deltaS));
     place.addScaledVector(speed, deltaS);
-    const string = place.clone().sub(grip).setLength(HANGS_M);
+    const string = scratch.string.copy(place).sub(grip).setLength(HANGS_M);
     place.copy(grip).add(string);
     this.yaw += shorterWay(this.yawOf(this.heldBy) - this.yaw) * Math.min(1, deltaS * SWING.turn);
-    object.quaternion.setFromUnitVectors(UP, string.normalize().negate()).multiply(new Quaternion().setFromAxisAngle(UP, this.yaw));
+    object.quaternion.setFromUnitVectors(UP, string.normalize().negate()).multiply(scratch.turn.setFromAxisAngle(UP, this.yaw));
   }
 
   private fly(flight: NonNullable<typeof this.flight>, deltaS: number): void {
@@ -112,12 +116,12 @@ export class Parcel {
   }
 
   private gripOf(hand: Hand): Vector3 {
-    return this.world.player.gripSpaces[hand].getWorldPosition(new Vector3());
+    return this.world.player.gripSpaces[hand].getWorldPosition(scratch.grip);
   }
 
   private yawOf(hand: Hand): number {
-    const turn = this.world.player.gripSpaces[hand].getWorldQuaternion(new Quaternion());
-    const ahead = new Vector3(0, 0, -1).applyQuaternion(turn);
+    const turn = this.world.player.gripSpaces[hand].getWorldQuaternion(scratch.turn);
+    const ahead = scratch.ahead.set(0, 0, -1).applyQuaternion(turn);
     return Math.atan2(-ahead.x, -ahead.z);
   }
 }

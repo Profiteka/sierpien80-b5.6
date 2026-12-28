@@ -1,6 +1,7 @@
 import type { WebGLRenderer } from '@iwsdk/core';
 import type { ErrorLog } from './errorLog.ts';
 import { FrameStats, type FrameSummary } from './frameStats.ts';
+import { LostFrames } from './lostFrames.ts';
 
 const NO_STAGE = '–';
 
@@ -12,7 +13,10 @@ export class Monitor {
   private readonly renderer: WebGLRenderer;
   private readonly errors: ErrorLog;
   private readonly frames = new FrameStats();
+  private lost = new LostFrames();
   private lastFrameAt: number | null = null;
+  /** Czas pracy procesora w ostatniej klatce. */
+  private workMs = 0;
   private stageName = NO_STAGE;
   private drawCalls = { now: 0, max: 0 };
   private triangles = { now: 0, max: 0 };
@@ -25,22 +29,38 @@ export class Monitor {
   /** Zaczyna pomiar nowej sceny. */
   reset(): void {
     this.frames.reset();
+    this.lost = new LostFrames();
     this.lastFrameAt = null;
     this.stageName = NO_STAGE;
     this.drawCalls = { now: 0, max: 0 };
     this.triangles = { now: 0, max: 0 };
   }
 
-  /** Dodaje klatkę. Liczniki rysowania dotyczą klatki poprzedniej, bo bieżąca jeszcze nie powstała. */
+  /**
+   * Dodaje klatkę. Czas i liczniki rysowania dotyczą klatki poprzedniej, bo bieżąca jeszcze nie powstała. Dlatego
+   * pierwsze wywołanie tylko zaczyna pomiar: przed nim scena była rysowana w całości za zasłoniętym obrazem.
+   */
   sample(nowMs: number, stageName: string): void {
     this.stageName = stageName;
     if (this.lastFrameAt !== null) {
-      this.frames.add(nowMs - this.lastFrameAt);
+      this.addFrame(nowMs - this.lastFrameAt);
     }
     this.lastFrameAt = nowMs;
+  }
+
+  private addFrame(frameMs: number): void {
+    this.frames.add(frameMs);
+    if (this.frameRateHz !== null) {
+      this.lost.add(frameMs, this.workMs, 1000 / this.frameRateHz, this.stageName);
+    }
     const { calls, triangles } = this.renderer.info.render;
     this.drawCalls = { now: calls, max: Math.max(this.drawCalls.max, calls) };
     this.triangles = { now: triangles, max: Math.max(this.triangles.max, triangles) };
+  }
+
+  /** Wywołaj, gdy klatka jest już narysowana. Praca procesora trwa od `sample` do tej chwili. */
+  finish(nowMs: number): void {
+    this.workMs = this.lastFrameAt === null ? 0 : nowMs - this.lastFrameAt;
   }
 
   /** Przerwa w pomiarze: czas do następnej klatki się nie liczy. */
@@ -72,6 +92,14 @@ export class Monitor {
       `Odświeżanie: ${this.frameRateHz ?? '–'} Hz`,
       `Błędy: ${error ? `${error.text} (×${error.count})` : 'brak'}`,
     ];
+  }
+
+  /** Szczegóły dla ekranu startowego. Pomagają znaleźć przyczynę spadków płynności. */
+  details(): string[] {
+    const { perStage, total, workMs } = this.lost;
+    const stages = [...perStage].map(([stage, lost]) => `${stage}: ${lost}`).join(', ');
+    const [inTime, late] = [workMs.inTime, workMs.late].map((ms) => (ms === null ? '–' : `${format(ms, 1)} ms`));
+    return [`Zgubione klatki: ${total}${stages && ` (${stages})`}`, `Praca procesora: ${inTime}, przed zgubioną klatką: ${late}`];
   }
 }
 

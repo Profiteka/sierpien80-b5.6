@@ -15,6 +15,9 @@ const SCALE = { waiting: 1, aimed: 1.35, answered: 0.6 } as const;
 const URGENT = { scale: 1.3, swing: 0.16 } as const;
 const GROWTH_PER_S = 9;
 
+/** Obiekty do obliczeń, wspólne dla wszystkich klatek. */
+const scratch = { matrix: new Matrix4(), size: new Vector3() };
+
 /** Żółte dymki nad ludźmi, których można zapytać. */
 export class SpeakerMarks {
   readonly object: InstancedMesh;
@@ -64,7 +67,7 @@ export class SpeakerMarks {
       const wanted = isOpen ? this.sizeOf(speaker, isAimedAt(person), isUrgent(speaker)) : 0;
       this.scales[person] += (wanted - this.scales[person]) * Math.min(1, deltaS * GROWTH_PER_S);
       const { at, turn } = this.places[person];
-      this.object.setMatrixAt(person, new Matrix4().compose(at, turn, new Vector3().setScalar(this.scales[person])));
+      this.object.setMatrixAt(person, scratch.matrix.compose(at, turn, scratch.size.setScalar(this.scales[person])));
     });
     this.object.instanceMatrix.needsUpdate = true;
     this.object.visible = this.scales.some((scale) => scale > 0.01);
