@@ -83,7 +83,6 @@ h1 {
 .scenes {
   display: flex;
   min-width: 0;
-  min-height: 440px;
   margin: 0;
   padding: 0;
   border: 0;
@@ -95,6 +94,7 @@ h1 {
   flex: 1 1 0;
   align-items: flex-end;
   min-width: 0;
+  min-height: 440px;
   overflow: hidden;
   cursor: pointer;
   transition: flex-grow 0.4s ease;
@@ -261,7 +261,10 @@ h1 {
 @media (max-width: 860px) {
   .scenes {
     flex-direction: column;
-    min-height: 720px;
+  }
+
+  .scene {
+    min-height: 360px;
   }
 
   .scene:first-of-type {

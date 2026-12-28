@@ -39,7 +39,7 @@ export class StartPage {
           'section',
           'hints',
           create('h2', '', texts.sterowanie_tytul),
-          create('ol', '', ...texts.sterowanie.map((text) => create('li', '', text))),
+          create('ol', '', ...texts.sterowanie.map((text) => create('li', '', create('span', '', ...keepTogether(text))))),
         ),
       ),
     );
@@ -48,12 +48,12 @@ export class StartPage {
 
   showProgress(share: number): void {
     const percent = Math.round(share * 100);
-    this.show(fill(texts.przycisk.ladowanie, { procent: percent }), texts.komunikaty.wersja_robocza, false);
+    this.show(fill(texts.przycisk.ladowanie, { procent: percent }), '', false);
     this.button.style.setProperty('--progress', `${percent}%`);
   }
 
   showReady(): void {
-    this.show(texts.przycisk.gotowe, texts.komunikaty.wersja_robocza, true);
+    this.show(texts.przycisk.gotowe, '', true);
   }
 
   showRefused(): void {
@@ -72,7 +72,7 @@ export class StartPage {
     this.button.textContent = label;
     this.button.disabled = !enabled;
     this.button.style.removeProperty('--progress');
-    this.message.textContent = message;
+    this.message.replaceChildren(...keepTogether(message));
   }
 
   private createSceneChoice(): HTMLElement {
