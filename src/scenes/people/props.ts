@@ -2,7 +2,7 @@ import type { AddPart, FigureBuilder, Ring, SurfaceOptions } from './figureBuild
 
 /**
  * Narzędzia i rzeczy noszone. Kość `prop` trzyma je w punkcie zero, a trzonek biegnie wzdłuż osi Y.
- * To, co zwisa z dłoni, jest przywiązane do przedramienia.
+ * To, co zwisa z dłoni, jest do niej przywiązane.
  */
 const WOOD = '#a5794f';
 const IRON = '#565d63';
@@ -34,21 +34,21 @@ const CHISEL: AddPart = (figure) => tube(figure, 0.86, 0.62, 0.012, { bones: 'fo
 /** Siatka na zakupy: w środku widać zawiniątko i bochenek. */
 const NET_BAG: AddPart = (figure) => {
   const [x, z] = [-0.205, 0.02];
-  tube(figure, 0.8, 0.66, 0.006, { bones: 'forearmR', tint: '#c9b48c' }, x, z);
+  tube(figure, 0.8, 0.66, 0.006, { bones: 'handR', tint: '#c9b48c' }, x, z);
   const at = (y: number, radius: number): Ring => ({ y, rx: radius * 0.72, rz: radius, x, z });
   figure.surface([at(0.68, 0.012), at(0.61, 0.07), at(0.52, 0.12), at(0.43, 0.115), at(0.385, 0.05), at(0.38, 0)], {
     sides: figure.detail.limb + 1,
     dye: 'own',
     tint: '#b9a074',
-    bones: 'forearmR',
+    bones: 'handR',
   });
 };
 
 const HANDBAG: AddPart = (figure) => {
   figure
-    .box([0.075, 0.2, 0.28], [-0.205, 0.55, 0.02], { dye: 'accent', bones: 'forearmR' })
-    .box([0.012, 0.14, 0.012], [-0.205, 0.71, 0.1], { dye: 'accent', bones: 'forearmR' })
-    .box([0.012, 0.14, 0.012], [-0.205, 0.71, -0.06], { dye: 'accent', bones: 'forearmR' });
+    .box([0.075, 0.2, 0.28], [-0.205, 0.55, 0.02], { dye: 'accent', bones: 'handR' })
+    .box([0.012, 0.14, 0.012], [-0.205, 0.71, 0.1], { dye: 'accent', bones: 'handR' })
+    .box([0.012, 0.14, 0.012], [-0.205, 0.71, -0.06], { dye: 'accent', bones: 'handR' });
 };
 
 const BOUQUET: AddPart = (figure) => {

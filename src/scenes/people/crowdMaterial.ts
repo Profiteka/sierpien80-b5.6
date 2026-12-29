@@ -22,9 +22,14 @@ export const DYES_PER_PERSON = DYES.length * 2;
 /** Wzory tkanin. Numer to miejsce na liście. */
 export const PATTERNS = ['gladki', 'krata', 'paski', 'kwiaty'] as const;
 export type Pattern = (typeof PATTERNS)[number];
+/** Szerokość powtarzalnego kawałka wzoru w metrach. */
+export const PATTERN_M = { krata: 0.058, paski: 0.034, kwiaty: 0.052 } as const satisfies Partial<Record<Pattern, number>>;
 
 /** Zmienne wspólne dla wszystkich brył jednego tłumu. */
-export type CrowdUniforms = Record<'uPeople' | 'uMoves' | 'uDyes', IUniform>;
+export type CrowdUniforms = Record<'uPeople' | 'uMoves' | 'uActors' | 'uDyes', IUniform>;
+
+/** Ruch o numerze ujemnym to poza aktora z podanego wiersza tekstury `uActors`. Liczy ją procesor. */
+export const actorMove = (row: number) => -1 - row;
 
 /** Światło padające na ludzi. Kod zawiera funkcję `vec3 lightOn(vec3 place, vec3 normal)`. */
 export interface PeopleLight {
@@ -38,6 +43,7 @@ attribute float person;
 attribute vec4 skin; // kość, druga kość, udział drugiej
 uniform sampler2D uPeople;
 uniform sampler2D uMoves;
+uniform sampler2D uActors;
 
 vec4 personPlace;  // x, y, z, zwrot
 vec4 personMotion; // ruch, ruch następny, udział następnego, wielkość
@@ -49,6 +55,10 @@ vec4 readPerson(int texel) {
 
 // Trzy wiersze macierzy kości. Część całkowita ruchu to jego numer, a ułamek to chwila pętli.
 mat3x4 boneAt(float move, float bone) {
+  if (move < 0.0) {
+    ivec2 texel = ivec2(int(bone) * 3, int(-move) - 1);
+    return mat3x4(texelFetch(uActors, texel, 0), texelFetch(uActors, texel + ivec2(1, 0), 0), texelFetch(uActors, texel + ivec2(2, 0), 0));
+  }
   float rowSize = 1.0 / float(textureSize(uMoves, 0).y);
   vec2 at = vec2(fract(move) + ${(0.5 / FRAMES).toFixed(6)}, ((floor(move) * ${BONES.length}.0 + bone) * 3.0 + 0.5) * rowSize);
   return mat3x4(
@@ -107,7 +117,7 @@ float stripe(float at, float widthM) {
 }
 
 float flowers(vec2 at) {
-  vec2 cell = at / 0.052;
+  vec2 cell = at / ${PATTERN_M.kwiaty};
   vec2 corner = floor(cell);
   vec2 shift = fract(sin(vec2(dot(corner, vec2(12.99, 78.23)), dot(corner, vec2(39.35, 11.14)))) * 4375.85);
   float reach = length(fract(cell) - 0.32 - 0.36 * shift);
@@ -117,8 +127,8 @@ float flowers(vec2 at) {
 
 float patternShare() {
   if (vCloth.z < 0.5) return 0.0;
-  if (vCloth.z < 1.5) return 0.5 * (stripe(vCloth.x, 0.058) + stripe(vCloth.y, 0.058));
-  if (vCloth.z < 2.5) return stripe(vCloth.x, 0.034);
+  if (vCloth.z < 1.5) return 0.5 * (stripe(vCloth.x, ${PATTERN_M.krata}) + stripe(vCloth.y, ${PATTERN_M.krata}));
+  if (vCloth.z < 2.5) return stripe(vCloth.x, ${PATTERN_M.paski});
   return flowers(vCloth.xy);
 }
 #endif

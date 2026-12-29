@@ -3,9 +3,12 @@ import { AT_THE_GATE } from './gateMoves.ts';
 import { EVERYDAY, type Move } from './moves.ts';
 import { CARRYING, PUT_DOWN, SHIPYARD_WORK, SIGNALS } from './shipyardMoves.ts';
 import { BONES, FLOATS_PER_POSE, writePose } from './skeleton.ts';
+import { WALKS } from './walks.ts';
 
-export const MOVES = { ...EVERYDAY, ...SHIPYARD_WORK, ...CARRYING, ...PUT_DOWN, ...SIGNALS, ...AT_THE_GATE } as const;
+export const MOVES = { ...EVERYDAY, ...WALKS, ...SHIPYARD_WORK, ...CARRYING, ...PUT_DOWN, ...SIGNALS, ...AT_THE_GATE } as const;
 export type MoveName = keyof typeof MOVES;
+/** Ruchy, w których postać pokazuje rzecz trzymaną w dłoniach. */
+export const SHOWING_PROP: ReadonlySet<MoveName> = new Set((Object.keys(MOVES) as MoveName[]).filter((name) => MOVES[name].pose(0).propScale > 0));
 
 /** Na tyle póz dzielimy pętlę. Pozy pośrednie wylicza karta graficzna. */
 export const FRAMES = 64;

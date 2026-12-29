@@ -13,6 +13,7 @@ import {
 import type { Point3 } from '../solidBuilder.ts';
 import { StillGroup } from '../stillGroup.ts';
 import {
+  actorMove,
   createContactShadeMaterial,
   createPersonMaterial,
   createSunShadowMaterial,
@@ -27,6 +28,7 @@ import {
 import { type DETAILS, type Dye, DYES } from './figureBuilder.ts';
 import type { MoveLibrary } from './moveLibrary.ts';
 import { buildPiece, type PieceName } from './pieces.ts';
+import { BONES, FLOATS_PER_POSE } from './skeleton.ts';
 
 /** Tkanina wzorzysta: tło, kolor wzoru i jego rodzaj. */
 export type Fabric = readonly [color: string, second: string, pattern: Pattern];
@@ -47,11 +49,14 @@ export type CrowdShadow =
 
 export interface CrowdOptions extends PersonMaterialOptions {
   shadow?: CrowdShadow;
+  /** Osoby, których pozy potrafi liczyć procesor, bo reagują na gracza i na siebie. */
+  actors?: readonly number[];
 }
 
 /**
  * Tłum. Każda część stroju to jedno wywołanie rysowania dla wszystkich, którzy ją noszą. Scena podaje,
- * kto gdzie stoi i jaki ruch wykonuje, a pozy wylicza karta graficzna.
+ * kto gdzie stoi i jaki ruch wykonuje, a pozy odczytuje karta graficzna: z biblioteki ruchów albo,
+ * u aktorów, wprost z tego, co policzył procesor.
  */
 export class Crowd {
   /** Same bryły nie ruszają się z miejsca. Ludzi ustawia i porusza karta graficzna. */
@@ -60,6 +65,9 @@ export class Crowd {
   private readonly state: Float32Array;
   private readonly people: DataTexture;
   private readonly dyes: DataTexture;
+  private readonly actors: readonly number[];
+  private readonly poses: Float32Array;
+  private readonly poseTexture: DataTexture;
   private hasChanged = true;
 
   constructor(figures: readonly Figure[], moves: MoveLibrary, options: CrowdOptions) {
@@ -67,9 +75,16 @@ export class Crowd {
     this.state = new Float32Array(rows * PEOPLE_PER_ROW * TEXELS_PER_PERSON * 4);
     this.people = new DataTexture(this.state, PEOPLE_PER_ROW * TEXELS_PER_PERSON, rows, RGBAFormat, FloatType);
     this.dyes = dyeTexture(figures, rows);
+    this.actors = options.actors ?? [];
+    // Bez aktorów zostaje jeden pusty wiersz, bo program cieniujący zawsze dostaje tę teksturę.
+    const poseRows = Math.max(1, this.actors.length);
+    this.poses = new Float32Array(poseRows * FLOATS_PER_POSE);
+    this.poseTexture = new DataTexture(this.poses, BONES.length * 3, poseRows, RGBAFormat, FloatType);
+    this.poseTexture.needsUpdate = true;
     const shared: CrowdUniforms = {
       uPeople: { value: this.people },
       uMoves: { value: moves.texture },
+      uActors: { value: this.poseTexture },
       uDyes: { value: this.dyes },
     };
     const material = createPersonMaterial(shared, options);
@@ -103,6 +118,20 @@ export class Crowd {
     this.hasChanged = true;
   }
 
+  /**
+   * Pokazuje aktora w pozie zapisanej przez `writePose`. `next` i `share` prowadzą go z powrotem do ruchu
+   * z biblioteki, który nic już nie kosztuje procesora.
+   */
+  act(person: number, pose: Float32Array, next?: number, share = 0): void {
+    const row = this.actors.indexOf(person);
+    if (row < 0) {
+      throw new Error(`Osoba ${person} nie jest aktorem`);
+    }
+    this.poses.set(pose, row * FLOATS_PER_POSE);
+    this.poseTexture.needsUpdate = true;
+    this.move(person, actorMove(row), next, share);
+  }
+
   /** Prowadzi osobę od obecnego ruchu do następnego, bez zmiany miejsca. */
   blendTo(person: number, next: number, share: number): void {
     const at = this.offset(person) + 5;
@@ -134,8 +163,7 @@ export class Crowd {
 
   /** Tekstury nie należą do żadnego materiału, więc scena musi je zwolnić sama. */
   dispose(): void {
-    this.people.dispose();
-    this.dyes.dispose();
+    [this.people, this.dyes, this.poseTexture].forEach((texture) => texture.dispose());
   }
 
   private offset(person: number): number {

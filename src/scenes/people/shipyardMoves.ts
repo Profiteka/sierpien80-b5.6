@@ -1,12 +1,19 @@
+import { mix, mixPoint, smooth } from '../../curves.ts';
 import type { Point3 } from '../solidBuilder.ts';
-import { idle, mix, mixPoint, type Move, pose, smooth, STANCE_WIDE, sway, walk } from './moves.ts';
+import { idle, type Move, pose, STANCE_WIDE, sway } from './moves.ts';
+import { type Gait, STROLL } from './gait.ts';
 import { ANKLE_M, type Stance } from './skeleton.ts';
+import { walking } from './walks.ts';
+
+/** Dłonie trzymają się narzędzia, a ono pracuje w swoim miejscu, choć tułów się pochyla. */
+const WITH_TOOL = { handsWith: 'ground', gripL: 0.85, gripR: 0.85, propScale: 1 } as const satisfies Partial<Stance>;
 
 /** Klęk na prawym kolanie. */
 const KNEELING = {
   hips: [0, -0.46, -0.02],
   footL: [0.14, ANKLE_M, 0.3],
   footR: [-0.12, ANKLE_M + 0.03, -0.4],
+  footTurnR: { pitch: 105 },
   kneeR: [-0.1, -1, 1],
 } as const satisfies Partial<Stance>;
 
@@ -51,7 +58,7 @@ export const SHIPYARD_WORK = {
         elbowR: [-0.9, -0.5, 0.1],
         prop: end,
         propTurn: { pitch },
-        propScale: 1,
+        ...WITH_TOOL,
       });
     },
   },
@@ -74,7 +81,7 @@ export const SHIPYARD_WORK = {
         elbowR: [-0.9, 0.1, -0.6],
         prop: end,
         propTurn: { pitch: mix(HAMMER.struckDeg, HAMMER.topDeg, lift) },
-        propScale: 1,
+        ...WITH_TOOL,
       });
     },
   },
@@ -96,7 +103,7 @@ export const SHIPYARD_WORK = {
         elbowR: [-0.9, 0, -0.5],
         prop: end,
         propTurn: { pitch: mix(TAPPING.struckDeg, TAPPING.topDeg, lift) },
-        propScale: 1,
+        ...WITH_TOOL,
       });
     },
   },
@@ -119,7 +126,7 @@ export const SHIPYARD_WORK = {
         elbowR: [-1, -0.6, -0.2],
         prop: [-0.06 + seam, 0.8, 0.46],
         propTurn: { pitch: 112 },
-        propScale: 1,
+        ...WITH_TOOL,
       });
     },
   },
@@ -139,7 +146,7 @@ export const SHIPYARD_WORK = {
         elbowR: [-1, 0.2, -0.4],
         prop: [x, 0.8, 0.52],
         propTurn: { yaw: 25 },
-        propScale: 1,
+        ...WITH_TOOL,
       });
     },
   },
@@ -160,7 +167,7 @@ export const SHIPYARD_WORK = {
         elbowR: [-1, -0.1, -0.2],
         prop: end,
         propTurn: { pitch, yaw: 40 * x },
-        propScale: 1,
+        ...WITH_TOOL,
       });
     },
   },
@@ -177,7 +184,7 @@ export const SHIPYARD_WORK = {
         elbowR: [-0.8, -1, -0.3],
         prop: [0, 1.12, 0.38],
         propTurn: { pitch: 52 },
-        propScale: 1,
+        ...WITH_TOOL,
       }),
   },
   /** Pokazuje coś wyciągniętą ręką. */
@@ -199,50 +206,41 @@ export const SHIPYARD_WORK = {
 
 /** Rzeczy, które zostały na ziemi: długie leżą, a skrzynka stoi. */
 export const PUT_DOWN = {
-  odlozone: { loop: 1, pose: () => pose({ prop: [-0.15, 0.06, 0.32], propTurn: { pitch: 90, yaw: 24 }, propScale: 1 }) },
-  postawione: { loop: 1, pose: () => pose({ prop: [0, 0.05, 0.5], propScale: 1 }) },
+  odlozone: { loop: 1, pose: () => pose({ handsWith: 'ground', prop: [-0.15, 0.06, 0.32], propTurn: { pitch: 90, yaw: 24 }, propScale: 1 }) },
+  postawione: { loop: 1, pose: () => pose({ handsWith: 'ground', prop: [0, 0.05, 0.5], propScale: 1 }) },
 } as const satisfies Record<string, Move>;
+
+/** Pod ciężarem krok jest krótszy. */
+const LADEN: Gait = { ...STROLL, strideM: 1.32 };
 
 /** Chodzenie z ładunkiem. Klucze są wartościami pola „niesie” w `content/scena1.json`. */
 export const CARRYING = {
-  belka: {
-    loop: 1.36,
-    pose: (phase) =>
-      walk(phase, {
-        chestTurn: { pitch: 2, roll: 5 },
-        handR: [-0.19, 1.55, 0.26],
-        elbowR: [-0.6, -1, 0.4],
-        prop: BEAM_AT,
-        propTurn: { pitch: 90 },
-        propScale: 1,
-      }),
-  },
-  skrzynka: {
-    loop: 1.28,
-    pose: (phase) =>
-      walk(phase, {
-        chestTurn: { pitch: -5 },
-        handL: [0.22, 0.98, 0.32],
-        handR: [-0.22, 0.98, 0.32],
-        elbowL: [0.6, -1, -0.6],
-        elbowR: [-0.6, -1, -0.6],
-        prop: [0, 0.94, 0.4],
-        propScale: 1,
-      }),
-  },
-  wozek: {
-    loop: 1.36,
-    pose: (phase) =>
-      walk(phase, {
-        chestTurn: { pitch: 15 },
-        headTurn: { pitch: -10 },
-        handL: [0.24, 0.94, 0.46],
-        handR: [-0.24, 0.94, 0.46],
-        elbowL: [0.6, -1, -0.6],
-        elbowR: [-0.6, -1, -0.6],
-        propScale: 1,
-      }),
-  },
+  belka: walking(LADEN, {
+    chestTurn: { pitch: 2, roll: 5 },
+    handR: [-0.19, 1.55, 0.26],
+    elbowR: [-0.6, -1, 0.4],
+    prop: BEAM_AT,
+    propTurn: { pitch: 90 },
+    propScale: 1,
+  }),
+  skrzynka: walking(LADEN, {
+    chestTurn: { pitch: -5 },
+    handL: [0.22, 0.98, 0.32],
+    handR: [-0.22, 0.98, 0.32],
+    elbowL: [0.6, -1, -0.6],
+    elbowR: [-0.6, -1, -0.6],
+    prop: [0, 0.94, 0.4],
+    propScale: 1,
+  }),
+  wozek: walking(LADEN, {
+    chestTurn: { pitch: 15 },
+    headTurn: { pitch: -10 },
+    handL: [0.24, 0.94, 0.46],
+    handR: [-0.24, 0.94, 0.46],
+    elbowL: [0.6, -1, -0.6],
+    elbowR: [-0.6, -1, -0.6],
+    ...WITH_TOOL,
+  }),
 } as const satisfies Record<string, Move>;
 
 /** Sygnalista pokazuje ruch, o który prosi polecenie. Strony są stronami gracza, który patrzy na niego z przodu. */

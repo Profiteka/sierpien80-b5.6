@@ -60,10 +60,13 @@ export interface SurfaceOptions {
 
 /** Zgięcie w stawie: poniżej niego rządzi kość `lower`, a w pasie `halfM` obie po trochu. */
 export function bend(upper: Bone, lower: Bone, jointM: number, halfM: number): Skin {
-  return (_x, y) => {
-    const share = Math.min(1, Math.max(0, (jointM + halfM - y) / (2 * halfM)));
-    return [upper, lower, share * share * (3 - 2 * share)];
-  };
+  return (_x, y) => bendAt(upper, lower, jointM, halfM, y);
+}
+
+/** Kości w miejscu `y` nad i pod stawem, jak w `bend`. */
+export function bendAt(upper: Bone, lower: Bone, jointM: number, halfM: number, y: number): readonly [Bone, Bone, number] {
+  const share = Math.min(1, Math.max(0, (jointM + halfM - y) / (2 * halfM)));
+  return [upper, lower, share * share * (3 - 2 * share)];
 }
 
 /** Dodaje do postaci jedną część, na przykład rękawy albo czapkę. */
@@ -92,7 +95,8 @@ export class FigureBuilder {
     const used = rings.filter(({ fine }) => this.detail.fine || !fine);
     const { sides, square = 2, tuck = 1, lined = 0 } = options;
     const pointAt = (ring: Ring, side: number): Vector3 => {
-      const [from, to] = ring.arc ?? [0, 360];
+      // Szew pełnego obwodu wypada z tyłu, bo wzór tkaniny nie zawsze się na nim spotyka.
+      const [from, to] = ring.arc ?? [180, 540];
       const angle = ((from + ((to - from) * side) / sides) * Math.PI) / 180;
       const [sin, cos] = [Math.sin(angle), Math.cos(angle)];
       const reach = (Math.abs(sin) ** square + Math.abs(cos) ** square) ** (-1 / square);
@@ -177,7 +181,9 @@ export class FigureBuilder {
     const channels = (color.toArray() as number[]).map((value) => Math.round(255 * Math.sqrt(Math.min(1, value))));
     this.paints.push(...channels, DYES.indexOf(dye));
     const [first, second, share] = typeof bones === 'string' ? [bones, bones, 0] : bones(x, y, z);
-    this.skins.push(BONES.indexOf(first), BONES.indexOf(second), Math.round(share * 255), 0);
+    // Za stawem rządzi już tylko jedna kość, więc karta graficzna nie musi czytać drugiej.
+    const [main, other, part] = share === 1 ? [second, second, 0] : [first, second, share];
+    this.skins.push(BONES.indexOf(main), BONES.indexOf(other), Math.round(part * 255), 0);
     this.cloths.push(aroundM, y);
   }
 }
