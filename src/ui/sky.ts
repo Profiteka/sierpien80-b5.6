@@ -1,4 +1,4 @@
-import { BackSide, BufferAttribute, Color, Mesh, MeshBasicMaterial, SphereGeometry } from '@iwsdk/core';
+import { BackSide, BufferAttribute, Color, Mesh, MeshBasicMaterial, SphereGeometry } from 'three';
 
 /** Kolor nieba na danej wysokości: 0 to horyzont, 1 to zenit. */
 export interface SkyStop {

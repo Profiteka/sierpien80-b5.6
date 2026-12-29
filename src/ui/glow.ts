@@ -1,4 +1,4 @@
-import type { CanvasTexture } from '@iwsdk/core';
+import type { CanvasTexture } from 'three';
 import { canvasTexture, createCanvas } from './canvas.ts';
 
 const SIZE_PX = 256;

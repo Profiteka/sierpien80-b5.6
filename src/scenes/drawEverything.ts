@@ -1,4 +1,4 @@
-import type { Object3D } from '@iwsdk/core';
+import type { Object3D } from 'three';
 
 /**
  * Pierwsze rysowanie obiektu trwa długo, bo karta graficzna dostaje wtedy jego bryłę, tekstury i program

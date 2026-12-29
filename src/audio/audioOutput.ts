@@ -1,4 +1,4 @@
-import { type Object3D, Quaternion, Vector3 } from '@iwsdk/core';
+import { type Object3D, Quaternion, Vector3 } from 'three';
 import { createEcho } from './synthesis.ts';
 
 /** Głośność odgłosów, gdy ktoś mówi, i czas przejścia w obie strony. */

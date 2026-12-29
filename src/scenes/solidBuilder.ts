@@ -12,7 +12,7 @@ import {
   SphereGeometry,
   Vector2,
   Vector3,
-} from '@iwsdk/core';
+} from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { convexHull } from './convexHull.ts';
 
@@ -31,6 +31,10 @@ const UP = new Vector3(0, 1, 0);
 export class SolidBuilder {
   private readonly parts: BufferGeometry[] = [];
   private frame = new Matrix4();
+
+  get isEmpty(): boolean {
+    return this.parts.length === 0;
+  }
 
   /** Bryły dodane przez `add` dostają wspólne przesunięcie i obrót wokół pionu. */
   group(origin: Point3, yawDeg: number, add: (solid: this) => void): this {
@@ -90,10 +94,16 @@ export class SolidBuilder {
 
   /** Pas płaskich ścianek między dwoma zamkniętymi obrysami o tej samej liczbie punktów, na przykład skos ramy. */
   strip(outer: readonly Point3[], inner: readonly Point3[], color: string): this {
-    const vertices = outer.flatMap((corner, i) => {
+    outer.forEach((corner, i) => {
       const next = (i + 1) % outer.length;
-      return [corner, outer[next], inner[next], corner, inner[next], inner[i]].flat();
+      this.facet([corner, outer[next], inner[next], inner[i]], color);
     });
+    return this;
+  }
+
+  /** Płaska ścianka o podanych narożnikach. Widać ją od strony, z której idą przeciwnie do wskazówek zegara. */
+  facet(corners: readonly Point3[], color: string): this {
+    const vertices = corners.slice(2).flatMap((corner, i) => [corners[0], corners[i + 1], corner].flat());
     const geometry = new BufferGeometry();
     geometry.setAttribute('position', new BufferAttribute(new Float32Array(vertices), 3));
     geometry.computeVertexNormals();

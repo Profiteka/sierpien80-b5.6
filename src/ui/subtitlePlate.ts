@@ -1,4 +1,4 @@
-import type { Object3D } from '@iwsdk/core';
+import type { Object3D } from 'three';
 import { INK, INK_TASK, PLATE, type TextBlock, TextPanel, textStyle } from './textPanel.ts';
 
 /** Napisy na tę chwilę. */

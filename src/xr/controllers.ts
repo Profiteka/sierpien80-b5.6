@@ -1,13 +1,5 @@
-import {
-  AssetManager,
-  type Group,
-  type Object3D,
-  type PerspectiveCamera,
-  type Scene,
-  type VisualImplementation,
-  type World,
-  XRInputVisualAdapter,
-} from '@iwsdk/core';
+import { AssetManager, type VisualImplementation, type World, XRInputVisualAdapter } from '@iwsdk/core';
+import type { Group, Object3D, PerspectiveCamera, Scene } from 'three';
 
 const MODELS = {
   left: 'assets/models/kontroler-lewy.glb',

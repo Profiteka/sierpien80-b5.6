@@ -1,6 +1,6 @@
-import { Color, DoubleSide, Float32BufferAttribute, Group, Mesh, MeshBasicMaterial, RingGeometry } from '@iwsdk/core';
+import { Color, DoubleSide, Float32BufferAttribute, Group, Mesh, MeshBasicMaterial, RingGeometry } from 'three';
 import { HINT_COLOR } from '../config.ts';
-import { smooth } from './people/moves.ts';
+import { smooth } from '../curves.ts';
 import type { Point3 } from './solidBuilder.ts';
 
 export interface SoundSignOptions {

@@ -1,4 +1,5 @@
-import { type Entity, Group, Mesh, MeshBasicMaterial, RayInteractable, type World } from '@iwsdk/core';
+import { type Entity, RayInteractable, type World } from '@iwsdk/core';
+import { Group, Mesh, MeshBasicMaterial } from 'three';
 import { INK, roundedPlate, TextPanel, textStyle, textWidthM } from './textPanel.ts';
 import { pulsePressedHands } from '../xr/haptics.ts';
 

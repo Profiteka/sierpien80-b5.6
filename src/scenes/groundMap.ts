@@ -1,4 +1,4 @@
-import { type CanvasTexture, type Material, Mesh, MeshBasicMaterial, PlaneGeometry } from '@iwsdk/core';
+import { type CanvasTexture, type Material, Mesh, MeshBasicMaterial, PlaneGeometry } from 'three';
 import { canvasTexture, createCanvas } from '../ui/canvas.ts';
 import type { Point2 } from './solidBuilder.ts';
 

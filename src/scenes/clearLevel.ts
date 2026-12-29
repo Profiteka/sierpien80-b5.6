@@ -1,4 +1,4 @@
-import { InstancedMesh, Mesh, type MeshBasicMaterial, type MeshLambertMaterial, type Object3D } from '@iwsdk/core';
+import { InstancedMesh, Mesh, type MeshBasicMaterial, type MeshLambertMaterial, type Object3D } from 'three';
 
 /**
  * Usuwa obiekty sceny i zwalnia zajętą przez nie pamięć karty graficznej. Biblioteka robi to tylko

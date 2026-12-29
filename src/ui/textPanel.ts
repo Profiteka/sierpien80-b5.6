@@ -1,4 +1,4 @@
-import { type CanvasTexture, Mesh, MeshBasicMaterial, Shape, ShapeGeometry } from '@iwsdk/core';
+import { type CanvasTexture, Mesh, MeshBasicMaterial, Shape, ShapeGeometry } from 'three';
 import { canvasTexture, createCanvas } from './canvas.ts';
 import { FONT_DISPLAY, FONT_TEXT } from './fonts.ts';
 import { wrapText } from './textLayout.ts';

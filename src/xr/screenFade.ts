@@ -1,4 +1,4 @@
-import { BackSide, Mesh, MeshBasicMaterial, type Object3D, SphereGeometry } from '@iwsdk/core';
+import { BackSide, Mesh, MeshBasicMaterial, type Object3D, SphereGeometry } from 'three';
 
 /** Wygaszanie i rozjaśnianie obrazu. Czarna kula wokół głowy gracza, bez błysków. */
 export class ScreenFade {

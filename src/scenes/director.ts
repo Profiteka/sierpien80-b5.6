@@ -1,4 +1,5 @@
-import type { Object3D, World } from '@iwsdk/core';
+import type { World } from '@iwsdk/core';
+import type { Object3D } from 'three';
 import { BLINK_IN_S, BLINK_OUT_S, FADE_IN_S, FADE_OUT_S } from '../config.ts';
 import type { SceneNumber } from '../content/scenes.ts';
 import { placePlayer } from '../xr/playerStart.ts';

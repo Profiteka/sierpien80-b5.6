@@ -1,4 +1,4 @@
-import { CanvasTexture, LinearMipmapLinearFilter, SRGBColorSpace } from '@iwsdk/core';
+import { CanvasTexture, LinearMipmapLinearFilter, SRGBColorSpace } from 'three';
 
 export function createCanvas(width: number, height: number): CanvasRenderingContext2D {
   const canvas = document.createElement('canvas');
