@@ -192,3 +192,53 @@ Student nie zgłosił uwag i potwierdził poprawki po K2: młoty, ludzi przy pra
 **Dalej**
 
 Po teście K4: poprawki i K5, czyli wersja do oceny. Zostają decyzja o zasobach z generatorów, płynność, rozmiar, przejście całości przez osobę, która nie zna gogli, i dokumentacja razem z `PRZENOSZENIE.md`.
+
+## Cykl 6, 29 grudnia 2026 r., wynik K4 i punkt K5
+
+**Wynik K4**
+
+Punkt K4 jest zaliczony: cała scena 2 działa na goglach, także na siedząco. Z krzesła widać, kogo można zapytać, obie zapytane osoby odpowiadają, a paczkę da się przełożyć do prawej ręki i podać bratu. Plansza jest czytelna, „Zakończ” wraca na stronę. Obraz był płynny, a komunikatów błędów nie było. Czytanie, test i pisanie zajęły studentowi razem 25 minut. Wersja z testu to commit `d3f21b5a94cbcd45ac8137648f75b31fc5ca563a`, na nim powinien stanąć tag `k4`. Zakłada go student.
+
+Tagi `k0`, `k1`, `k2` i `k3` są już na GitHubie, każdy na właściwym commicie.
+
+Do poprawy były cztery rzeczy: sztywno podawane kartki, sztuczny marsz do bramy, sztuczny bieg brata i za krótka praca dźwigu. Poprawki są w `TESTY.md` (U-13 do U-16).
+
+Dwie odpowiedzi trzeba jeszcze potwierdzić w teście K5. Student wpisał „Samopoczucie: 10”. Przyjmujemy, że to bardzo dobre samopoczucie, a nie silne nudności, bo w K2 i K3 było 0 i student nie zgłosił żadnych dolegliwości. Nie wpisał też liczb z okienka „Pomiary”.
+
+**Zrobione w scenie 1**
+
+- Droga ładunku jest dłuższa, a żuraw pracuje wolniej. Praca dźwigniami trwa ok. 67 sekund zamiast 46.
+- Pochód: siedem odmian kroku, różny wzrost, pojedyncze osoby i grupki, które rozmawiają. Rusza od czoła, a każdy zaczyna iść dopiero wtedy, gdy ma miejsce. Stopy nie ślizgają się po ziemi.
+- Ludzie na placu omijają stosy blach i stanowiska.
+- Kabina jest bliższa obrazowi R2: zdrapana farba, śruby, uszczelki szyb i światło świtu, które wpada przez okna.
+
+**Zrobione w scenie 2**
+
+- Kartki: obie osoby przez chwilę trzymają plik razem i patrzą na siebie. Kto podał, zostawia sobie jedną kartkę i ją czyta. Ręce nie zastygają.
+- Brat idzie szybkim krokiem zamiast biec, macha tylko przez chwilę, łapie się kraty i sam wyciąga rękę po paczkę.
+- Rozmówcy odwracają się do gracza krokami, patrzą na niego i pokazują całą ręką.
+- Dłonie mają zginane palce, a głowy uszy i włosy.
+
+**Zrobione dla wersji do oceny**
+
+- `INSTRUKCJA.md`: przejście obu scen dla osoby, która nie zna gogli, i rady dla osoby, która pomaga.
+- `PRZENOSZENIE.md`: jak przenieść obie sceny do Unity lub Unreal. Bryły obu scen, ludzie i ruchy są w 34 plikach GLB.
+- Pomiary: z `?debug=strona` liczby są tylko na stronie, a w VR nie ma po nich śladu. Po jednym przejściu widać tam wynik obu scen. Bez tego dopisku aplikacja nie pokazuje żadnych pomiarów.
+- Rozmiar i ładowanie: cała aplikacja ma 18 MB przy limicie 80 MB, a na start pobiera się 4,4 MB.
+- Płynność: mimo nowych szczegółów rysowania jest prawie tyle samo co w K4. Ścian, których gracz nigdy nie zobaczy od przodu, aplikacja nie rysuje.
+
+**Problemy znalezione i poprawione przed testem w goglach**
+
+- Część robotników przechodziła przez stosy blach i stanowiska. Teraz je omijają i pilnują tego testy jednostkowe.
+- Gdy jedno zajęcie przerywało drugie, na przykład ktoś z kartką odwracał się do gracza, ręka przeskakiwała na nowe miejsce. Każda zmiana jest teraz płynna, także w połowie ruchu.
+- Rozstawienie przeszkód wydłużało start sceny 1. Trasy liczą się teraz szybciej.
+
+**Czego jeszcze nie wiemy**
+
+- Czy osoba, która pierwszy raz ma gogle, przejdzie obie sceny bez pomocy.
+- Ile klatek na sekundę dają obie sceny na goglach po tych zmianach i ile trwa ładowanie przez Wi-Fi.
+- Czy nowe ruchy ludzi wyglądają w goglach naturalnie.
+
+**Dalej**
+
+Po teście K5: poprawki błędów, które przeszkadzają w przejściu, i zamrożenie. Wersja do oceny dostaje tag `v-ocena`.

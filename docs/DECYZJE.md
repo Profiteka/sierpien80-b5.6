@@ -8,6 +8,8 @@ Decyzje techniczne i projektowe z uzasadnieniem. Na końcu są odpowiedzi studen
 
 To zestaw zalecany w `04_WYMAGANIA_TECHNICZNE.md`: `@iwsdk/core` 1.3.0, Three.js, TypeScript 5.9 i Vite 7. Projekt jest złożony ręcznie, bez generatora `npm create`. Generator dodaje przykładowe sceny, zasoby i pliki konfiguracyjne, których tu nie potrzebujemy.
 
+Klasy Three.js kod bierze wprost z pakietu `three`, a z `@iwsdk/core` tylko to, co należy do biblioteki: sesję VR, kontrolery i pętlę klatek. Bryły, ludzi i ruchy da się dzięki temu zbudować także poza przeglądarką. Korzystają z tego testy jednostkowe i zapis modeli do GLB (D-53).
+
 ### D-02. Wyłączone części biblioteki
 
 - **Lokomocja:** gracz się nie przemieszcza.
@@ -81,9 +83,12 @@ Gdyby nagrania brakowało, zostają same napisy w tempie 15 znaków na sekundę.
 
 Liczymy średnią i 1% najgorszych klatek, tylko wtedy, gdy scena działa. Ładowanie, wygaszanie i pauza nie wchodzą do wyniku.
 
-Wynik całej sceny i liczba błędów są pod planszą końcową w każdej wersji próbnej, bez żadnych dopisków w adresie. W teście K1 adres był otwarty bez `?debug=1` i pomiarów zabrakło. W wersji do oceny wiersze znikną po zmianie `IS_TEST_VERSION` w `src/config.ts`.
+Zwiedzający nie widzi żadnych liczb. Pomiary włącza dopisek w adresie:
 
-Z `?debug=1` te same liczby widać w trakcie sceny na tabliczce po lewej stronie gracza i na stronie po wyjściu. Tabliczka stoi w scenie, a nie na kontrolerze, bo w scenie 1 dłonie trzymają dźwignie.
+- `?debug=1` pokazuje je w VR, na tabliczce po lewej stronie gracza i pod planszą końcową, oraz w okienku „Pomiary” na ekranie startowym. Tabliczka stoi w scenie, a nie na kontrolerze, bo w scenie 1 dłonie trzymają dźwignie.
+- `?debug=strona` pokazuje je tylko w okienku na ekranie startowym. W VR wszystko wygląda tak jak u zwiedzającego, więc można zmierzyć przejście osoby, która nie zna gogli i nie wie, co znaczą te liczby.
+
+Po wyjściu z VR okienko ma po jednym wierszu na scenę, na przykład „Scena 1: średnio 89,4, najgorszy 1%: 71,2”. Do zmierzenia obu scen wystarcza jedno przejście całości. Do K4 liczby były pod planszą w każdej wersji próbnej. W K5 zniknęły, bo tę wersję ogląda już ktoś z zewnątrz.
 
 ### D-15. Obraca się wysięgnik, a kabina i stocznia stoją
 
@@ -91,7 +96,7 @@ W K1 gracz siedział nieruchomo, a wokół kabiny obracała się cała stocznia.
 
 Od K2 otoczenie się nie rusza. Kabina jest zwrócona w stronę bramy i stoi, a obraca się tylko wysięgnik z ładunkiem, wokół osi 3 m za graczem. Gracz sam śledzi ładunek wzrokiem i głową. Obraz nigdy nie przesuwa się bez jego ruchu.
 
-Dźwignie mają po dwa biegi o stałej prędkości, bez rozpędzania. Obrót: 1 i 2 stopnie na sekundę, hak: 0,45 i 0,9 metra na sekundę. Przeniesienie ładunku na szybszym biegu trwa ok. 35 sekund.
+Dźwignie mają po dwa biegi o stałej prędkości, bez rozpędzania. Obrót: 0,9 i 1,5 stopnia na sekundę, hak: 0,4 i 0,75 metra na sekundę. Przeniesienie ładunku na szybszym biegu trwa ok. 55 sekund, a opuszczenie ok. 13. Do K4 żuraw był szybszy, a droga krótsza (D-49).
 
 Prawdziwa kabina mogła się obracać razem z wysięgnikiem. To pytanie do konsultanta (K-01). Plansza końcowa mówi, że układ stoczni jest poglądowy.
 
@@ -122,9 +127,9 @@ Obrazy wyznaczają kształty, kolory i nastrój. Nie są źródłem faktów. Tam
 | Obraz | Bierzemy | Pomijamy albo zmieniamy |
 | --- | --- | --- |
 | R1 żuraw | Portal na szynach, kratownicowy wysięgnik, oszklona kabina z boku, stalowoniebieska farba z rdzą | Typ żurawia jest umowny |
-| R2 kabina | Ramy okien, dolne okno do patrzenia w dół, dwa pulpity z dźwigniami po bokach, żółty wysięgnik w oknie, różowo-fioletowy świt | Linka syreny jest tylko ozdobą. Kontenery na placu pomijamy |
+| R2 kabina | Ramy okien ze śrubami i uszczelkami, dolne okna do patrzenia w dół, dwa pulpity z dźwigniami i zegarami po bokach, zdrapana farba z rdzą, żółty wysięgnik w oknie, różowo-fioletowy świt (D-51) | Linki syreny nie ma, żeby nikt nie próbował jej pociągnąć. Kontenery na placu pomijamy |
 | R3 sekcja | Otwarta od góry sekcja z żebrami w czerwonej farbie, cztery liny, żółto-czarny zblocze z hakiem | Wymiary bierzemy z `03_SCENY.md`: 10 × 6 × 4 m |
-| R4 pochylnia | Kadłub w rusztowaniach, żółte podpory, szyny, stosy sekcji na placu, hale, woda | Suwnice bramowe pomijamy |
+| R4 pochylnia | Kadłub w rusztowaniach, żółte podpory, szyny, stosy sekcji, blach i belek na placu, hale, woda | Suwnice bramowe pomijamy |
 | R5 brama | Dwa skrzydła z prętów, kwiaty, wianek i sznur kolorowych żarówek, dwie ramy, biuro przepustek i dwie jasne płyty po prawej, ciepłe lampy | Flagi pomijamy do decyzji konsultanta. Słup z głośnikami dostaje inny kształt, żeby nie przypominał krzyża |
 | R6 postacie | Sylwetki i stroje sześciu osób, gładkie twarze | Kolor kasku jest umowny |
 | R7 rekwizyty | Siatka z paczką, głośnik tubowy, kartki, bukiet, kask, papierowy worek | Zawartość siatki jest umowna |
@@ -161,7 +166,7 @@ Cztery ułatwienia działają zawsze. W odległości 6 stopni od podpór obrót 
 
 Odległości są z `03_SCENY.md`, a pozycje w `content/scena1.json`. Zgodność sprawdza test jednostkowy.
 
-- Plac jest 33 stopnie w lewo, a podpory 33 stopnie w prawo od kierunku bramy. Cała droga ładunku mieści się w przednich oknach, więc nie trzeba skręcać się na krześle.
+- Plac jest 45 stopni w lewo, a podpory 33 stopnie w prawo od kierunku bramy. Cała droga ładunku mieści się w trzech przednich oknach: zaczyna się w lewym, a kończy w prawym. Wystarcza obrót głowy.
 - Pochylnia biegnie od żurawia do wody, pod słońce. Przy odkładaniu ładunku gracz ma przed sobą statek w budowie i wodę, a za statkiem żuraw, z którego odzywa się syrena.
 - Droga do bramy biegnie dokładnie na wprost, bo tam idzie pochód.
 - Góra portalu własnego żurawia jest wąska, żeby nie zasłaniała ładunku i podpór.
@@ -170,7 +175,7 @@ Odległości są z `03_SCENY.md`, a pozycje w `content/scena1.json`. Zgodność 
 
 Hale, pochylnia, statek i żurawie to jedna siatka z kolorami zapisanymi w wierzchołkach. Ziemia to trzy płaszczyzny (D-27), a każdy tłum to jedno wywołanie na postacie i jedno na cienie (D-28).
 
-Emulator rysuje każde oko osobno, więc nalicza mniej więcej dwa razy tyle, ile gogle, które rysują oba oczy naraz. W przeliczeniu na gogle scena 1 ma najwyżej ok. 52 wywołania i 372 tys. trójkątów, a scena 2 ok. 74 wywołania i 232 tys. trójkątów. Limit to 100 wywołań. W teście K3 gogle pokazały najwyżej 71.
+Emulator rysuje każde oko osobno, więc nalicza mniej więcej dwa razy tyle, ile gogle, które rysują oba oczy naraz. W przeliczeniu na gogle scena 1 ma najwyżej ok. 56 wywołań i 380 tys. trójkątów, a scena 2 ok. 71 wywołań i 223 tys. trójkątów. Limit to 100 wywołań. W teście K3 gogle pokazały najwyżej 71.
 
 Po zakończeniu sceny aplikacja zwalnia pamięć karty graficznej. Biblioteka robi to tylko dla modeli, które sama wczytała, więc bez tego każde „Jeszcze raz” zajmowałoby kolejną porcję pamięci.
 
@@ -194,7 +199,7 @@ Tarcza słońca stoi 5 stopni nad horyzontem, ale światło pada pod kątem 19 s
 
 W etapach S1-1 i S1-2 na dole pracuje 78 osób, a w S1-3 z hal wychodzi jeszcze 48. W S1-4 pochód ma 710 osób, a na placu przy bramie zbiera się 3200. Postacie są bez rysów twarzy i bez znaków. Kolor kasku nic nie oznacza.
 
-W K2 ludzie przy pracy byli zbyt prości i za mało różni. Teraz mają dziesięć zajęć: duży młot, młotek, przecinak, spawanie, szlifowanie, zamiatanie, czytanie planu, noszenie belek, noszenie skrzynek i pchanie wózków. Każde stanowisko ma swoją rzecz do roboty: płytę, burtę albo belki. Kto pracuje, stoi po dalszej stronie, żeby z kabiny było widać ręce i narzędzie. Gdy zaczyna się strajk, narzędzia zostają na ziemi.
+W K2 ludzie przy pracy byli zbyt prości i za mało różni. Teraz mają dziesięć zajęć: duży młot, młotek, przecinak, spawanie, szlifowanie, zamiatanie, czytanie planu, noszenie belek, noszenie skrzynek i pchanie wózków. Każde stanowisko ma swoją rzecz do roboty: płytę, burtę albo belki. Kto pracuje, stoi po dalszej stronie, żeby z kabiny było widać ręce i narzędzie. Gdy zaczyna się strajk, narzędzia zostają na ziemi. Pochód opisuje D-48, a to, jak ludzie omijają przeszkody, D-50.
 
 Według F1-06 na placu zebrało się ponad 10 tysięcy osób. Z kabiny plac widać z ponad 200 metrów i pod małym kątem, więc 3200 postaci wypełnia go po brzegi. Liczbę podaje lektor.
 
@@ -217,7 +222,7 @@ Syrena narasta przez 3 sekundy, więc nikogo nie przestraszy. Wyje 19 sekund, bo
 
 ### D-30. Skrót czasu przed pochodem
 
-Między S1-3 i S1-4 obraz gaśnie na chwilę. Po rozjaśnieniu pochód już idzie, a na placu stoi część tłumu. Bez skrótu gracz czekałby, aż setki ludzi ustawią się na drodze. Plansza końcowa mówi, że scena skraca kilka godzin do czterech minut.
+Między S1-3 i S1-4 obraz gaśnie na chwilę. Po rozjaśnieniu ludzie stoją już na drodze, a na placu przy bramie jest część tłumu. Od razu rusza czoło pochodu, a kolejne szeregi idą za nim w ciągu ok. 9 sekund. Bez skrótu gracz czekałby, aż setki ludzi ustawią się na drodze. Plansza końcowa mówi, że scena skraca kilka godzin do czterech minut.
 
 ### D-31. Plansza i przyciski dobierają rozmiar do tekstu
 
@@ -231,9 +236,9 @@ Plansza stoi 1,2 m przed graczem. Od góry są na niej fakty i fikcja, niżej pr
 
 Stoczniowcy i mieszkańcy składają się z tych samych części: ubrania, głowy i rzeczy, które niosą. Części jest kilkadziesiąt, a każda osoba ma własne kolory, kraty albo wzory. Dzięki temu nikt nie wygląda jak kopia sąsiada, a obie sceny pasują do siebie. Twarze zostają gładkie w całej aplikacji, więc nikt nie przypomina konkretnej osoby.
 
-Postać ma szkielet z jedenastu kości i miejsce na narzędzie. Czterdzieści jeden ruchów, od kucia po machanie, liczymy raz, przy starcie sceny, i zapisujemy w teksturze. Procesor podaje potem tylko miejsce i ruch każdej osoby, a pozę wylicza karta graficzna. Jedna część stroju to jedno wywołanie rysowania dla wszystkich, którzy ją noszą.
+Postać ma szkielet z dziewiętnastu kości i miejsce na narzędzie. Czterdzieści trzy ruchy, od kucia po machanie, liczymy raz, przy starcie sceny, i zapisujemy w teksturze. Procesor podaje potem tylko miejsce i ruch każdej osoby, a pozę wylicza karta graficzna. Wyjątkiem są osoby, które reagują na gracza i na siebie (D-47). Jedna część stroju to jedno wywołanie rysowania dla wszystkich, którzy ją noszą.
 
-Szczegółowość zależy od odległości: tuż obok gracza osoba ma ok. 2000 trójkątów, dalej ok. 700, w głębi tłumu ok. 100, a na placu widzianym z kabiny 16.
+Szczegółowość zależy od odległości. Pod bramą osoba stojąca do 3,6 m od gracza ma ok. 2300 trójkątów, do 8,5 m ok. 700, a dalej ok. 100. Robotnik widziany z kabiny ma ok. 500, a ktoś w tłumie na dalekim placu 16.
 
 ### D-33. Młot brzmi jak stal, w którą uderza
 
@@ -261,7 +266,7 @@ Przed bramą jest 290 osób, a za nią 23 stoczniowców. W etapie z kartkami doc
 
 Rozmówców jest dwunastu: cztery kobiety, pięciu mężczyzn i trzech stoczniowców za kratą. Stoją od 2 do 6 m od gracza. Gdy lektor każe pytać, tylko oni mają nad głową żółty dymek z trzema kropkami, są jaśniejsi od innych i zwracają się w stronę gracza.
 
-Każdy kontroler ma promień. Gdy celuje w rozmówcę albo chybia najwyżej o 4 stopnie, promień przeskakuje na tę osobę i robi się żółty, dymek rośnie, a kontroler lekko drga. Spust to pytanie. Osoba odwraca się od razu, odpowiada swoim głosem i pokazuje bramę ręką. Pytanie zadane w trakcie cudzej kwestii czeka na jej koniec.
+Każdy kontroler ma promień. Gdy celuje w rozmówcę albo chybia najwyżej o 4 stopnie, promień przeskakuje na tę osobę i robi się żółty, dymek rośnie, a kontroler lekko drga. Spust to pytanie. Osoba odwraca się krokami w stronę gracza, patrzy na niego, odpowiada swoim głosem i pokazuje bramę całą ręką. Pytanie zadane w trakcie cudzej kwestii czeka na jej koniec.
 
 Po pierwszej odpowiedzi mieszkańca polecenie zmienia się na „Teraz zapytaj stoczniowca, który stoi za kratą bramy” i rosną dymki stoczniowców. Po 15 s bez pytania stoczniowcy machają do gracza, a po limicie czasu stoczniowiec odzywa się sam.
 
@@ -293,7 +298,9 @@ Dalekie głosy bez słów odzywają się tylko wtedy, gdy scena czeka na gracza.
 
 `03_SCENY.md` mówi, że w tłumie przechodzą z rąk do rąk kartki bez czytelnej treści. Według F2-08 wiadomości wynosili stoczniowcy, dlatego plik zaczyna drogę po stronie stoczni. Przechodzi między prętami bramy i trafia do tłumu. Gracz stoi obok i widzi całą drogę, a lektor mówi wtedy o komunikatach i odezwach.
 
-W łańcuchu jest sześć osób, oddalonych o długość dwóch wyciągniętych rąk. Kolejny krok zaczyna się dopiero wtedy, gdy obie osoby skończyły ruch, więc plik nie przeskakuje między dłońmi. Kolejność i miejsca są w `content/scena2.json`, a test jednostkowy sprawdza, czy plik trafia w środek przerwy między prętami i czy zdąży przed końcem etapu.
+W łańcuchu jest sześć osób, oddalonych o długość dwóch wyciągniętych rąk. Kolejność i miejsca są w `content/scena2.json`.
+
+W K4 podawanie wyglądało sztywno: ręce szły po prostej, zatrzymywały się w powietrzu i nikt na nikogo nie patrzył. Teraz jedno podanie trwa ok. 2 sekundy i składa się z chwil, które na siebie zachodzą. Dający wyciąga plik i patrzy na sąsiada. Sąsiad odwraca się krokiem i sięga prawą ręką, zanim ręka dającego się wyprostuje. Przez ułamek sekundy trzymają plik obaj. Potem odbiorca przyciąga go do piersi i odwraca się do następnej osoby, a dający czyta swoją kartkę. Test jednostkowy sprawdza, czy plik nigdy nie przeskakuje i nie wisi w powietrzu, czy trafia w środek przerwy między prętami i czy zdąży przed końcem etapu.
 
 Cztery osoby z łańcucha pojawiają się dopiero w tym etapie, w czasie wygaszenia. Wcześniej zasłaniałyby bramę. Na kartkach są szare kreski zamiast liter. To, jak wyglądały prawdziwe odezwy i którędy trafiały do ludzi, jest pytaniem do konsultanta (K-16, K-21).
 
@@ -305,17 +312,69 @@ Pierwsze rysowanie każdej rzeczy trwa długo, bo karta graficzna dostaje wtedy 
 
 Położenie budynków, bramy i ziemi liczymy raz, przy pierwszym rysowaniu. Obliczenia w pętli klatek używają wciąż tych samych obiektów pomocniczych. Przeglądarka rzadziej sprząta więc pamięć, a sprzątanie potrafi zatrzymać klatkę.
 
-W emulatorze najdłuższa klatka pracy procesora skróciła się z 10,4 do 8,1 ms, a zwykła z 1,3 do 1,1 ms. Wynik na goglach pokaże test K4.
+W emulatorze najdłuższa klatka pracy procesora skróciła się z 10,4 do 8,1 ms, a zwykła z 1,3 do 1,1 ms. W teście K4 obraz był płynny, ale liczb nie udało się zebrać, więc wynik na goglach poda test K5.
 
 ### D-44. Licznik zgubionych klatek
 
-Średnia i najgorszy 1% nie mówią, gdzie obraz się zacina ani dlaczego. Tryb `?debug=1` liczy dlatego także klatki, na które aplikacja nie zdążyła, osobno w każdym etapie. Podaje też, ile trwa praca procesora zwykle, a ile przed zgubioną klatką. Gdy obie liczby są podobne, winna jest karta graficzna. Te dwa wiersze są tylko na ekranie startowym, po wyjściu z VR.
+Średnia i najgorszy 1% nie mówią, gdzie obraz się zacina ani dlaczego. Pomiary liczą dlatego także klatki, na które aplikacja nie zdążyła, osobno w każdym etapie. Podaje też, ile trwa praca procesora zwykle, a ile przed zgubioną klatką. Gdy obie liczby są podobne, winna jest karta graficzna. Te dwa wiersze są tylko na ekranie startowym, po wyjściu z VR.
 
 ### D-45. Kwiaty i ozdoby bramy według R5
 
 Kwiat to kilka lub kilkanaście płaskich płatków, z których każdy ma jedną barwę i jeden kierunek. Tak wyglądają na R5 hortensje, lilie i żółte gałązki. Położenie kwiatów wokół obu ram jest przeniesione z obrazu. Każdy kształt powstaje raz i powtarza się w wielu miejscach, za każdym razem inaczej obrócony. Nowe ozdoby mają ok. 11 tys. trójkątów, poprzednie miały ok. 27 tys.
 
 Z R5 pochodzą też dziób statku w rusztowaniach nad lewym skrzydłem bramy, kanciaste chmury, różowy horyzont i ciepłe światło, które wpada na plac przez kratę. Flag dalej nie ma, bo czekają na decyzję konsultanta (K-10).
+
+## Zmiany po teście K4 i wersja do oceny
+
+### D-46. Stopa, która stoi, nie rusza się po ziemi
+
+W K4 ludzie w pochodzie i brat wyglądali sztucznie, bo stopa była jednym kawałkiem z łydką: nie przetaczała się i ślizgała się po ziemi. Chód jest teraz policzony od stopy. Pięta dotyka ziemi, podeszwa kładzie się na niej, a potem stopa odbija się z palców. Stopa podpierająca cofa się względem ciała dokładnie tak szybko, jak człowiek idzie, więc w scenie stoi w miejscu. Biodra, barki, ręce i głowa wynikają z tego samego kroku. Dłonie mają zginane palce.
+
+Długość pętli chodu podajemy w metrach, a nie w sekundach. Kto idzie szybciej, ten sam przebiera nogami szybciej, a kto stoi, ten nie maszeruje w miejscu. Pilnują tego testy jednostkowe.
+
+### D-47. Osoby, które reagują, liczy procesor
+
+Dwunastu rozmówców, brat i ludzie, którzy podają sobie kartki, mają więcej swobody niż reszta tłumu. Odwracają się krokami, patrzą na gracza albo na siebie, sięgają dłonią do wskazanego punktu i płynnie przechodzą z jednego zajęcia w drugie, także wtedy, gdy przerwie się je w połowie. Zmianę zaczyna wzrok, potem rusza tułów, a dłonie kończą ostatnie, tak jak u żywego człowieka.
+
+Takich póz nie da się przygotować z góry, więc liczy je procesor. Kto przez pół sekundy niczego nie zmienia, wraca do ruchu z tekstury i przestaje go zajmować. Na komputerze wszyscy ludzie w scenie 2 zajmują średnio mniej niż 0,1 ms na klatkę.
+
+Brat wyglądał w K4 tak, jakby biegł, i machał przez całą drogę. Teraz idzie szybkim krokiem, macha przez ok. 3 sekundy, gdy zauważy gracza, i zwalnia przed kratą. Jego dłoń wychodzi naprzeciw paczce, zamyka się na niej i dopiero wtedy przyciąga ją do siebie.
+
+### D-48. Pochód składa się z ludzi, a nie z szeregów
+
+W K4 wszyscy szli tym samym krokiem, w równych odstępach. Teraz jest siedem odmian kroku: zwykły, sprężysty, ciężki, z rękami w kieszeniach, z rozglądaniem się oraz para, w której jeden mówi, a drugi słucha. Ludzie mają różny wzrost, idą sami albo w grupkach do czterech osób, a pochód na przemian się zagęszcza i rozciąga.
+
+Pochód rusza od czoła. Każdy zaczyna wtedy, gdy ludzie przed nim zrobią miejsce, więc widać falę, która przechodzi przez całą drogę. Prędkość, liczba osób i wielkości grupek są w `content/scena1.json`. Test sprawdza, że ludzie prawie nigdy na siebie nie wchodzą.
+
+### D-49. Ładunek ma dłuższą drogę
+
+Student napisał, że dźwig za krótko się przemieszcza. W K4 obrót o 66 stopni i opuszczenie ładunku trwały razem ok. 46 sekund. Plac przesunął się dalej w lewo, więc obrót ma teraz 78 stopni, a żuraw pracuje wolniej. Całość zajmuje ok. 67 sekund. Wolniejszy ruch jest też łagodniejszy dla oczu i pasuje do ciężkiego ładunku.
+
+Dłuższa droga nie zmieściłaby się w scenie. `03_SCENY.md` daje na pierwszą połowę drogi 60 sekund, a na drugą i odłożenie ładunku 75. W tym czasie muszą się jeszcze zmieścić kwestie lektora i cisza przed syreną. Odległości od osi żurawia zostają bez zmian: 28 m nad placem i 30 m nad podporami.
+
+### D-50. Stosy blach są w danych sceny, a ludzie je omijają
+
+W K4 część robotników przechodziła przez stosy blach i stanowiska. Trzydzieści trzy stosy mają teraz miejsca i rodzaje w `content/scena1.json`. Z tych samych danych powstają bryły, cienie na ziemi i przeszkody. Każdy, kto idzie do grupy albo dochodzi do pochodu, wybiera najkrótszą drogę, która ich nie przecina. Trasy liczymy raz, przy starcie sceny.
+
+### D-51. Kabina według R2
+
+Kabina jest najbliżej gracza, więc to ją ogląda najdłużej. Ramy, ściany i pulpity mają farbę ze śladami pędzla, zaciekami i odpryskami, przez które widać rdzę. To jedna tekstura malowana w przeglądarce, nakładana na wszystkie powierzchnie w skali metrów, za każdym razem od innego miejsca. Doszły śruby, uszczelki szyb i zegary.
+
+Światło świtu wpada do środka przez szyby i jest zapisane w kolorach wierzchołków: z każdego miejsca widać inny kawałek nieba, a słońce kładzie na ścianach ciepłe plamy. Kabina i słońce stoją, więc wystarczy policzyć to raz. Gogle nie płacą za to światło ani jednym dodatkowym wywołaniem rysowania.
+
+### D-52. Ścian, których nikt nie zobaczy, nie rysujemy
+
+Gracz nie zmienia miejsca, więc część ścian widać tylko od tyłu, na przykład zewnętrzną stronę kabiny albo dachy za plecami. Przy starcie sceny usuwamy trójkąty odwrócone od każdego miejsca, w którym może być głowa gracza. Dzięki temu nowe szczegóły w kabinie i na placu prawie nie zwiększyły liczby trójkątów.
+
+### D-53. Bryły tworzy kod, a te same bryły są w plikach GLB
+
+Limit pozwala wytworzyć w generatorach sześć obrazów i sześć modeli. Nie korzystamy z niego z trzech powodów:
+
+- Obie sceny mają jeden styl: płaskie płaszczyzny koloru i światło zapisane w kolorach. Student ocenił wygląd słowami „ładnie, wszystko zrozumiałe”. Model z generatora ma inną gęstość siatki i inne tekstury, więc odstawałby od reszty.
+- Kod zna każdą bryłę. Z tych samych liczb maluje cienie, liczy przeszkody i ustawia ręce przy narzędziach.
+- Aplikacja pobiera na start tylko 4,4 MB.
+
+Żeby projekt dało się przenieść do Unity lub Unreal, `npm run make:models` zapisuje te same bryły do GLB: pięć plików obu scen, 28 postaci i plik z 43 ruchami. Test przy każdej kontroli porównuje je z aplikacją, więc nie mogą się rozejść. Sama aplikacja tych plików nie pobiera. Instrukcja jest w `PRZENOSZENIE.md`.
 
 ## Odpowiedzi studenta
 
@@ -325,7 +384,7 @@ Odpowiedzi z 24 grudnia 2026 r. Ich treść jest też w `docs/pakiet/UZUPELNIENI
 | --- | --- | --- | --- |
 | P-1 | Na jakim krześle siedzisz w scenie 1: zwykłym czy obrotowym? | Obrotowe | Rozglądanie się na boki jest wygodne. Wszystko ważne i tak zostaje z przodu, bo oceniający mogą mieć zwykłe krzesło |
 | P-2 | Czy możesz dołączać zrzuty ekranu z gogli? | Nie | Pytamy o krótkie opisy i liczby. Wygląd sprawdzamy wcześniej w emulatorze |
-| P-3 | Czy masz na goglach OVR Metrics Tool? | Nie | Płynność mierzy tryb `?debug=1`. Wynik całej sceny jest na planszy końcowej |
+| P-3 | Czy masz na goglach OVR Metrics Tool? | Nie | Płynność mierzy aplikacja. Wynik każdej sceny jest w okienku „Pomiary” na ekranie startowym |
 | P-4 | Czy w K5 aplikację może sprawdzić osoba, która nigdy nie miała gogli? | Tak | T42 robi ta osoba, a student zapisuje, gdzie się zatrzymała |
 
 Oceniający usłyszą dźwięk prawdopodobnie z głośników gogli, dlatego głośność i basy ustawiamy pod te głośniki, a nie pod słuchawki.

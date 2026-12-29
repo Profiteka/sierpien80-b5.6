@@ -4,7 +4,7 @@ Aplikacja WebXR na gogle Meta Quest 3. Zwiedzający przez kilka minut jest uczes
 
 **Adres aplikacji: <https://profiteka.github.io/sierpien80-b5.6/>**
 
-Stan: punkt kontrolny K4. Obie sceny są gotowe w całości, od pierwszej kwestii lektora do planszy z faktami. Scena 1 jest sprawdzona na goglach, a ostatnie zmiany w scenie 2 czekają na test. Dalszą pracę opisuje [docs/PLAN.md](docs/PLAN.md).
+Stan: punkt kontrolny K5, ostatni przed wersją do oceny. Obie sceny są gotowe w całości, od pierwszej kwestii lektora do planszy z faktami, i działają na goglach. Wyniki testów są w [docs/TESTY.md](docs/TESTY.md), a plan w [docs/PLAN.md](docs/PLAN.md).
 
 ## Uruchomienie w goglach
 
@@ -12,11 +12,14 @@ Stan: punkt kontrolny K4. Obie sceny są gotowe w całości, od pierwszej kwesti
 2. Wybierz scenę i naciśnij „Wejdź do VR”. Jeśli przeglądarka zapyta o tryb VR, zgódź się.
 3. Weź do rąk oba kontrolery. Spust pod palcem wskazującym wybiera i chwyta. Scenę 1 najlepiej oglądać na siedząco, a scenę 2 na stojąco albo na siedząco.
 
+Osobie, która pierwszy raz ma gogle, wystarczy część 1 z [docs/INSTRUKCJA.md](docs/INSTRUKCJA.md). Jest tam też przebieg obu scen krok po kroku i rady dla osoby, która pomaga.
+
 | Parametr adresu | Działanie |
 | --- | --- |
 | `?scene=1`, `?scene=2` | Zaznacza scenę na ekranie startowym |
 | `?skip=S1-3` | Zaczyna scenę od podanego etapu. Działa przy pierwszym wejściu do VR |
-| `?debug=1` | Pokazuje nakładkę diagnostyczną: klatki na sekundę, wywołania rysowania, trójkąty, etap i błędy. W VR to tabliczka po lewej stronie gracza, na stronie to okienko „Pomiary” w rogu ekranu, które można zwinąć. Po wyjściu z VR strona podaje też liczbę zgubionych klatek i czas pracy procesora. Wynik całej sceny jest pod planszą końcową także bez tego parametru |
+| `?debug=1` | Pokazuje pomiary: klatki na sekundę, wywołania rysowania, trójkąty, etap i błędy. W VR są na tabliczce po lewej stronie gracza i pod planszą końcową, a na stronie w okienku „Pomiary”, które można zwinąć. Po wyjściu z VR okienko podaje wynik każdej sceny, liczbę zgubionych klatek i czas pracy procesora |
+| `?debug=strona` | Te same pomiary, ale tylko w okienku „Pomiary” na stronie. W VR nie ma żadnych liczb, więc gracz widzi to samo co zwiedzający |
 
 Parametry można łączyć, na przykład `?debug=1&skip=S1-2`.
 
@@ -38,8 +41,9 @@ Otwórz adres `https://localhost:5173/`. Serwer używa własnego certyfikatu, wi
 | `npm run build` | Buduje aplikację do folderu `dist/` |
 | `npm run preview` | Pokazuje zbudowaną aplikację pod lokalnym adresem |
 | `npm run check` | Kontrola typów, testy jednostkowe i porównanie tekstów z `docs/pakiet/03_SCENY.md` znak po znaku |
-| `npm run test:walkthrough` | Przechodzi zbudowaną aplikację w emulatorze gogli: ekran startowy, menu gogli, scenę 1 z dźwigniami, scenę 2 z pytaniami i paczką, obie sceny bez gracza oraz plansze końcowe. Trwa ok. 2 minut. Wymaga wcześniejszego `npm run build` i przeglądarki Chrome. Inną przeglądarkę wskazuje zmienna `CHROMIUM_PATH`, a folder na zrzuty ekranu `SCREENSHOTS` |
+| `npm run test:walkthrough` | Przechodzi zbudowaną aplikację w emulatorze gogli: ekran startowy, menu gogli, scenę 1 z dźwigniami, scenę 2 z pytaniami i paczką, obie sceny bez gracza oraz plansze końcowe. Trwa ok. 3 minut. Wymaga wcześniejszego `npm run build` i przeglądarki Chrome. Inną przeglądarkę wskazuje zmienna `CHROMIUM_PATH`, a folder na zrzuty ekranu `SCREENSHOTS` |
 | `npm run make:facts` | Odświeża tabelę tekstów w `docs/FAKTY_UZYTE.md` |
+| `npm run make:models` | Zapisuje bryły obu scen, ludzi i ich ruchy do plików GLB w `public/assets/models/`. Uruchom po każdej zmianie wyglądu, inaczej `npm run check` zgłosi różnicę. Potrzebuje przeglądarki tak jak `npm run test:walkthrough` |
 | `npm run make:controllers` | Buduje od nowa modele kontrolerów |
 
 ## Wdrożenie
@@ -47,6 +51,10 @@ Otwórz adres `https://localhost:5173/`. Serwer używa własnego certyfikatu, wi
 Wdrożenie jest automatyczne. Każdy push do gałęzi `main` uruchamia [.github/workflows/wdrozenie.yml](.github/workflows/wdrozenie.yml): kontrole, budowanie, przejścia w emulatorze i publikację na GitHub Pages. Trwa to zwykle ok. 5 minut, bo emulator gra obie sceny. Gdy któraś kontrola nie przejdzie, pod adresem zostaje poprzednia wersja. Skrót wdrożonego commita widać w `?debug=1` jako „Kompilacja”.
 
 W nowym repozytorium trzeba raz wybrać źródło: Settings → Pages → Build and deployment → Source: GitHub Actions. Aplikacja używa adresów względnych, więc działa pod każdą ścieżką. Zmiana nazwy repozytorium zmienia adres aplikacji, a poprzedni przestaje działać. Folder `dist/` można też położyć na dowolnym serwerze HTTPS.
+
+## Przeniesienie do Unity lub Unreal
+
+Teksty, czasy, pozycje i warunki przejść obu scen są w `content/*.json`, a bryły, ludzie i ruchy w plikach GLB (glTF 2.0) w `public/assets/models/`. Przebieg scen to automaty stanów bez grafiki: `src/scenes/crane/craneStory.ts` i `src/scenes/gate/gateStory.ts`. Import, układ osi, światło, interakcje i kolejność pracy opisuje [docs/PRZENOSZENIE.md](docs/PRZENOSZENIE.md).
 
 ## Gdzie co jest
 
@@ -57,18 +65,20 @@ src/page/           ekran startowy
 src/xr/             sesja VR, kontrolery, drgania, ustawienie gracza, wygaszanie, odświeżanie
 src/scenes/         wymiana scen, automat etapów i bryły wspólne dla obu scen
 src/scenes/people/  postacie obu scen: szkielet, ruchy, ubrania, narzędzia i rysowanie tłumu
-src/scenes/crane/   scena 1: przebieg, kabina, dźwignie, ruch żurawia, dźwięki, a w yard/ stocznia i w people/ ludzie
+src/scenes/crane/   scena 1: przebieg, dźwignie, ruch żurawia, dźwięki, a w cab/ kabina, w yard/ stocznia i w people/ ludzie
 src/scenes/gate/    scena 2: przebieg, brama i plac, wskazywanie, paczka, światło, dźwięki, a w people/ tłum, rozmówcy, kartki i brat
 src/ui/             tablice, przyciski, napisy, niebo i czcionki
 src/audio/          mowa z napisami, tła, dźwięki syntetyzowane, megafon i kierunek, z którego dobiega dźwięk
 src/debug/          pomiary i nakładki diagnostyczne
 src/content/        odczyt plików z content/
-public/assets/      modele i nagrania
-scripts/            porównanie tekstów, tabela faktów, modele kontrolerów
+public/assets/      nagrania i modele GLB: kontrolery, obie sceny, a w models/ludzie/ postacie i ruchy
+scripts/            porównanie tekstów, tabela faktów, modele kontrolerów, a w models/ zapis scen i ludzi do GLB
 tests/              testy jednostkowe i przejścia w emulatorze
-docs/               plan, decyzje, dziennik, zasoby, fakty, pytania i testy
+docs/               instrukcja, przenoszenie, plan, decyzje, dziennik, zasoby, fakty, pytania i testy
 docs/pakiet/        dokumentacja startowa, zmienia się tylko UZUPELNIENIA.md
 ```
+
+Folderu `public/assets/textures/` nie ma, bo tekstury maluje kod przy starcie sceny. W plikach GLB są zapisane w środku.
 
 ## Biblioteki i licencje
 

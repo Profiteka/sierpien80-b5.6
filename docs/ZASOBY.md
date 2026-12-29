@@ -20,6 +20,8 @@ Każdy zasób ma tu wiersz: plik, generator, prompt, data, identyfikator zadania
 | `public/assets/audio/tlo/glosnik.mp3` | ElevenLabs, `eleven_text_to_sound_v3` | Distant horn loudspeaker across a huge industrial yard, muffled garbled male mumbling, completely unintelligible, no words, heavy echo and slapback between buildings | 25.12.2026 | `uNiLdThZHLYnYtGbbOO4` | 12 s, aplikacja gra fragment od 3,4 do 9,5 s, w obu scenach. Automatyczna transkrypcja nie znalazła słów |
 | `public/assets/audio/tlo/szmer.mp3` | ElevenLabs, `eleven_text_to_sound_v3` | Calm summer evening outdoors, several hundred people waiting together on a paved square, low soft murmur of many quiet conversations all around, indistinct, no clear words, now and then shuffling footsteps on concrete, no shouting, no laughter, no applause, no traffic, no music, steady and even | 26.12.2026 | `cxXpFnoZ1G09AirOJuFY` | 28 s, pętla, scena 2. Automatyczna transkrypcja nie znalazła słów |
 
+Obrazów i modeli z generatorów nie ma. Powody opisuje `DECYZJE.md` (D-53).
+
 Generator udostępnił te dźwięki tylko jako MP3 (44,1 kHz, stereo, 128 kb/s), dlatego obok nie ma plików WAV. Pliki są niezmienione. Głośność, fragmenty i zapętlenie ustawiają `content/scena1.json` i `content/scena2.json`.
 
 ## Obrazy referencyjne
@@ -41,9 +43,13 @@ Nie zużywają limitów.
 | `src/page/art/zmierzch.svg` | Rysunek na ekranie startowym: brama i tłum o zmierzchu | Własna grafika wektorowa | 24.12.2026 |
 | `public/favicon.svg` | Ikona karty w przeglądarce | Własna grafika wektorowa | 24.12.2026 |
 | Tekstury tablic, przycisków i napisów | Rysowane w przeglądarce przy budowie sceny | Kod w `src/ui/` | 24.12.2026 |
-| Obie sceny: ludzie, ich ubrania, narzędzia i ruchy | Postacie z brył bez rysów twarzy, z ruchem liczonym przez kartę graficzną | Kod w `src/scenes/people/` | 26.12.2026 |
+| Obie sceny: ludzie, ich ubrania, narzędzia i ruchy | Postacie z brył bez rysów twarzy, szkielet z 19 kości, 43 ruchy, w tym siedem odmian chodu | Kod w `src/scenes/people/` | 29.12.2026 |
+| `public/assets/models/scena1-*.glb`, `scena2-*.glb` | Te same bryły co w aplikacji, w pięciu plikach: kabina, żuraw i stocznia oraz brama i paczka | Polecenie `npm run make:models`, kod w `scripts/models/`. Do przeniesienia do Unity lub Unreal, aplikacja ich nie pobiera | 29.12.2026 |
+| `public/assets/models/ludzie/*.glb` | 28 postaci ze szkieletem i osobny plik `ruchy.glb` z 43 ruchami | Jak wyżej | 29.12.2026 |
 | Obie sceny: żółte pierścienie przy źródle dźwięku | Geometria z kodu | Kod w `src/scenes/soundSign.ts` | 26.12.2026 |
-| Scena 1: kabina, dźwignie, wysięgnik, sekcja kadłuba, stocznia, niebo, woda i oznaczenie podpór | Geometria z prostych brył, kolory w wierzchołkach | Kod w `src/scenes/crane/` i `src/scenes/solidBuilder.ts` | 25.12.2026 |
+| Scena 1: wysięgnik, sekcja kadłuba, stosy blach, stocznia, niebo, woda i oznaczenie podpór | Geometria z prostych brył, kolory w wierzchołkach | Kod w `src/scenes/crane/` i `src/scenes/solidBuilder.ts` | 29.12.2026 |
+| Scena 1: kabina żurawia z pulpitami, dźwigniami, śrubami i uszczelkami szyb | Geometria z prostych brył, światło świtu policzone w wierzchołkach | Kod w `src/scenes/crane/cab/` i `src/scenes/crane/leverParts.ts` | 29.12.2026 |
+| Scena 1: stara farba na kabinie, ze śladami pędzla, zaciekami i rdzą | Tekstura 1024 × 1024 malowana w przeglądarce przy starcie sceny | Kod w `src/scenes/crane/cab/wornPaint.ts` | 29.12.2026 |
 | Scena 1: ziemia z płytami, śladami kół, kałużami i cieniami | Trzy tekstury malowane w przeglądarce przy starcie sceny | Kod w `src/scenes/crane/yard/groundPaint.ts` | 25.12.2026 |
 | Scena 1: rzeczy, przy których pracują ludzie | Geometria z prostych brył | Kod w `src/scenes/crane/yard/workpieces.ts` | 26.12.2026 |
 | Scena 1: silniki żurawia, stuk ładunku o podpory, wiatr i echo | Dźwięk syntetyzowany w przeglądarce | Kod w `src/audio/synthesis.ts` i `src/scenes/crane/craneSounds.ts` | 25.12.2026 |

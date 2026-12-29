@@ -40,6 +40,7 @@ Wymagany Node.js 22.18 lub nowszy.
 | Budowanie do `dist/` | `npm run build` |
 | Przejście zbudowanej aplikacji w emulatorze | `npm run test:walkthrough`; bez Chrome podaj przeglądarkę w `CHROMIUM_PATH` |
 | Tabela tekstów w `docs/FAKTY_UZYTE.md` | `npm run make:facts` po każdej zmianie w `content/scena*.json` |
+| Modele GLB obu scen i ludzi | `npm run make:models` po każdej zmianie wyglądu; przeglądarka jak wyżej |
 | Wdrożenie | push do `main`; resztę robi `.github/workflows/wdrozenie.yml` |
 
 Przed każdym pushem: `npm run check`, `npm run build`, `npm run test:walkthrough`.

@@ -1,6 +1,6 @@
 # Plan pracy
 
-Stan na 28 grudnia 2026 r.: punkty K0, K1, K2 i K3 są zaliczone. Punkt K4, czyli scena 2 w całości, jest zbudowany i wdrożony, czeka na test w goglach. Potem zostaje K5, wersja do oceny.
+Stan na 29 grudnia 2026 r.: punkty K0, K1, K2, K3 i K4 są zaliczone. Punkt K5, czyli wersja do oceny, jest zbudowany i wdrożony, czeka na test w goglach. Potem zostaje zamrożenie i tag `v-ocena`.
 
 ## Jak czytać plan
 
@@ -19,7 +19,7 @@ Stan na 28 grudnia 2026 r.: punkty K0, K1, K2 i K3 są zaliczone. Punkt K4, czyl
 | K1 | 1:45 | 3–4 | 20 min | 16 min | 36 min | 24 min | 10 min, 1 cykl |
 | K2 | 2:45 | 5–6 | 20 min | 16 min | 36 min | 24 min | 10 min, 1 cykl |
 | K3 | 3:30 | 7–8 | 20 min | 16 min | 36 min | 9 min | 1 cykl, czas nie był podany |
-| K4 | 4:15 | 9–10 | 20 min | 16 min | 36 min | 9 min | |
+| K4 | 4:15 | 9–10 | 20 min | 16 min | 36 min | 9 min | 25 min, 1 cykl |
 | K5 | 5:00 | 11–12 | 20 min | 16 min | 36 min | 9 min | |
 
 ## K0. Szkielet: adres, ekran startowy, wejście do VR, pusta scena testowa
@@ -29,7 +29,7 @@ Zaliczony 24 grudnia 2026 r. Pomiary (T06) student odczytał pod planszą w teś
 | Zadanie | Co powstaje | Test odbioru | Student | Stan |
 | --- | --- | --- | --- | --- |
 | T01 | Wnioski z obrazów R1–R9 | `DECYZJE.md` mówi przy każdym obrazie, co z niego bierzemy, a co pomijamy | 0 | zrobione |
-| T02 | Plan i pliki robocze w `docs/` | Są wszystkie pliki z listy w `04_WYMAGANIA_TECHNICZNE.md`, poza `PRZENOSZENIE.md` (T43) | 0 | zrobione |
+| T02 | Plan i pliki robocze w `docs/` | Są wszystkie pliki z listy w `04_WYMAGANIA_TECHNICZNE.md` | 0 | zrobione |
 | T03 | Projekt: budowanie, kontrola typów, testy jednostkowe | Na świeżej kopii repozytorium przechodzą `npm ci`, `npm run check` i `npm run build` | 0 | zrobione |
 | T04 | Ekran startowy | W przeglądarce gogli bez przewijania widać tytuł, „Wersja B”, dwie sceny i przycisk „Wejdź do VR”. Scenę wybiera się promieniem i spustem | 2 | zrobione |
 | T05 | Wejście do VR i pusta scena testowa | Podłoga jest pod stopami, horyzont stoi, miarka ma 2 m, tekst da się przeczytać, lektora słychać, przyciski działają, wyjście wraca do ekranu startowego | 6 | zrobione |
@@ -40,7 +40,7 @@ Zaliczony 24 grudnia 2026 r. Pomiary (T06) student odczytał pod planszą w teś
 
 ## K1. Scena 1 z prostych brył: kabina, dźwignie, ładunek
 
-Zaliczony 25 grudnia 2026 r. Obrót żurawia dał jednak lekkie nudności, 3 w skali 0–10. Po zmianie ruchu (D-15) test K2 dał 0. Pomoc sceny (T16) sprawdzają testy automatyczne, a na goglach sprawdzi ją test całości w K5.
+Zaliczony 25 grudnia 2026 r. Obrót żurawia dał jednak lekkie nudności, 3 w skali 0–10. Po zmianie ruchu (D-15) test K2 dał 0. Pomoc sceny (T16) sprawdzają testy automatyczne, a na goglach sprawdzi ją test K5.
 
 | Zadanie | Co powstaje | Test odbioru | Student | Stan |
 | --- | --- | --- | --- | --- |
@@ -71,52 +71,54 @@ Zaliczony 26 grudnia 2026 r. Trzy uwagi: kłujący dźwięk młotów, zbyt proś
 
 ## K3. Scena 2 z prostych brył: brama, tłum, wskazywanie
 
-Zaliczony 28 grudnia 2026 r., bez uwag. Razem z nim powstała większość K4, bo bez głosów i napisów nie da się sprawdzić, czy gracz rozumie, co ma robić. Podanie paczki na siedząco i prawą ręką (T30) nie było sprawdzone, więc wraca w teście K4.
+Zaliczony 28 grudnia 2026 r., bez uwag. Razem z nim powstała większość K4, bo bez głosów i napisów nie da się sprawdzić, czy gracz rozumie, co ma robić. Podanie paczki na siedząco i prawą ręką (T30) potwierdził test K4.
 
 | Zadanie | Co powstaje | Test odbioru | Student | Stan |
 | --- | --- | --- | --- | --- |
 | T27 | Układ miejsca przed bramą | Test czyta pozycje z `content/scena2.json`: gracz ok. 5 m od bramy, brama ok. 8 × 3 m, biuro przepustek i dwie jasne płyty po prawej, głośniki na słupie | 1 | zrobione |
 | T28 | Tłum przed bramą i stoczniowcy za nią | 150–300 osób przed bramą, 15–25 za nią. Nikt nie przenika przez gracza. Średnio co najmniej 72 kl./s | 2 | zrobione |
 | T29 | Wskazywanie 12 rozmówców promieniem i spustem | Student bez instrukcji pyta trzy osoby w 60 s i umie powiedzieć, kogo można wskazać | 4 | zrobione |
-| T30 | Paczka w dłoni i podanie jej przez kratę | Paczka przechodzi do brata po wsunięciu dłoni między pręty. Działa prawą i lewą ręką, na stojąco i na siedząco | 3 | do testu w goglach |
-| T31 | Poprawki po teście K3 | Każda uwaga ma wpis w `TESTY.md` i poprawkę albo uzasadnienie. Student potwierdza poprawki | 10 | do testu w goglach |
+| T30 | Paczka w dłoni i podanie jej przez kratę | Paczka przechodzi do brata po wsunięciu dłoni między pręty. Działa prawą i lewą ręką, na stojąco i na siedząco | 3 | zrobione |
+| T31 | Poprawki po teście K3 | Każda uwaga ma wpis w `TESTY.md` i poprawkę albo uzasadnienie. Student potwierdza poprawki | 10 | zrobione |
 
 ## K4. Scena 2 w całości: S2-1 do S2-5
 
-Zbudowany 28 grudnia 2026 r. Ostatnie doszły kartki podawane z rąk do rąk (T35), poprawki płynności po teście K3 (T31) i dopracowany wygląd sceny (T36).
+Zaliczony 29 grudnia 2026 r. Cztery uwagi: sztywno podawane kartki, sztuczny marsz do bramy, sztuczny bieg brata i za krótka praca dźwigu. Poprawki (T38) powstały razem z K5 i sprawdzi je test K5.
 
 | Zadanie | Co powstaje | Test odbioru | Student | Stan |
 | --- | --- | --- | --- | --- |
 | T32 | Etapy S2-1 do S2-5 | Emulator przechodzi scenę do planszy dwa razy: gdy gracz wykonuje polecenia i gdy nic nie robi. Dwanaście kwestii pada w kolejności z `03_SCENY.md` | 0 | zrobione |
 | T33 | Kwestie rozmówców i lektora z napisami | Student zawsze wie, kto mówi. Każda kwestia ma napisy | 3 | zrobione |
 | T34 | Megafon | Wezwanie M2-01 dobiega od strony głośników na słupie i brzmi jak przez megafon. Słowa są zrozumiałe | 1 | zrobione |
-| T35 | Kartki podawane z rąk do rąk i brat przy kracie | Na kartkach nie da się nic przeczytać. Brat podchodzi, macha i bierze paczkę | 2 | do testu w goglach |
-| T36 | Zmierzch: niebo, lampy, żarówki, kwiaty, gwar | Widok ma nastrój obrazów R5 i R8. Nic nie miga częściej niż trzy razy na sekundę | 2 | do testu w goglach |
+| T35 | Kartki podawane z rąk do rąk i brat przy kracie | Na kartkach nie da się nic przeczytać. Brat podchodzi, macha i bierze paczkę | 2 | zrobione |
+| T36 | Zmierzch: niebo, lampy, żarówki, kwiaty, gwar | Widok ma nastrój obrazów R5 i R8. Nic nie miga częściej niż trzy razy na sekundę | 2 | zrobione |
 | T37 | Plansza końcowa sceny 2 | „Zakończ” wraca do ekranu startowego, „Jeszcze raz” zaczyna scenę od nowa | 2 | zrobione |
-| T38 | Poprawki po teście K4 | Zaliczone wszystkie punkty „Testu odbioru sceny 2” z `03_SCENY.md` | 10 | zaplanowane |
+| T38 | Poprawki po teście K4 | Zaliczone wszystkie punkty „Testu odbioru sceny 2” z `03_SCENY.md`. Student potwierdza poprawki | 10 | do testu w goglach |
 
 ## K5. Wersja do oceny
 
+Zbudowany 29 grudnia 2026 r. Zostaje test w goglach: całość przechodzi osoba, która nie zna gogli, a potem student ocenia poprawione ruchy i odczytuje wyniki obu scen.
+
 | Zadanie | Co powstaje | Test odbioru | Student | Stan |
 | --- | --- | --- | --- | --- |
-| T39 | Zasoby docelowe | Każdy zasób ma wpis w `ZASOBY.md`. Limity 6 obrazów, 6 modeli i 6 dźwięków nie są przekroczone | 2 | zaplanowane |
-| T40 | Płynność obu scen | Średnio co najmniej 72 kl./s w każdej scenie, bez serii spadków poniżej 60 | 4 | zaplanowane |
-| T41 | Rozmiar i ładowanie | Aplikacja ma do 80 MB i ładuje się do 20 s przez Wi-Fi | 1 | zaplanowane |
-| T42 | Przejście całości bez pomocy | Obie sceny da się przejść do plansz końcowych bez podpowiedzi z zewnątrz. Najlepiej sprawdza to osoba, która pierwszy raz ma gogle | 8 | zaplanowane |
-| T43 | Dokumentacja i `PRZENOSZENIE.md` | Osoba trzecia uruchamia i wdraża projekt według `README.md` w 15 minut. Komplet plików w `docs/` | 0 | zaplanowane |
+| T39 | Zasoby docelowe | Każdy zasób ma wpis w `ZASOBY.md`. Limity 6 obrazów, 6 modeli i 6 dźwięków nie są przekroczone | 2 | zrobione |
+| T40 | Płynność obu scen | Średnio co najmniej 72 kl./s w każdej scenie, bez serii spadków poniżej 60 | 4 | do testu w goglach |
+| T41 | Rozmiar i ładowanie | Aplikacja ma do 80 MB i ładuje się do 20 s przez Wi-Fi. Rozmiar jest sprawdzony: 18 MB, z czego na start pobiera się 4,4 MB | 1 | do testu w goglach |
+| T42 | Przejście całości bez pomocy | Obie sceny da się przejść do plansz końcowych bez podpowiedzi z zewnątrz. Najlepiej sprawdza to osoba, która pierwszy raz ma gogle | 8 | do testu w goglach |
+| T43 | Dokumentacja, `INSTRUKCJA.md` i `PRZENOSZENIE.md` | Osoba trzecia uruchamia i wdraża projekt według `README.md` w 15 minut. Komplet plików w `docs/` | 0 | zrobione |
 | T44 | Zamrożenie i tag `v-ocena` | Tag jest w repozytorium, a `TESTY.md` ma listę znanych błędów i ograniczeń | 5 | zaplanowane |
 
-## Zasoby z generatorów: przydział limitów
+## Zasoby z generatorów
 
-Plan wstępny. Zużycie i prompty zapisuje `ZASOBY.md`.
+Prompty, pliki i identyfikatory zadań zapisuje `ZASOBY.md`.
 
-| Rodzaj | Limit | Na co |
-| --- | --- | --- |
-| Modele 3D | 6 | Sekcja kadłuba (R3), żuraw (R1), stoczniowiec, kobieta i mężczyzna z tłumu (R6), siatka z paczką (R7) |
-| Obrazy i tekstury | 6 | Blacha kadłuba, nawierzchnia placu, ściana hali, mur i budynek przy bramie, kwiaty, zapas na jedną poprawkę |
-| Dźwięki | 6 | Zużyte pięć: odgłosy pracy w stoczni, syrena, niezrozumiały głos z głośników, kroki pochodu, wieczorny gwar pod bramą. Zostaje zapas na jedną poprawkę |
+| Rodzaj | Limit | Zużyto | Na co |
+| --- | --- | --- | --- |
+| Dźwięki | 6 | 5 | Odgłosy pracy w stoczni, syrena, niezrozumiały głos z głośników, kroki pochodu i wieczorny gwar pod bramą |
+| Obrazy i tekstury | 6 | 0 | |
+| Modele 3D | 6 | 0 | |
 
-Resztę tworzy kod: bryły, tekstury proceduralne, grafikę wektorową oraz dźwięk silników, młotów, wiatru i stali. Obie sceny obywają się na razie bez obrazów i modeli z generatora: ziemia, budynki, ludzie i kwiaty powstają w kodzie. W teście K3 student nie wskazał niczego, co wyglądałoby sztucznie. O tym, czy coś zastąpić, zdecyduje test K4.
+Obrazy i modele nie są potrzebne. Bryły, tekstury i ludzi obu scen tworzy kod, w jednym stylu, a student ocenił wygląd słowami „ładnie, wszystko zrozumiałe”. Powody opisuje `DECYZJE.md` (D-53).
 
 ## Największe ryzyka
 
@@ -124,7 +126,8 @@ Resztę tworzy kod: bryły, tekstury proceduralne, grafikę wektorową oraz dźw
 | --- | --- | --- |
 | Obrót żurawia wywołuje nudności | K1 i K2, T14 | Rozwiązane. W K1 obracała się cała stocznia i dyskomfort wyniósł 3. Od K2 kabina i stocznia stoją, a obraca się tylko wysięgnik z ładunkiem. Dyskomfort: 0 |
 | Gracz nie wie, co robi która dźwignia | K1, T13 | Tylko dwie dźwignie, przy każdej podpis z kierunkami. Ta, której trzeba użyć, świeci i ma strzałkę |
-| Tłum obniża płynność | K2, T22 i K3, T28 | Postacie rysowane instancjami, animacja w shaderze, prostsze postacie w oddali. Średnio 89,4 kl./s w K2 i 89,2 w K3. W scenie 2 najgorszy 1% miał 50,1, więc w K4 usunęliśmy przyczyny najdłuższych klatek (D-42, D-43). Wynik sprawdzi licznik zgubionych klatek |
+| Tłum obniża płynność | K2, T22 i K3, T28 | Postacie rysowane instancjami, animacja w shaderze, prostsze postacie w oddali. Średnio 89,4 kl./s w K2 i 89,2 w K3. W scenie 2 najgorszy 1% miał 50,1, więc w K4 usunęliśmy przyczyny najdłuższych klatek (D-42, D-43). W teście K4 obraz był płynny, ale student nie podał liczb. Poda je test K5 |
+| Ludzie ruszają się sztucznie | K4 i K5, T38 | Chód policzony od stopy, siedem odmian kroku w pochodzie, a rozmówcy, brat i ludzie z kartkami płynnie przechodzą między ruchami (D-46 do D-48). Ocenia to test K5 |
 | Gracz nie wie, kogo zapytać | K3, T29 | Rozwiązane. Żółte dymki nad rozmówcami, podpowiedź po 15 s, a po limicie czasu stoczniowiec odzywa się sam. W K3 student od razu wiedział, kogo zapytać |
 
 ## Gdy punkt się spóźnia
