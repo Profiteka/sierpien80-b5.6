@@ -6,8 +6,11 @@ export const COLORS = {
   cabPanel: '#6d7f72',
   cabDark: '#414d48',
   cabFloor: '#59635c',
-  cabRust: '#97603f',
-  seat: '#94473d',
+  cabBolt: '#8b978c',
+  cabGlass: '#39424f',
+  seat: '#74403a',
+  seatDark: '#54302c',
+  seatWorn: '#7a5a3f',
   dial: '#e9dcc3',
   rubber: '#23282a',
 

@@ -1,27 +1,13 @@
-import {
-  CylinderGeometry,
-  DoubleSide,
-  Group,
-  Mesh,
-  MeshBasicMaterial,
-  MeshLambertMaterial,
-  Quaternion,
-  Shape,
-  ShapeGeometry,
-  SphereGeometry,
-  Vector3,
-  type World,
-} from '@iwsdk/core';
+import type { World } from '@iwsdk/core';
+import { Group, type Mesh, Quaternion, Vector3 } from 'three';
 import { TEXT_DEG } from '../../config.ts';
 import { interfaceTexts } from '../../content/interface.ts';
 import { displayStyle, PLATE, sizeForAngle, TextPanel, textStyle } from '../../ui/textPanel.ts';
 import { type Hand, HANDS, pulse } from '../../xr/haptics.ts';
-import { leverSignPlace } from './cab.ts';
+import { leverSignPlace } from './cab/plan.ts';
 import { CAB, type CraneCommand, type Gear } from './craneState.ts';
-import { COLORS } from './palette.ts';
+import { createArrow, createKnob, createStick, KNOB_COLORS, STICK_M } from './leverParts.ts';
 
-const STICK_M = 0.2;
-const KNOB_RADIUS_M = 0.038;
 const MAX_TILT = 0.5;
 /** Tyle trzeba przesunąć dłoń, żeby wychylić dźwignię do końca. */
 const FULL_TRAVEL_M = 0.09;
@@ -36,8 +22,6 @@ const NEAR_M = 0.15;
 /** Dalej wystarczy wycelować w gałkę promieniem kontrolera. */
 const RAY_REACH_M = 1.6;
 const RAY_MISS_M = 0.09;
-
-const KNOB_COLORS = { idle: 0x33383b, hint: 0xf2a93b, reachable: 0xf6f1e7, held: 0xe8602c } as const;
 
 interface Grip {
   lever: Lever;
@@ -171,7 +155,7 @@ class Lever {
   wasReachable = false;
 
   private readonly pivot = new Group();
-  private readonly knob = new Mesh(new SphereGeometry(KNOB_RADIUS_M, 20, 14), new MeshLambertMaterial());
+  private readonly knob = createKnob();
   private readonly arrow = createArrow();
   /** Kierunek dodatniego wychylenia w układzie kabiny. */
   private readonly positive: Vector3;
@@ -181,13 +165,7 @@ class Lever {
   constructor([x, y, z]: number[], positive: Vector3) {
     this.positive = positive;
     this.tiltAxis = new Vector3(0, 1, 0).cross(positive);
-    const stick = new Mesh(
-      new CylinderGeometry(0.011, 0.016, STICK_M, 10),
-      new MeshLambertMaterial({ color: COLORS.steel }),
-    );
-    stick.position.y = STICK_M / 2;
-    this.knob.position.y = STICK_M;
-    this.pivot.add(stick, this.knob);
+    this.pivot.add(createStick(), this.knob);
     this.object.position.set(x, y, z);
     this.object.add(this.pivot, this.arrow);
   }
@@ -256,18 +234,4 @@ function createSign({ nazwa, opis }: { nazwa: string; opis: string[] }, side: nu
   mesh.position.set(x, y, z);
   mesh.rotation.set(-0.35, Math.atan2(-x, -z), 0, 'YXZ');
   return mesh;
-}
-
-/** Płaska strzałka. Leżąca na płask wskazuje kierunek −Z. */
-function createArrow(): Mesh {
-  const shape = new Shape()
-    .moveTo(-0.018, -0.055)
-    .lineTo(0.018, -0.055)
-    .lineTo(0.018, 0.01)
-    .lineTo(0.046, 0.01)
-    .lineTo(0, 0.065)
-    .lineTo(-0.046, 0.01)
-    .lineTo(-0.018, 0.01) as Shape;
-  const material = new MeshBasicMaterial({ color: KNOB_COLORS.hint, side: DoubleSide, toneMapped: false, fog: false });
-  return new Mesh(new ShapeGeometry(shape), material);
 }
