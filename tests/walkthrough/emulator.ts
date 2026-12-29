@@ -3,8 +3,9 @@ import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import type { TestContext } from 'node:test';
 import type { XRDevice } from 'iwer';
-import { chromium, type Page } from 'playwright-core';
+import type { Page } from 'playwright-core';
 import { preview } from 'vite';
+import { launchBrowser } from '../../scripts/browser.ts';
 import { getScene, type SceneNumber } from '../../src/content/scenes.ts';
 
 export interface EmulatedWindow extends Window {
@@ -59,11 +60,7 @@ export class EmulatedApp {
   static async open(test: TestContext, query: string, pose: Pose): Promise<EmulatedApp> {
     const server = await preview({ preview: { port: 0 }, logLevel: 'error' });
     test.after(() => server.close());
-    const browser = await chromium.launch({
-      executablePath: process.env.CHROMIUM_PATH,
-      channel: process.env.CHROMIUM_PATH ? undefined : 'chrome',
-      args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'],
-    });
+    const browser = await launchBrowser();
     test.after(() => browser.close());
     // Lokalny serwer podglądu używa własnego, niepodpisanego certyfikatu.
     const page = await browser.newPage({ viewport: VIEWPORT, ignoreHTTPSErrors: true });

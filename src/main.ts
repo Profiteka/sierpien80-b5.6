@@ -15,7 +15,7 @@ void start();
 
 async function start(): Promise<void> {
   const vrSupported = await isVrSupported();
-  const overlay = params.debug ? new PageOverlay(errors, vrSupported) : null;
+  const overlay = params.debug ? new PageOverlay(errors, vrSupported, params.debugInVr) : null;
   if (!vrSupported) {
     page.showUnsupported();
     return;
@@ -26,7 +26,7 @@ async function start(): Promise<void> {
     page.showProgress(ENGINE_SHARE);
     const app = await VrApp.load(vrView, {
       errors,
-      debug: params.debug,
+      debugInVr: params.debugInVr,
       startStage: params.skip,
       onProgress: (share) => page.showProgress(ENGINE_SHARE + share * (1 - ENGINE_SHARE)),
       onEntered: () => (document.documentElement.dataset.vr = 'on'),

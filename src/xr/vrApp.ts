@@ -2,7 +2,7 @@ import { ReferenceSpaceType, SessionMode, VisibilityState, World } from '@iwsdk/
 import { AudioOutput } from '../audio/audioOutput.ts';
 import { Recordings } from '../audio/recordings.ts';
 import { SpeechPlayer } from '../audio/speechPlayer.ts';
-import { FOVEATION, FRAME_RATES_HZ, IS_TEST_VERSION, VIEW_RANGE_M } from '../config.ts';
+import { FOVEATION, FRAME_RATES_HZ, VIEW_RANGE_M } from '../config.ts';
 import { getScene, SCENE_NUMBERS, type SceneNumber } from '../content/scenes.ts';
 import { DebugPanel } from '../debug/debugPanel.ts';
 import type { ErrorLog } from '../debug/errorLog.ts';
@@ -20,7 +20,7 @@ import { ScreenFade } from './screenFade.ts';
 export interface VrAppOptions {
   errors: ErrorLog;
   /** Pokazuje w VR nakładkę diagnostyczną. */
-  debug: boolean;
+  debugInVr: boolean;
   /** Etap, od którego zaczyna się pierwsza scena. */
   startStage: string | null;
   /** Postęp wczytywania: od 0 do 1. */
@@ -90,9 +90,9 @@ export class VrApp {
     this.startStage = options.startStage;
     this.fade = new ScreenFade(world.camera);
     this.monitor = new Monitor(world.renderer, options.errors);
-    this.debugPanel = options.debug ? new DebugPanel(world.scene, this.monitor) : null;
+    this.debugPanel = options.debugInVr ? new DebugPanel(world.scene, this.monitor) : null;
     this.director = new SceneDirector(world, this.fade, (number, actions) => {
-      this.monitor.reset();
+      this.monitor.begin(number);
       const scene = this.createScene(number, actions);
       this.debugPanel?.follow(scene);
       return scene;
@@ -130,7 +130,7 @@ export class VrApp {
       speech: this.speech!,
       actions,
       startStage,
-      measurements: () => (IS_TEST_VERSION ? this.monitor.summary() : []),
+      measurements: () => (this.debugPanel ? this.monitor.summary() : []),
     };
     return number === 1 ? new CraneScene(context) : new GateScene(context);
   }
@@ -149,7 +149,6 @@ export class VrApp {
   }
 
   private begin(): void {
-    this.monitor.reset();
     this.world.renderMode = 'continuous';
     this.world.renderer.xr.setFoveation(FOVEATION);
     void this.setFrameRate(FRAME_RATES_HZ);

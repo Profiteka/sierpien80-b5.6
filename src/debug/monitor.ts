@@ -1,11 +1,12 @@
-import type { WebGLRenderer } from '@iwsdk/core';
+import type { WebGLRenderer } from 'three';
+import type { SceneNumber } from '../content/scenes.ts';
 import type { ErrorLog } from './errorLog.ts';
 import { FrameStats, type FrameSummary } from './frameStats.ts';
 import { LostFrames } from './lostFrames.ts';
 
 const NO_STAGE = '–';
 
-/** Zbiera pomiary jednej sceny i podaje je jako wiersze tekstu dla obu nakładek diagnostycznych. */
+/** Zbiera pomiary scen i podaje je jako wiersze tekstu dla obu nakładek diagnostycznych. */
 export class Monitor {
   /** Częstotliwość odświeżania sesji w hercach. */
   frameRateHz: number | null = null;
@@ -13,6 +14,9 @@ export class Monitor {
   private readonly renderer: WebGLRenderer;
   private readonly errors: ErrorLog;
   private readonly frames = new FrameStats();
+  /** Wyniki scen zagranych przed bieżącą. */
+  private readonly finished = new Map<SceneNumber, FrameSummary>();
+  private scene: SceneNumber = 1;
   private lost = new LostFrames();
   private lastFrameAt: number | null = null;
   /** Czas pracy procesora w ostatniej klatce. */
@@ -26,8 +30,10 @@ export class Monitor {
     this.errors = errors;
   }
 
-  /** Zaczyna pomiar nowej sceny. */
-  reset(): void {
+  /** Zaczyna pomiar sceny. Wynik poprzedniej zostaje zapamiętany. */
+  begin(scene: SceneNumber): void {
+    this.keepResult();
+    this.scene = scene;
     this.frames.reset();
     this.lost = new LostFrames();
     this.lastFrameAt = null;
@@ -79,6 +85,19 @@ export class Monitor {
       `Średnio ${format(averageFps, 1)} klatek na sekundę przy odświeżaniu ${this.frameRateHz ?? '–'} Hz.`,
       `Najgorszy 1%: ${format(worstFps, 1)}. Rysowanie: najwyżej ${format(this.drawCalls.max)}. Błędy: ${errors || 'brak'}.`,
     ];
+  }
+
+  /** Płynność każdej zagranej sceny. Gdy scena była grana kilka razy, liczy się ostatni raz. */
+  results(): string[] {
+    this.keepResult();
+    return [...this.finished].map(([scene, result]) => `Scena ${scene}: średnio ${formatFrames(result)}`);
+  }
+
+  private keepResult(): void {
+    const result = this.frames.totalSummary();
+    if (result.frames > 0) {
+      this.finished.set(this.scene, result);
+    }
   }
 
   lines(): string[] {

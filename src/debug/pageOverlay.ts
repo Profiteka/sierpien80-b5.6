@@ -5,7 +5,7 @@ import './pageOverlay.css';
 const REFRESH_MS = 1000;
 const COPY_LABEL = 'Kopiuj raport';
 
-/** Nakładka diagnostyczna na ekranie startowym. Po wyjściu z VR pokazuje pomiary ostatniej sceny. Da się ją zwinąć. */
+/** Nakładka diagnostyczna na ekranie startowym. Po wyjściu z VR pokazuje pomiary zagranych scen. Da się ją zwinąć. */
 export class PageOverlay {
   private monitor: Monitor | null = null;
   private loadedAfterS: number | null = null;
@@ -13,7 +13,8 @@ export class PageOverlay {
   private readonly vrSupported: boolean;
   private readonly report = document.createElement('pre');
 
-  constructor(errors: ErrorLog, vrSupported: boolean) {
+  /** @param isOpen czy okienko jest od razu rozwinięte */
+  constructor(errors: ErrorLog, vrSupported: boolean, isOpen: boolean) {
     this.errors = errors;
     this.vrSupported = vrSupported;
 
@@ -29,7 +30,7 @@ export class PageOverlay {
     title.textContent = 'Pomiary';
     const box = document.createElement('details');
     box.className = 'diagnostics';
-    box.open = true;
+    box.open = isOpen;
     box.append(title, this.report, copy);
     document.body.append(box);
 
@@ -49,7 +50,7 @@ export class PageOverlay {
       `Kompilacja: ${__BUILD_ID__}`,
       `Ładowanie: ${this.loadedAfterS?.toLocaleString('pl-PL', { maximumFractionDigits: 1 }) ?? '–'} s`,
       ...(this.monitor
-        ? [...this.monitor.lines(), ...this.monitor.details()]
+        ? [...this.monitor.results(), ...this.monitor.lines(), ...this.monitor.details()]
         : [`VR w tej przeglądarce: ${this.vrSupported ? 'tak' : 'nie'}`]),
       ...this.errors.latest.map(({ text, count }) => `Błąd ×${count}: ${text}`),
     ].join('\n');

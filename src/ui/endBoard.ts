@@ -1,4 +1,5 @@
-import { Group, type World } from '@iwsdk/core';
+import type { World } from '@iwsdk/core';
+import { Group } from 'three';
 import { TEXT_DEG } from '../config.ts';
 import type { EndBoardSection, SceneContent } from '../content/scenes.ts';
 import { BUTTON_PRIMARY, BUTTON_SECONDARY, PanelButton } from './panelButton.ts';

@@ -1,4 +1,4 @@
-import type { Object3D } from '@iwsdk/core';
+import type { Object3D } from 'three';
 import { TEXT_DEG } from '../config.ts';
 import type { VrScene } from '../scenes/scene.ts';
 import { PLATE, sizeForAngle, TextPanel, textStyle } from '../ui/textPanel.ts';
