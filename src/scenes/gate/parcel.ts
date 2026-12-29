@@ -1,7 +1,8 @@
-import { Mesh, Quaternion, Vector3, type World } from '@iwsdk/core';
+import type { World } from '@iwsdk/core';
+import { type BufferGeometry, Mesh, Quaternion, Vector3 } from 'three';
 import { shorterWay } from '../../angles.ts';
+import { smooth } from '../../curves.ts';
 import { type Hand, HANDS, pulse } from '../../xr/haptics.ts';
-import { smooth } from '../people/moves.ts';
 import { type Point3, SolidBuilder } from '../solidBuilder.ts';
 import { createLitMaterial } from './dusk.ts';
 
@@ -40,7 +41,7 @@ export class Parcel {
 
   constructor(world: World) {
     this.world = world;
-    this.object = new Mesh(createShape(), this.material);
+    this.object = new Mesh(createParcelShape(), this.material);
   }
 
   /** Dłoń, która trzyma paczkę. */
@@ -127,7 +128,7 @@ export class Parcel {
 }
 
 /** Szary papier przewiązany sznurkiem na krzyż, a nad nim pętla do trzymania. */
-function createShape() {
+export function createParcelShape(): BufferGeometry {
   const [width, height, depth] = SIZE_M;
   const [paper, string] = ['#b98d5c', '#ecdcb8'];
   const top = height / 2;

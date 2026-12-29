@@ -5,12 +5,11 @@ import { getScene } from '../../src/content/scenes.ts';
 import { barsOfWing, playerPlace, SPACE } from '../../src/scenes/gate/gateSpace.ts';
 import { LEAFLET_MOVES, LeafletChain } from '../../src/scenes/gate/people/leafletChain.ts';
 import { distance, PASSERS } from '../../src/scenes/gate/people/layout.ts';
-import type { Crowd } from '../../src/scenes/people/crowd.ts';
+import { Actor } from '../../src/scenes/people/actor.ts';
 import { PASS_M } from '../../src/scenes/people/gateMoves.ts';
-import { MoveLibrary, type MoveName, MOVES } from '../../src/scenes/people/moveLibrary.ts';
-import { mix, mixPoint } from '../../src/scenes/people/moves.ts';
-import { Performer } from '../../src/scenes/people/performer.ts';
+import { MoveLibrary, type MoveName } from '../../src/scenes/people/moveLibrary.ts';
 import type { Point2, Point3 } from '../../src/scenes/solidBuilder.ts';
+import { RecordedCrowd } from './recordedCrowd.ts';
 
 const { lancuch: CHAIN, odstep_m: APART_M } = scena2.ludzie.kartki;
 const PLACES = CHAIN.map(({ id }): Point2 => {
@@ -18,6 +17,8 @@ const PLACES = CHAIN.map(({ id }): Point2 => {
   return speaker ? [speaker.x_m, speaker.z_m] : PASSERS.find((one) => one.id === id)!.place;
 });
 const FRAME_S = 1 / 72;
+/** Środek prawej dłoni, gdy postać stoi prosto. */
+const PALM_R: Point3 = [-0.185, 0.8, 0];
 /** Tyle zostaje do końca etapu, gdy kartki ruszają: przerwa i kwestia lektora, która o nich mówi. */
 const STAGE_LEFT_S = (() => {
   const { etapy, kwestie } = getScene(2);
@@ -25,36 +26,6 @@ const STAGE_LEFT_S = (() => {
   const { kwestia, po_s = 0 } = steps[steps.findIndex(({ zdarzenie }) => zdarzenie === 'kartki') + 1];
   return po_s + kwestie.find(({ id }) => id === kwestia)!.czas_s;
 })();
-
-/** Zapis tłumu bez karty graficznej: wystarczy, żeby policzyć, gdzie widać plik kartek. */
-class RecordedCrowd {
-  private readonly people = new Map<number, { at: Point3; facing: number; moves: [number, number, number] }>();
-  private readonly names: readonly MoveName[];
-
-  constructor(names: readonly MoveName[]) {
-    this.names = [...new Set(names)];
-  }
-
-  place(person: number, x: number, y: number, z: number, facing: number): void {
-    this.people.set(person, { moves: [0, 0, 0], ...this.people.get(person), at: [x, y, z], facing });
-  }
-
-  move(person: number, current: number, next = current, share = 0): void {
-    this.people.get(person)!.moves = [current, next, share];
-  }
-
-  copy(source: number, target: number): void {
-    this.people.set(target, structuredClone(this.people.get(source)!));
-  }
-
-  propOf(person: number): { at: Point3; scale: number } {
-    const { at: [x, y, z], facing, moves: [current, next, share] } = this.people.get(person)!;
-    const [from, to] = [current, next].map((value) => MOVES[this.names[Math.floor(value)]].pose(value % 1));
-    const [aside, up, ahead] = mixPoint(from.prop, to.prop, share);
-    const [sin, cos] = [Math.sin(facing), Math.cos(facing)];
-    return { at: [x + aside * cos + ahead * sin, y + up, z - aside * sin + ahead * cos], scale: mix(from.propScale, to.propScale, share) };
-  }
-}
 
 test('sąsiedzi w łańcuchu stoją na odległość dwóch wyciągniętych rąk', () => {
   assert.ok(Math.abs(APART_M - 2 * PASS_M.ahead) < 0.001);
@@ -81,37 +52,48 @@ test('ludzie z kartkami nie stoją tuż przy graczu', () => {
   }
 });
 
-test('plik obchodzi wszystkich, nie skacze i zdąży przed końcem etapu', () => {
-  const names: MoveName[] = [...LEAFLET_MOVES, 'drepcze', 'stoi'];
+test('plik obchodzi wszystkich, nie skacze, nie wypada z rąk i zdąży przed końcem etapu', () => {
+  const names: MoveName[] = [...LEAFLET_MOVES, 'stoi'];
   const recorded = new RecordedCrowd(names);
-  const crowd = recorded as unknown as Crowd;
   const moves = new MoveLibrary(names);
   const people = PLACES.map(([x, z], person) => {
     const facing = z < SPACE.brama.z_m ? 0 : Math.PI;
-    return new Performer(crowd, moves, person, { x, z, facing }, person === 0 ? 'trzyma_kartki' : 'stoi');
+    return new Actor(recorded.asCrowd, moves, person, { x, z, facing }, person === 0 ? 'trzyma_kartki' : 'stoi');
   });
   const stack = people.length;
-  const chain = new LeafletChain(crowd, people, stack);
+  const chain = new LeafletChain(recorded.asCrowd, people, stack);
+  const middleOfStack = () => recorded.pointOf(stack, 'prop', [0, 0, 0]);
+  const toNearestPalm = (at: Point3) => Math.min(...people.map(({ person }) => apart(at, recorded.pointOf(person, 'handR', PALM_R))));
 
   const advance = () => {
+    const passedAt = chain.direct(FRAME_S);
     people.forEach((one) => one.update(FRAME_S));
-    return chain.update(FRAME_S);
+    chain.update();
+    return passedAt;
   };
   for (let i = 0; i < 3 / FRAME_S; i++) {
     assert.equal(advance(), null, 'przed sygnałem nikt nie podaje kartek');
   }
   chain.start();
-  let [clockS, passes, last] = [0, 0, recorded.propOf(stack)];
+  let [clockS, passes, last] = [0, 0, middleOfStack()];
   while (passes < people.length - 1) {
     clockS += FRAME_S;
     assert.ok(clockS < STAGE_LEFT_S - 1, 'kartki idą za wolno');
     if (advance()) {
       passes++;
     }
-    const now = recorded.propOf(stack);
-    assert.ok(Math.hypot(...now.at.map((value, axis) => value - last.at[axis])) < 0.03, `plik przeskoczył po ${clockS.toFixed(2)} s`);
-    assert.ok(now.scale > 0.999, `plik zmalał po ${clockS.toFixed(2)} s`);
+    const now = middleOfStack();
+    assert.ok(apart(now, last) < 0.03, `plik przeskoczył po ${clockS.toFixed(2)} s`);
+    assert.ok(toNearestPalm(now) < 0.13, `plik wisi w powietrzu po ${clockS.toFixed(2)} s`);
     last = now;
   }
-  assert.equal(advance(), null, 'reszta pliku zostaje u ostatniej osoby');
+  for (let i = 0; i < 6 / FRAME_S; i++) {
+    assert.equal(advance(), null, 'reszta pliku zostaje u ostatniej osoby');
+  }
+  assert.ok(apart(middleOfStack(), recorded.pointOf(people.length - 1, 'handR', PALM_R)) < 0.13);
+  assert.ok(people.slice(0, -1).every(({ holds }) => holds), 'każdy zostaje ze swoją kartką');
 });
+
+function apart(one: Point3, other: Point3): number {
+  return Math.hypot(...one.map((value, axis) => value - other[axis]));
+}

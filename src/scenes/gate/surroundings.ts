@@ -5,17 +5,17 @@ import {
   Float32BufferAttribute,
   Mesh,
   MeshBasicMaterial,
-  type Object3D,
   PlaneGeometry,
-} from '@iwsdk/core';
+} from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { canvasTexture, createCanvas } from '../../ui/canvas.ts';
 import { createGlowTexture } from '../../ui/glow.ts';
 import { SeededRandom } from '../../random.ts';
 import { type Point3, SolidBuilder } from '../solidBuilder.ts';
 import { StillGroup } from '../stillGroup.ts';
+import { keepFacing, subdivide } from '../triangles.ts';
 import { addDecorations } from './decorations.ts';
-import { createDuskSky, createLitMaterial, subdivide } from './dusk.ts';
+import { createDuskSky, createLitMaterial } from './dusk.ts';
 import { SPACE } from './gateSpace.ts';
 import { COLORS } from './palette.ts';
 import { addShipyard, addTown } from './skyline.ts';
@@ -24,6 +24,8 @@ import { addBushes, addGate, addLoudspeakers, addPassOffice, addStreetLamps, add
 
 /** Największy bok trójkąta na bryłach blisko lamp. */
 const NEAR_EDGE_M = 0.8;
+/** Skąd gracz może patrzeć we wszystkich etapach. Ścian widocznych stamtąd tylko od tyłu nie rysujemy. */
+const EYES = { x: [-2.5, 2.6], y: [0.6, 2.2], z: [-5.6, 1.6] } as const;
 
 /** Wszystko, co pod bramą stoi nieruchomo. Każda grupa brył to jedno wywołanie rysowania. */
 export function createSurroundings(): StillGroup {
@@ -44,9 +46,9 @@ export function createSurroundings(): StillGroup {
     createDuskSky(),
     createOuterGround(),
     createSquare(),
-    new Mesh(subdivide(near.lit.buildGeometry(), NEAR_EDGE_M), createLitMaterial()),
-    new Mesh(far.lit.buildGeometry(), createLitMaterial()),
-    new Mesh(near.bright.buildGeometry(), new MeshBasicMaterial({ vertexColors: true, toneMapped: false })),
+    new Mesh(subdivide(keepFacing(near.lit.buildGeometry(), EYES), NEAR_EDGE_M), createLitMaterial()),
+    new Mesh(keepFacing(far.lit.buildGeometry(), EYES), createLitMaterial()),
+    new Mesh(keepFacing(near.bright.buildGeometry(), EYES), new MeshBasicMaterial({ vertexColors: true, toneMapped: false })),
     createBoards(),
     createHalos([
       ...LANTERNS.map((place): Halo => ({ place, color: '#ffb65e', sizeM: 1.9 })),
@@ -58,7 +60,7 @@ export function createSurroundings(): StillGroup {
 }
 
 /** Ziemia poza malowanym placem. */
-function createOuterGround(): Mesh {
+export function createOuterGround(): Mesh {
   const shape = new PlaneGeometry(420, 420, 24, 24).rotateX(-Math.PI / 2).translate(0, -0.06, -40);
   return new Mesh(shape, createLitMaterial(plainTexture(COLORS.ground)));
 }
@@ -71,7 +73,7 @@ function plainTexture(color: string) {
 }
 
 /** Dwie jasne tablice oparte o ścianę biura. Zamiast tekstu mają nieczytelne linie (F2-10). */
-function createBoards(): Object3D {
+export function createBoards(): Mesh {
   const [width, height, leanDeg] = [1.22, 1.98, 11];
   const boards = SPACE.tablice.map(({ x_m, z_m }, index) =>
     new PlaneGeometry(width, height, 4, 6)

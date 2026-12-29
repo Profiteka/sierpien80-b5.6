@@ -1,4 +1,4 @@
-import type { Mesh } from '@iwsdk/core';
+import type { Mesh } from 'three';
 import { SeededRandom } from '../../random.ts';
 import { GroundMap } from '../groundMap.ts';
 import type { Point2 } from '../solidBuilder.ts';

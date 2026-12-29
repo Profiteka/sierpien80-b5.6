@@ -1,3 +1,4 @@
+import type { World } from '@iwsdk/core';
 import {
   CylinderGeometry,
   Float32BufferAttribute,
@@ -8,8 +9,7 @@ import {
   Ray,
   SphereGeometry,
   Vector3,
-  type World,
-} from '@iwsdk/core';
+} from 'three';
 import { HINT_COLOR } from '../../config.ts';
 import { INK } from '../../ui/textPanel.ts';
 import { type Hand, HANDS, pulse } from '../../xr/haptics.ts';

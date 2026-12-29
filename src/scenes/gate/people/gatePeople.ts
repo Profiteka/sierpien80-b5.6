@@ -1,10 +1,10 @@
-import type { Group } from '@iwsdk/core';
+import type { Group } from 'three';
 import scena2 from '../../../../content/scena2.json' with { type: 'json' };
 import { SeededRandom } from '../../../random.ts';
+import { Actor } from '../../people/actor.ts';
 import { Crowd, type Figure } from '../../people/crowd.ts';
 import { MoveLibrary, MOVES } from '../../people/moveLibrary.ts';
 import { phaseAt } from '../../people/moves.ts';
-import { Performer } from '../../people/performer.ts';
 import { dressTownsman, dressTownswoman, dressWorker, seenFromFar } from '../../people/wardrobe.ts';
 import type { Point3 } from '../../solidBuilder.ts';
 import { createDuskLight } from '../dusk.ts';
@@ -33,7 +33,7 @@ export class GatePeople {
   private readonly crowd: Crowd;
   private readonly moves: MoveLibrary;
   private readonly bystanders: readonly { person: number; look: Bystander; offset: number }[];
-  private readonly passers: readonly Performer[];
+  private readonly passers: readonly Actor[];
   private readonly leaflets: LeafletChain;
   private clockS = 0;
 
@@ -53,7 +53,9 @@ export class GatePeople {
       ...LEAFLET_MOVES,
       ...[...PASSERS, ...bystanders].map(({ move }) => move),
     ]);
-    this.crowd = new Crowd(figures, this.moves, { light: createDuskLight(), isPatterned: true, shadow: SHADE });
+    // Aktorami są wszyscy sprzed tłumu, który tylko stoi: rozmówcy, brat, ludzie z kartkami i sam plik kartek.
+    const actors = Array.from({ length: BYSTANDERS_AT }, (_, person) => person);
+    this.crowd = new Crowd(figures, this.moves, { light: createDuskLight(), isPatterned: true, shadow: SHADE, actors });
     this.speakers = SPEAKERS.map((speaker, person) => new Speaker(this.crowd, this.moves, person, speaker));
     this.brother = new Brother(this.crowd, this.moves, BROTHER_AT);
     this.passers = this.createPassers();
@@ -87,17 +89,23 @@ export class GatePeople {
     this.leaflets.start();
   }
 
-  /** Zwraca miejsce, w którym kartki właśnie zmieniły właściciela. */
-  update(deltaS: number): Point3 | null {
-    const { crowd, moves } = this;
+  /**
+   * Zwraca miejsce, w którym kartki właśnie zmieniły właściciela.
+   * @param playersEyes oczy gracza: patrzą na nie ci, którzy z nim rozmawiają
+   * @param parcel środek paczki w dłoni gracza
+   */
+  update(deltaS: number, playersEyes: Point3, parcel: Point3): Point3 | null {
+    const { crowd, moves, leaflets } = this;
     this.clockS += deltaS;
     for (const { person, look: { move }, offset } of this.bystanders) {
       crowd.move(person, moves.at(move, phaseAt(MOVES[move], this.clockS, offset)));
     }
-    this.speakers.forEach((speaker) => speaker.update(deltaS));
-    this.brother.update(deltaS);
+    const passedAt = leaflets.direct(deltaS);
+    // Ludzie, którzy podają sobie kartki, patrzą na siebie, a nie na gracza.
+    this.speakers.forEach((speaker) => speaker.update(deltaS, leaflets.isPassing ? null : playersEyes));
+    this.brother.update(deltaS, playersEyes, parcel);
     this.passers.forEach((passer) => passer.update(deltaS));
-    const passedAt = this.leaflets.update(deltaS);
+    leaflets.update();
     crowd.commit();
     return passedAt;
   }
@@ -107,21 +115,21 @@ export class GatePeople {
     this.moves.texture.dispose();
   }
 
-  private createPassers(): Performer[] {
+  private createPassers(): Actor[] {
     return PASSERS.map(({ place: [x, z], move }, index) => {
       const facing = z < SPACE.brama.z_m ? 0 : Math.PI;
-      const passer = new Performer(this.crowd, this.moves, PASSERS_AT + index, { x, z, facing }, move, index * 0.3);
+      const passer = new Actor(this.crowd, this.moves, PASSERS_AT + index, { x, z, facing }, move, index * 0.3);
       passer.isVisible = false;
       return passer;
     });
   }
 
   private createLeaflets(): LeafletChain {
-    const performers = new Map([
-      ...SPEAKERS.map(({ id }, index) => [id, this.speakers[index].performer] as const),
+    const actors = new Map([
+      ...SPEAKERS.map(({ id }, index) => [id, this.speakers[index].actor] as const),
       ...PASSERS.map(({ id }, index) => [id, this.passers[index]] as const),
     ]);
-    return new LeafletChain(this.crowd, LEAFLETS.lancuch.map(({ id }) => performers.get(id)!), STACK_AT);
+    return new LeafletChain(this.crowd, LEAFLETS.lancuch.map(({ id }) => actors.get(id)!), STACK_AT);
   }
 }
 

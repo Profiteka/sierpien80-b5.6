@@ -1,4 +1,4 @@
-import { Mesh, MeshBasicMaterial, TorusGeometry } from '@iwsdk/core';
+import { Mesh, MeshBasicMaterial, TorusGeometry } from 'three';
 import { HINT_COLOR } from '../../config.ts';
 import { SPACE } from './gateSpace.ts';
 import { HANDOVER } from './people/brother.ts';

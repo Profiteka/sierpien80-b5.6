@@ -9,7 +9,7 @@ import {
   Mesh,
   MeshBasicMaterial,
   Vector3,
-} from '@iwsdk/core';
+} from 'three';
 import scena2 from '../../../content/scena2.json' with { type: 'json' };
 import { radians } from '../../angles.ts';
 import { createSky } from '../../ui/sky.ts';
@@ -69,36 +69,6 @@ export function createLitMaterial(map: CanvasTexture | null = null): MeshBasicMa
   };
   material.customProgramCacheKey = () => `zmierzch ${color}`;
   return material;
-}
-
-/** Dzieli długie ściany na mniejsze trójkąty, żeby plama światła lampy miała na nich kształt. */
-export function subdivide(shape: BufferGeometry, longestM: number): BufferGeometry {
-  const names = ['position', 'normal', 'color'] as const;
-  const sources = names.map((name) => shape.getAttribute(name));
-  const targets: number[][] = names.map(() => []);
-  type Corner = number[][];
-  const cornerAt = (index: number): Corner =>
-    sources.map((source) => [source.getX(index), source.getY(index), source.getZ(index)]);
-  const between = (a: Corner, b: Corner): Corner => a.map((values, i) => values.map((value, j) => (value + b[i][j]) / 2));
-  const lengthOf = (a: Corner, b: Corner) => Math.hypot(...a[0].map((value, i) => value - b[0][i]));
-  const add = (a: Corner, b: Corner, c: Corner): void => {
-    const sides = [lengthOf(a, b), lengthOf(b, c), lengthOf(c, a)];
-    const longest = sides.indexOf(Math.max(...sides));
-    if (sides[longest] <= longestM) {
-      [a, b, c].forEach((corner) => corner.forEach((values, i) => targets[i].push(...values)));
-      return;
-    }
-    // Zawsze dzieli się najdłuższy bok, więc sąsiednie trójkąty dzielą wspólną krawędź w tym samym miejscu.
-    const [from, to, tip] = longest === 0 ? [a, b, c] : longest === 1 ? [b, c, a] : [c, a, b];
-    const middle = between(from, to);
-    add(from, middle, tip);
-    add(middle, to, tip);
-  };
-  for (let i = 0; i < sources[0].count; i += 3) {
-    add(cornerAt(i), cornerAt(i + 1), cornerAt(i + 2));
-  }
-  names.forEach((name, i) => shape.setAttribute(name, new Float32BufferAttribute(targets[i], 3)));
-  return shape;
 }
 
 /** Niebo według R5: granat, a nad horyzontem fiolet i róż po zachodzie słońca. */

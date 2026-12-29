@@ -1,4 +1,4 @@
-import { Group } from '@iwsdk/core';
+import { Group } from 'three';
 import { radians, shorterWay } from '../../angles.ts';
 import { TEXT_DEG } from '../../config.ts';
 import { GazeFollower } from '../../ui/gazeFollower.ts';

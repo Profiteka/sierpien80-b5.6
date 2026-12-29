@@ -1,9 +1,9 @@
 import scena2 from '../../../../content/scena2.json' with { type: 'json' };
+import { Actor } from '../../people/actor.ts';
 import type { Crowd } from '../../people/crowd.ts';
 import { towards, turnBetween } from '../../people/journey.ts';
 import type { MoveLibrary, MoveName } from '../../people/moveLibrary.ts';
-import { Performer } from '../../people/performer.ts';
-import type { Point2 } from '../../solidBuilder.ts';
+import type { Point2, Point3 } from '../../solidBuilder.ts';
 import { playerPlace, SPACE } from '../gateSpace.ts';
 
 /** Do kogo zwraca się gracz. Od tego zależy, którą kwestię usłyszy. */
@@ -15,15 +15,15 @@ const GATE: Point2 = [0, SPACE.brama.z_m];
 const HALF_TURNED = 0.55;
 
 const POINTING = ['pokazuje_w_lewo', 'pokazuje_w_prawo', 'pokazuje_przed_siebie_w_lewo', 'pokazuje_przed_siebie_w_prawo'] as const;
-export const SPEAKER_MOVES: readonly MoveName[] = [
-  ...POINTING, 'rozmawia', 'macha', 'drepcze', ...scena2.ludzie.rozmowcy.map(({ ruch }) => ruch as MoveName),
-];
+export const SPEAKER_MOVES: readonly MoveName[] = [...POINTING, 'rozmawia', 'macha', ...scena2.ludzie.rozmowcy.map(({ ruch }) => ruch as MoveName)];
 
 /** Osoba, którą gracz może wskazać i zapytać. */
 export class Speaker {
   readonly kind: Addressee;
   readonly place: Point2;
-  readonly performer: Performer;
+  readonly actor: Actor;
+  /** Czy gracz ją właśnie wskazuje. Wtedy na niego patrzy, jak ktoś, kto czuje na sobie czyjś wzrok. */
+  isNoticed = false;
 
   private readonly crowd: Crowd;
   private readonly restingMove: MoveName;
@@ -31,6 +31,7 @@ export class Speaker {
   private readonly facings: { alone: number; open: number; answering: number };
   private readonly gesture: MoveName;
   private isOpen = false;
+  private isFacingPlayer = false;
 
   constructor(crowd: Crowd, moves: MoveLibrary, person: number, { kogo, x_m, z_m, ruch }: (typeof scena2.ludzie.rozmowcy)[number]) {
     this.crowd = crowd;
@@ -42,7 +43,7 @@ export class Speaker {
     const alone = isWorker ? 0 : towards(this.place, GATE);
     this.facings = { alone, answering, open: turnBetween(alone, answering, isWorker ? 0.4 : HALF_TURNED) };
     this.gesture = isWorker ? 'rozmawia' : pointingAt(this.place, answering);
-    this.performer = new Performer(crowd, moves, person, { x: x_m, z: z_m, facing: alone }, this.restingMove, (person * 0.37) % 1);
+    this.actor = new Actor(crowd, moves, person, { x: x_m, z: z_m, facing: alone }, this.restingMove, (person * 0.37) % 1);
   }
 
   /** Mieszkańcy zwracają się trochę do gracza, gdy może ich zapytać. */
@@ -53,27 +54,36 @@ export class Speaker {
 
   /** Odwraca się do gracza i odpowiada: mieszkaniec pokazuje przy tym bramę. */
   answer(): void {
-    this.performer.turnTo(this.facings.answering);
-    this.performer.perform(this.gesture);
+    this.facePlayer(this.gesture);
   }
 
   /** Macha do gracza, żeby zwrócić jego uwagę. */
   beckon(): void {
-    this.performer.turnTo(this.facings.answering);
-    this.performer.perform('macha');
+    this.facePlayer('macha');
   }
 
   rest(): void {
-    this.performer.turnTo(this.isOpen ? this.facings.open : this.facings.alone);
-    this.performer.perform(this.restingMove);
+    this.isFacingPlayer = false;
+    this.actor.turnTo(this.isOpen ? this.facings.open : this.facings.alone);
+    this.actor.perform(this.restingMove);
   }
 
   highlight(strength: number): void {
-    this.crowd.highlight(this.performer.person, strength);
+    this.crowd.highlight(this.actor.person, strength);
   }
 
-  update(deltaS: number): void {
-    this.performer.update(deltaS);
+  /** @param playersEyes oczy gracza, na które patrzy, gdy z nim rozmawia. `null` zostawia wzrok komuś innemu. */
+  update(deltaS: number, playersEyes: Point3 | null): void {
+    if (playersEyes) {
+      this.actor.lookAt(this.isFacingPlayer || this.isNoticed ? playersEyes : null);
+    }
+    this.actor.update(deltaS);
+  }
+
+  private facePlayer(move: MoveName): void {
+    this.isFacingPlayer = true;
+    this.actor.turnTo(this.facings.answering);
+    this.actor.perform(move);
   }
 }
 

@@ -1,4 +1,4 @@
-import { DirectionalLight, Group, HemisphereLight, Quaternion } from '@iwsdk/core';
+import { DirectionalLight, Group, HemisphereLight, Quaternion, Vector3 } from 'three';
 import { radians } from '../../angles.ts';
 import { TEXT_DEG } from '../../config.ts';
 import { interfaceTexts } from '../../content/interface.ts';
@@ -57,6 +57,7 @@ export class GateScene implements VrScene {
   private readonly subtitles = new SubtitleStand();
   private readonly exit: PanelButton;
   private readonly headTurn = new Quaternion();
+  private readonly eyes = new Vector3();
   private hasBegun = false;
   /** Osoba, którą gracz zapytał jako ostatnią, i ta, która właśnie odpowiada. */
   private asked: Speaker | null = null;
@@ -99,18 +100,19 @@ export class GateScene implements VrScene {
       this.beginStage();
     }
     const { story, people, parcel, pointer, context: { world, speech } } = this;
+    const { head } = world.player;
     this.finishAnswer();
     const acts = { asked: this.askPerson(), hasGivenParcel: this.passParcel() };
     story.update(deltaS, acts, speech.isSpeaking).forEach((event) => this.react(event));
     this.guide(deltaS);
     parcel.update(deltaS, (hand) => !pointer.isAiming(hand));
-    const passedAt = people.update(deltaS);
+    const passedAt = people.update(deltaS, head.getWorldPosition(this.eyes).toArray(), parcel.place.toArray());
     if (passedAt) {
       this.sounds.rustle(passedAt);
     }
     this.megaphoneSign.update(deltaS);
     this.sounds.update(deltaS, !speech.isSpeaking && (story.canAsk || story.isParcelAwaited || story.isOver));
-    const gaze = headYaw(world.player.head.getWorldQuaternion(this.headTurn));
+    const gaze = headYaw(head.getWorldQuaternion(this.headTurn));
     this.subtitles.update(deltaS, gaze, this.voicePlace, speech.currentSubtitle(), story.task && TASKS[story.task]);
   }
 
@@ -256,7 +258,8 @@ export class GateScene implements VrScene {
     const { canAsk, needsHint, task } = story;
     const isHinting = canAsk && needsHint;
     for (const [person, speaker] of speakers.entries()) {
-      speaker.highlight(!canAsk ? 0 : pointer.isAimedAt(person) ? HIGHLIGHT.aimed : HIGHLIGHT.open);
+      speaker.isNoticed = canAsk && pointer.isAimedAt(person);
+      speaker.highlight(!canAsk ? 0 : speaker.isNoticed ? HIGHLIGHT.aimed : HIGHLIGHT.open);
       if (speaker === this.asked) {
         continue;
       }

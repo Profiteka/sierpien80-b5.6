@@ -1,4 +1,4 @@
-import { InstancedMesh, Matrix4, MeshBasicMaterial, PlaneGeometry, Quaternion, Vector3 } from '@iwsdk/core';
+import { InstancedMesh, Matrix4, MeshBasicMaterial, PlaneGeometry, Quaternion, Vector3 } from 'three';
 import { HINT_COLOR } from '../../config.ts';
 import { canvasTexture, createCanvas } from '../../ui/canvas.ts';
 import { towards } from '../people/journey.ts';
