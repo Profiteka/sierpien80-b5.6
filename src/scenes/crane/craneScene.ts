@@ -1,4 +1,4 @@
-import { Group } from '@iwsdk/core';
+import { Group } from 'three';
 import { radians } from '../../angles.ts';
 import { TEXT_DEG } from '../../config.ts';
 import { interfaceTexts } from '../../content/interface.ts';
@@ -11,7 +11,7 @@ import { HANDS, pulse } from '../../xr/haptics.ts';
 import type { SceneContext, VrScene } from '../scene.ts';
 import type { StoryEvent } from '../sceneStory.ts';
 import { SoundSign } from '../soundSign.ts';
-import { createCab } from './cab.ts';
+import { createCab } from './cab/cab.ts';
 import { CraneSounds } from './craneSounds.ts';
 import { CAB, SPACE, YARD_ORIGIN_M } from './craneState.ts';
 import { CraneStory } from './craneStory.ts';

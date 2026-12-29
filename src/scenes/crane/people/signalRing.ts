@@ -1,4 +1,4 @@
-import { DoubleSide, Mesh, MeshBasicMaterial, RingGeometry } from '@iwsdk/core';
+import { DoubleSide, Mesh, MeshBasicMaterial, RingGeometry } from 'three';
 import { HINT_COLOR } from '../../../config.ts';
 import type { CraneCommand } from '../craneState.ts';
 

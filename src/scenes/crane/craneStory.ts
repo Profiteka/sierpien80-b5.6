@@ -19,7 +19,7 @@ const MOVES: Record<CraneTask, CraneCommand> = {
 /** Tyle trzeba poruszać dźwignią, żeby zobaczyć, co robi. */
 const LEARNING_S = 1;
 /** Część zadania, którą liczymy jako postęp. */
-const PROGRESS_STEP = 0.03;
+const PROGRESS_STEP = 0.015;
 /** Zapas czasu, żeby pomoc sceny skończyła przed limitem etapu. */
 const HELP_MARGIN_S = 2;
 

@@ -1,7 +1,7 @@
-import { AdditiveBlending, BufferAttribute, Mesh, MeshBasicMaterial, PlaneGeometry } from '@iwsdk/core';
+import { AdditiveBlending, BufferAttribute, Mesh, MeshBasicMaterial, PlaneGeometry } from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { smooth } from '../../../curves.ts';
 import { createGlowTexture } from '../../../ui/glow.ts';
-import { smooth } from '../../people/moves.ts';
 import { WELDING_TIP_M } from '../../people/shipyardMoves.ts';
 import { facePlayer } from '../yard/sun.ts';
 import type { Worker } from './choreography.ts';

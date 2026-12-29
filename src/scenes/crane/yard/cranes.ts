@@ -3,6 +3,9 @@ import { SPACE } from '../craneState.ts';
 import { COLORS } from '../palette.ts';
 import { around } from './polar.ts';
 
+/** Stopy portalu sąsiednich żurawi: odległość od środka i połowa wymiarów. */
+export const CRANE_FEET = { x: 7, z: 5.5, halfX: 0.9, halfZ: 2.1 } as const;
+
 /** Portal własnego żurawia, widoczny przy patrzeniu w dół, i dwa sąsiednie żurawie. */
 export function addCranes(solid: SolidBuilder): void {
   const { zuraw_z_syrena: siren, drugi_zuraw: other } = SPACE;
@@ -42,11 +45,12 @@ function addPortal(solid: SolidBuilder): void {
       .beam([x * 6.3, 6.4, 5], [x * 5.2, 14, -4], 0.4, craneDark);
     for (const z of [-1, 1]) {
       solid
-        .beam([x * 7, 2, z * 5.5], [x * 4.6, 19, z * 4], 1.25, crane)
+        .beam([x * CRANE_FEET.x, 2, z * CRANE_FEET.z], [x * 4.6, 19, z * 4], 1.25, crane)
         .beam([x * 7.1, 1.6, z * 5.6], [x * 6.6, 5, z * 5.3], 1.45, rust)
-        .box([1.8, 1.1, 4.2], [x * 7, 1.5, z * 5.5], rust);
+        .box([2 * CRANE_FEET.halfX, 1.1, 2 * CRANE_FEET.halfZ], [x * CRANE_FEET.x, 1.5, z * CRANE_FEET.z], rust);
       for (const wheel of [-1.2, 1.2]) {
-        solid.rod([x * 7 - 0.5, 0.65, z * 5.5 + wheel], [x * 7 + 0.5, 0.65, z * 5.5 + wheel], 0.65, steel, 12);
+        const [wheelX, wheelZ] = [x * CRANE_FEET.x, z * CRANE_FEET.z + wheel];
+        solid.rod([wheelX - 0.5, 0.65, wheelZ], [wheelX + 0.5, 0.65, wheelZ], 0.65, steel, 12);
       }
     }
     // Drabina po jednej stronie portalu.

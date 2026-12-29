@@ -1,12 +1,13 @@
-import type { Group } from '@iwsdk/core';
+import type { Group } from 'three';
+import { smooth } from '../../../curves.ts';
 import { SeededRandom } from '../../../random.ts';
 import { Crowd, type Figure } from '../../people/crowd.ts';
-import { NO_STRIDE, type Stride, Walk } from '../../people/journey.ts';
+import { NO_STRIDE, type Stride } from '../../people/journey.ts';
 import { type MoveLibrary, MOVES } from '../../people/moveLibrary.ts';
-import { smooth } from '../../people/moves.ts';
 import { dressWorker, seenFromFar } from '../../people/wardrobe.ts';
-import { fillSquare, formProcession } from './choreography.ts';
+import { fillSquare } from './choreography.ts';
 import { yardLighting } from './lighting.ts';
+import { formProcession, Marcher } from './procession.ts';
 
 /** Kto rusza dalej od żurawia niż tyle, ten ma prostszą bryłę. Pochód się oddala, więc z bliska nikt jej nie zobaczy. */
 const PLAIN_BEYOND_M = 42;
@@ -15,15 +16,13 @@ const PLAIN_BEYOND_M = 42;
 export class Procession {
   private readonly crowd: Crowd;
   private readonly moves: MoveLibrary;
-  private readonly walks = formProcession().map((journey) => new Walk(journey));
-  private readonly offsets: readonly number[];
+  private readonly marchers = formProcession().map((plan) => new Marcher(plan));
   private readonly stride: Stride = { ...NO_STRIDE };
 
   constructor(moves: MoveLibrary) {
     this.moves = moves;
     const random = new SeededRandom(4);
-    this.offsets = this.walks.map(() => random.between(0, 1));
-    const figures = this.walks.map(({ journey: { from } }): Figure => {
+    const figures = this.marchers.map(({ plan: { journey: { from } } }): Figure => {
       const figure = dressWorker(random, 'distant');
       return Math.hypot(...from) > PLAIN_BEYOND_M ? seenFromFar(figure) : figure;
     });
@@ -35,14 +34,15 @@ export class Procession {
   }
 
   update(clockS: number, walkS: number): void {
-    const { crowd, moves, stride, offsets } = this;
-    this.walks.forEach((walk, person) => {
-      walk.at(walkS, stride);
-      crowd.place(person, stride.x, 0, stride.z, stride.facing);
+    const { crowd, moves, stride } = this;
+    this.marchers.forEach((marcher, person) => {
+      const { rest, step, scale, offset } = marcher.plan;
+      marcher.at(walkS, stride);
+      crowd.place(person, stride.x, 0, stride.z, stride.facing, scale);
       crowd.move(
         person,
-        moves.at('stoi', (clockS / MOVES.stoi.loop + offsets[person]) % 1),
-        moves.at('idzie', (stride.goneM / MOVES.idzie.loop + offsets[person]) % 1),
+        moves.at(rest, (clockS / MOVES[rest].loop + offset) % 1),
+        moves.at(step, (stride.goneM / (MOVES[step].loop * scale) + offset) % 1),
         stride.pace,
       );
     });

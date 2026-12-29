@@ -6,6 +6,10 @@ import { around } from './polar.ts';
 
 const { podpory: SUPPORTS, ladunek: LOAD, nabrzeze: QUAY } = SPACE;
 
+/** Koniec pochylni przy wodzie, liczony od podpór. */
+const END_M = SUPPORTS.promien_m - QUAY.od_osi_m;
+/** Puste kozły na torach między podporami a wodą i ile miejsca zajmuje jeden. */
+export const TRESTLES = { firstM: -14, everyM: 11, lastM: END_M + 8, halfX: 4.3, halfZ: 1.4 } as const;
 /** Położenie statku względem podpór i jego wymiary w metrach. Dno stoi na podporach nad ziemią. */
 const HULL = { x: 21, width: 16, height: 11, bottom: 2.2, bow: -5, stern: -92 } as const;
 /** Wysokość, na której czerwone dno przechodzi w fioletową burtę. */
@@ -27,13 +31,12 @@ const [, [STERN_END], [BOW_START]] = HULL_SECTIONS;
  */
 export function addSlipway(solid: SolidBuilder): void {
   const { rail } = COLORS;
-  const end = SUPPORTS.promien_m - QUAY.od_osi_m;
   solid.group(around(SUPPORTS.promien_m, SUPPORTS.kat_deg), SUPPORTS.kat_deg, () => {
     for (const x of [-9.6, -8.4, 8.4, 9.6, 33.4, 34.6]) {
-      solid.box([0.16, 0.24, 12 - end], [x, 0.12, (12 + end) / 2], rail);
+      solid.box([0.16, 0.24, 12 - END_M], [x, 0.12, (12 + END_M) / 2], rail);
     }
     addLoadSupports(solid);
-    for (let z = -14; z > end + 8; z -= 11) {
+    for (let z = TRESTLES.firstM; z > TRESTLES.lastM; z -= TRESTLES.everyM) {
       addTrestle(solid, z);
     }
     addShip(solid);

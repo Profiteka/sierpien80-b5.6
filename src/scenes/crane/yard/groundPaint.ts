@@ -1,4 +1,4 @@
-import type { Group } from '@iwsdk/core';
+import type { Group } from 'three';
 import { SeededRandom } from '../../../random.ts';
 import { type GroundArea, GroundMap } from '../../groundMap.ts';
 import type { Point2, Point3, SolidBuilder } from '../../solidBuilder.ts';
@@ -9,7 +9,7 @@ import { SUNLIGHT } from './sun.ts';
 
 /** Bliżej gracza rysunek jest dokładniejszy. Dalej i tak widać mniej. */
 const AREAS: readonly GroundArea[] = [
-  { x: [-68, 17], z: [-98, 4], pixelsPerMeter: 20 },
+  { x: [-85, 17], z: [-98, 4], pixelsPerMeter: 20 },
   { x: [17, 102], z: [-98, 4], pixelsPerMeter: 20 },
   { x: [-110, 76], z: [-252, -98], pixelsPerMeter: 9 },
 ];
@@ -31,6 +31,7 @@ export function paintGround(standing: SolidBuilder): Group['children'] {
     paintRoad(brush);
     paintSquare(brush);
     paintWear(brush);
+    fadeEdges(brush);
     paintSunSheen(brush, area);
     map.shade(contacts, COLORS.contactShade, 1.1);
     map.shade(shadows, COLORS.sunShade, 0.1);
@@ -137,6 +138,24 @@ function paintWear(brush: CanvasRenderingContext2D): void {
     brush.fillStyle = stain;
     brush.fillRect(-size, -size, 2 * size, 2 * size);
     brush.restore();
+  }
+}
+
+/** Przy brzegach rysunku płyty bledną, żeby nie było widać, gdzie zaczyna się jednolity ląd. */
+function fadeEdges(brush: CanvasRenderingContext2D): void {
+  const [left, right, far] = [AREAS[2].x[0], AREAS[1].x[1], AREAS[2].z[0]];
+  const depthM = 26;
+  const strips = [
+    [left, far, left + depthM, far],
+    [right, far, right - depthM, far],
+    [left, far, left, far + depthM],
+  ] as const;
+  for (const [fromX, fromZ, toX, toZ] of strips) {
+    const fade = brush.createLinearGradient(fromX, fromZ, toX, toZ);
+    fade.addColorStop(0, COLORS.ground);
+    fade.addColorStop(1, `${COLORS.ground}00`);
+    brush.fillStyle = fade;
+    brush.fillRect(left, far, right - left, -far + 10);
   }
 }
 

@@ -1,4 +1,4 @@
-import { type BufferGeometry, Matrix4, Vector3 } from '@iwsdk/core';
+import { type BufferGeometry, Matrix4, Vector3 } from 'three';
 import type { Point3 } from '../../solidBuilder.ts';
 import { CAB, SPACE } from '../craneState.ts';
 import { around } from './polar.ts';

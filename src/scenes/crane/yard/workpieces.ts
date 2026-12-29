@@ -1,7 +1,7 @@
-import scena1 from '../../../../content/scena1.json' with { type: 'json' };
+import { degrees } from '../../../angles.ts';
 import type { SolidBuilder } from '../../solidBuilder.ts';
 import { COLORS } from '../palette.ts';
-import { stationFacing, WORKPIECE_HALF_M } from '../people/choreography.ts';
+import { hasWelder, stationFacing, STATIONS, WELDER_AT_M, WORKPIECE_HALF_M } from './stations.ts';
 
 type AddWorkpiece = (solid: SolidBuilder, isRed: boolean) => void;
 
@@ -49,14 +49,14 @@ const WORKPIECES: Record<string, AddWorkpiece> = {
 
 /** Stawia rzeczy, nad którymi pracują ludzie, a przy spawaczach spawarkę. */
 export function addWorkpieces(solid: SolidBuilder): void {
-  scena1.ludzie.stanowiska.forEach((station, index) => {
+  STATIONS.forEach((station, index) => {
     const addWorkpiece = WORKPIECES[station.przedmiot];
     if (!addWorkpiece) {
       return; // Na rusztowaniu ludzie pracują przy samym kadłubie.
     }
-    solid.group([station.x_m, 0, station.z_m], (stationFacing(station) * 180) / Math.PI, () => {
+    solid.group([station.x_m, 0, station.z_m], degrees(stationFacing(station)), () => {
       addWorkpiece(solid, index % 3 !== 1);
-      if (station.zajecia.includes('spawanie')) {
+      if (hasWelder(station)) {
         addWelder(solid);
       }
     });
@@ -66,10 +66,11 @@ export function addWorkpieces(solid: SolidBuilder): void {
 /** Spawarka na kółkach, jak na R9. */
 function addWelder(solid: SolidBuilder): void {
   const { support, steel, rubber } = COLORS;
-  const x = WORKPIECE_HALF_M.burta[0] + 2.1;
-  solid
-    .box([1, 0.8, 0.7], [x, 0.65, -0.6], support)
-    .box([0.8, 0.08, 0.5], [x, 1.09, -0.6], steel)
-    .rod([x - 0.32, 0.2, -1], [x - 0.32, 0.2, -0.2], 0.2, rubber, 10)
-    .rod([x + 0.32, 0.2, -1], [x + 0.32, 0.2, -0.2], 0.2, rubber, 10);
+  solid.group([WELDER_AT_M[0], 0, WELDER_AT_M[1]], 0, () => {
+    solid
+      .box([1, 0.8, 0.7], [0, 0.65, 0], support)
+      .box([0.8, 0.08, 0.5], [0, 1.09, 0], steel)
+      .rod([-0.32, 0.2, -0.4], [-0.32, 0.2, 0.4], 0.2, rubber, 10)
+      .rod([0.32, 0.2, -0.4], [0.32, 0.2, 0.4], 0.2, rubber, 10);
+  });
 }

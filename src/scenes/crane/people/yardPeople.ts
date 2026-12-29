@@ -1,9 +1,10 @@
-import { Group } from '@iwsdk/core';
+import { Group } from 'three';
 import { MoveLibrary, MOVES } from '../../people/moveLibrary.ts';
 import { hasStruck } from '../../people/moves.ts';
 import type { CraneCommand } from '../craneState.ts';
 import { gatherInGroups, type Worker } from './choreography.ts';
 import { Procession, SquareCrowd } from './marchers.ts';
+import { PROCESSION_MOVES } from './procession.ts';
 import { WeldingLights } from './weldingLights.ts';
 import { WORKER_CROWD_MOVES, WorkerCrowd } from './workerCrowd.ts';
 
@@ -30,7 +31,7 @@ export class YardPeople {
   constructor() {
     const workers = gatherInGroups();
     this.hammers = workers.filter(({ struck }) => struck !== undefined);
-    this.moves = new MoveLibrary([...WORKER_CROWD_MOVES, ...workers.flatMap(({ job, rest }) => [job, rest])]);
+    this.moves = new MoveLibrary([...WORKER_CROWD_MOVES, ...PROCESSION_MOVES, ...workers.flatMap(({ job, rest }) => [job, rest])]);
     this.workers = new WorkerCrowd(workers, this.moves);
     this.procession = new Procession(this.moves);
     this.square = new SquareCrowd(this.moves);

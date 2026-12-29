@@ -1,14 +1,17 @@
-import { Group } from '@iwsdk/core';
+import { Group } from 'three';
 import scena1 from '../../../../content/scena1.json' with { type: 'json' };
 import { SeededRandom } from '../../../random.ts';
+import { Actor } from '../../people/actor.ts';
 import { Crowd, type Figure } from '../../people/crowd.ts';
 import { NO_STRIDE, type Stride, Walk } from '../../people/journey.ts';
 import { type MoveLibrary, type MoveName, MOVES } from '../../people/moveLibrary.ts';
 import { phaseAt } from '../../people/moves.ts';
-import { Performer } from '../../people/performer.ts';
 import { PROPS } from '../../people/props.ts';
+import { EVERYDAY_STEPS } from '../../people/walks.ts';
 import { dressWorker } from '../../people/wardrobe.ts';
+import type { Point2 } from '../../solidBuilder.ts';
 import { CAB, type CraneCommand } from '../craneState.ts';
+import { bendAround } from '../yard/obstacles.ts';
 import type { Worker } from './choreography.ts';
 import { yardLighting } from './lighting.ts';
 import { Patrol } from './patrol.ts';
@@ -17,7 +20,7 @@ import { SignalRing } from './signalRing.ts';
 const { x_m: SIGNAL_X, z_m: SIGNAL_Z, wzrost_wzgledem_innych: SIGNAL_SCALE } = scena1.ludzie.sygnalista;
 
 /** Sygnalista ma białe rękawice i biały kask, żeby z góry było widać, co pokazuje. */
-const SIGNALMAN: Figure = {
+export const SIGNALMAN: Figure = {
   pieces: ['bluza_robocza', 'kask', 'rekawice'],
   detail: 'middle',
   outfit: { skin: '#d9a889', hair: '#4a3425', hat: '#fbf7ec', top: '#f6f2e8', outer: '#4f6186', bottom: '#3d4b69', shoes: '#23282a' },
@@ -29,7 +32,7 @@ const PUT_AWAY: Partial<Record<MoveName, MoveName>> = { skrzynka: 'postawione', 
 
 /** Ruchy, których potrzebuje ta grupa oprócz zajęć pracowników. */
 export const WORKER_CROWD_MOVES: readonly MoveName[] = [
-  'stoi', 'idzie', 'odlozone', 'postawione', 'sygnal_w_lewo', 'sygnal_w_prawo', 'sygnal_w_dol',
+  'stoi', ...EVERYDAY_STEPS, 'odlozone', 'postawione', 'sygnal_w_lewo', 'sygnal_w_prawo', 'sygnal_w_dol',
 ];
 
 interface Member {
@@ -46,13 +49,14 @@ export class WorkerCrowd {
   private readonly crowd: Crowd;
   private readonly moves: MoveLibrary;
   private readonly members: readonly Member[];
-  private readonly signalman: Performer;
+  private readonly signalman: Actor;
   private readonly ring = new SignalRing(SIGNAL_X, SIGNAL_Z);
   private readonly stride: Stride = { ...NO_STRIDE };
+  private readonly random = new SeededRandom(3);
 
   constructor(workers: readonly Worker[], moves: MoveLibrary) {
     this.moves = moves;
-    const random = new SeededRandom(3);
+    const { random } = this;
     const figures: Figure[] = workers.map(({ job }) => dressWorker(random, 'middle', job === 'spawanie' ? 'fartuch' : undefined));
     const signalman = figures.push(SIGNALMAN) - 1;
     this.members = workers.map((worker) => {
@@ -66,11 +70,12 @@ export class WorkerCrowd {
       };
     });
     // Kto stoi na rusztowaniu, nie rzuca cienia na ziemię pod sobą.
-    this.crowd = new Crowd(figures, moves, yardLighting((person) => (workers[person]?.floorM ?? 0) === 0));
+    const lighting = yardLighting((person) => (workers[person]?.floorM ?? 0) === 0);
+    this.crowd = new Crowd(figures, moves, { ...lighting, actors: [signalman] });
     // Stoi twarzą do kabiny.
     const facing = Math.atan2(-SIGNAL_X, -CAB.przed_osia_zurawia_m - SIGNAL_Z);
     const place = { x: SIGNAL_X, z: SIGNAL_Z, facing, scale: SIGNAL_SCALE };
-    this.signalman = new Performer(this.crowd, moves, signalman, place, 'stoi');
+    this.signalman = new Actor(this.crowd, moves, signalman, place, 'stoi');
     this.object.add(this.crowd.object, this.ring.object);
   }
 
@@ -95,14 +100,15 @@ export class WorkerCrowd {
 
   private moveWorker(member: Member, person: number, clockS: number, walkS: number): void {
     const { crowd, moves, stride } = this;
-    const { job, rest, floorM, offset, journey } = member.worker;
+    const { job, step, rest, floorM, offset, journey } = member.worker;
     if (member.patrol) {
       member.patrol.at(clockS, stride);
       crowd.place(person, stride.x, floorM, stride.z, stride.facing);
       crowd.move(person, moves.at(job, (stride.goneM / MOVES[job].loop) % 1));
       if (walkS >= journey.departS) {
         // Przerywa tam, gdzie akurat jest, i stamtąd idzie do grupy.
-        member.walk = new Walk({ ...journey, from: [stride.x, stride.z], facing: stride.facing });
+        const from: Point2 = [stride.x, stride.z];
+        member.walk = new Walk({ ...journey, from, via: bendAround(from, journey.to, this.random), facing: stride.facing });
         member.patrol = null;
       }
       return;
@@ -112,8 +118,8 @@ export class WorkerCrowd {
     const standing = (move: MoveName) => moves.at(move, phaseAt(MOVES[move], clockS, offset));
     crowd.place(person, stride.x, floorM, stride.z, stride.facing);
     if (pace > 0) {
-      const step = moves.at('idzie', (goneM / MOVES.idzie.loop + offset) % 1);
-      crowd.move(person, standing(settled < 1 ? job : rest), step, pace);
+      const walking = moves.at(step, (goneM / MOVES[step].loop + offset) % 1);
+      crowd.move(person, standing(settled < 1 ? job : rest), walking, pace);
     } else {
       crowd.move(person, standing(job), standing(rest), settled);
     }

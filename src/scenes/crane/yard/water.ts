@@ -1,4 +1,4 @@
-import { BufferAttribute, BufferGeometry, Color, Mesh, MeshBasicMaterial } from '@iwsdk/core';
+import { BufferAttribute, BufferGeometry, Color, Mesh, MeshBasicMaterial } from 'three';
 import { SolidBuilder } from '../../solidBuilder.ts';
 import { SPACE } from '../craneState.ts';
 import { COLORS } from '../palette.ts';

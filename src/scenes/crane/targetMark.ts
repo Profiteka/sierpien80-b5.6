@@ -1,4 +1,4 @@
-import { type BufferGeometry, Group, Mesh, MeshBasicMaterial } from '@iwsdk/core';
+import { type BufferGeometry, Group, Mesh, MeshBasicMaterial } from 'three';
 import { HINT_COLOR } from '../../config.ts';
 import { SolidBuilder } from '../solidBuilder.ts';
 import { SPACE } from './craneState.ts';

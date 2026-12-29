@@ -10,7 +10,7 @@ import {
   type Object3D,
   PlaneGeometry,
   Vector3,
-} from '@iwsdk/core';
+} from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { createGlowTexture } from '../../../ui/glow.ts';
 import { createSky } from '../../../ui/sky.ts';
