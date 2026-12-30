@@ -81,6 +81,8 @@ W JSON i w GLB długości są w metrach, a kąty w stopniach. Oś Y prowadzi w g
 
 Gracz nie chodzi. Początek układu śledzenia jest na podłodze, a na starcie i po wyśrodkowaniu widoku scena przesuwa gracza tak, żeby jego głowa była nad punktem startu i patrzyła w stronę podaną w JSON. Tę zasadę opisuje `src/xr/playerStart.ts`.
 
+Wysokość oczu jest prawdziwa, bo podłoga sceny pokrywa się z podłogą pokoju. Kto siedzi w scenie 2, ma więc głowę na wysokości brzucha stojących ludzi. Student zgłosił to po teście K5 (U-18). W nowej wersji lepiej ustawić ją samemu, bez względu na to, czy gracz siedzi: ok. 1,2 m nad podłogą kabiny i ok. 1,65 m nad ziemią przy bramie. Razem z głową trzeba wtedy przesunąć ręce.
+
 ## Światło i materiały
 
 Nazwa materiału mówi, jak go ustawić:

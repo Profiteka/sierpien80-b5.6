@@ -382,6 +382,12 @@ Po teście K5 zmieniły się tylko `README.md` i dokumenty w `docs/`. Kod, dane 
 
 Każdy push do `main` publikuje nową wersję pod tym samym adresem. Dlatego do końca oceny nic tam nie trafia, a pod adresem aplikacji jest dokładnie to, co ma tag `v-ocena`.
 
+### D-55. Wysokość oczu zostaje prawdziwa
+
+Podłoga sceny pokrywa się z podłogą pokoju, więc kto siedzi, ten w scenie 2 patrzy na ludzi z dołu. Według `03_SCENY.md` gracz może tam stać albo siedzieć. Po teście K5 student napisał, że na siedząco głowa jest za nisko, i chce, żeby przy bramie zawsze było się na wysokości stojącej osoby.
+
+W wersji do oceny tego nie zmieniamy. Sceny da się przejść, a po zamrożeniu poprawiamy tylko błędy, które w tym przeszkadzają. Podniesiona głowa przesunęłaby też ręce, paczkę i napisy, więc wymagałaby nowego testu w goglach. Wystarczy wstać przed sceną 2, co radzą `README.md` i `INSTRUKCJA.md`. Wartości do następnej wersji podaje `PRZENOSZENIE.md`.
+
 ## Odpowiedzi studenta
 
 Odpowiedzi z 24 grudnia 2026 r. Ich treść jest też w `docs/pakiet/UZUPELNIENIA.md`.

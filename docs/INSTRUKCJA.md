@@ -39,9 +39,11 @@ Nie da się utknąć. Po 15 sekundach bez postępu aplikacja wyraźniej pokazuje
 | 5 | W połowie drogi obraz znowu gaśnie. Na dole cichnie praca, potem odzywa się syrena | Słuchaj i dalej trzymaj dźwignię w prawo, aż ramka na podporach zrobi się zielona |
 | 6 | Lektor mówi: „Opuść ładunek na podpory i zatrzymaj żuraw” | Pchnij prawą dźwignię od siebie i trzymaj, aż ładunek stanie |
 | 7 | Ludzie idą do bramy | Patrz przed siebie, na drogę między halami. Teraz nic nie trzeba robić |
-| 8 | Plansza: co było prawdą, a co fikcją | Przeczytaj ją, skieruj promień na „Dalej” i naciśnij spust. Zacznie się scena 2 |
+| 8 | Plansza: co było prawdą, a co fikcją | Przeczytaj ją. Jeśli możesz, wstań. Potem skieruj promień na „Dalej” i naciśnij spust. Zacznie się scena 2 |
 
 ### Scena 2: pod bramą nr 2, ok. 3 minut
+
+Tę scenę najlepiej oglądać na stojąco, bo aplikacja bierze prawdziwą wysokość twoich oczu. Na siedząco też ją przejdziesz, ale głowę masz wtedy na wysokości brzucha stojących ludzi. Jeśli wstaniesz dopiero w trakcie, napisy będą przez chwilę za nisko i poprawią się w następnym kroku.
 
 | Krok | Co widzisz i słyszysz | Co robisz |
 | --- | --- | --- |
@@ -73,6 +75,7 @@ Zrób to przed wejściem do VR. Komputer i gogle muszą być w tej samej sieci W
 ### W trakcie i po
 
 - Nie podpowiadaj od razu, bo aplikacja robi to sama po 15 sekundach. Gdy ktoś się pogubi, zwykle wystarczy: „Przeczytaj żółty napis”.
+- Gdy pojawi się plansza sceny 1, zaproponuj tej osobie, żeby wstała, zanim naciśnie „Dalej”. Stań obok i przytrzymaj krzesło, bo w goglach go nie widać. Kto woli, może dalej siedzieć.
 - Gdy ktoś źle się poczuje, poproś, żeby zamknął oczy, i pomóż zdjąć gogle.
 - Po „Zakończ” w przeglądarce jest znowu ekran startowy z zaznaczoną sceną 1. Następna osoba może od razu nacisnąć „Wejdź do VR”.
 

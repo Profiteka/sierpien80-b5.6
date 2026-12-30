@@ -10,7 +10,8 @@ Stan: wersja do oceny, zamrożona 30 grudnia 2026 r., tag `v-ocena`. Obie sceny 
 
 1. Otwórz adres aplikacji w przeglądarce Meta Quest.
 2. Wybierz scenę i naciśnij „Wejdź do VR”. Jeśli przeglądarka zapyta o tryb VR, zgódź się.
-3. Weź do rąk oba kontrolery. Spust pod palcem wskazującym wybiera i chwyta. Scenę 1 najlepiej oglądać na siedząco, a scenę 2 na stojąco albo na siedząco.
+3. Weź do rąk oba kontrolery. Spust pod palcem wskazującym wybiera i chwyta.
+4. Scenę 1 najlepiej oglądać na siedząco, a scenę 2 na stojąco. Wstań, zanim naciśniesz „Dalej” na planszy sceny 1. Na siedząco scena 2 też działa, ale głowę masz wtedy na wysokości brzucha stojących ludzi.
 
 Osobie, która pierwszy raz ma gogle, wystarczy część 1 z [docs/INSTRUKCJA.md](docs/INSTRUKCJA.md). Jest tam też przebieg obu scen krok po kroku i rady dla osoby, która pomaga.
 

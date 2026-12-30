@@ -70,6 +70,7 @@ Polecenie `npm run check:texts` porównuje aplikację z dokumentacją znak po zn
 | 30.12.2026 | Wersja do oceny | Kontrola typów, 131 testów jednostkowych i wszystkie 17 przejść w emulatorze Quest 3 | zaliczone, konsola bez błędów |
 | 30.12.2026 | Wersja do oceny | Archiwum kodu bez historii zmian, takie jak z tagu: `npm ci`, `npm run check` i `npm run build` | zaliczone, razem 17 s. Wynik budowania jest identyczny |
 | 30.12.2026 | Wersja do oceny | „Dzień oceny” w emulatorze Quest 3: siedem osób po kolei przechodzi obie sceny bez odświeżania strony, na dwóch stronach działających obok siebie. Cztery osoby wykonują polecenia, trzy nic nie robią. Każda raz w każdej scenie otwiera menu gogli | zaliczone, konsola bez błędów. Każda osoba dochodzi do końca tak samo szybko jak pierwsza. Po każdej zostaje w pamięci karty graficznej ok. 0,3 MB. Tekstury i bryły samych scen są zwalniane w całości |
+| 30.12.2026 | Wersja do oceny | Wstawanie między scenami, bez wychodzenia z VR: gracz kończy scenę 1 na siedząco i wstaje przed „Dalej”. Drugi gracz wstaje dopiero 8 s po początku sceny 2, a trzeci siedzi do końca | zaliczone, konsola bez błędów. Kto wstał przed „Dalej”, ma ludzi, napisy i planszę na wysokości oczu. Kto wstał później, do końca etapu ma napisy za nisko |
 | 30.12.2026 | Wersja do oceny | Sieć odłączona po załadowaniu strony | obie sceny grają od początku do końca. Aplikacja nie prosi już o żadne nagranie ani model |
 
 Emulator nie mierzy płynności ani komfortu. Te wyniki wpisujemy tylko z prawdziwych gogli.
@@ -166,6 +167,8 @@ Dwie części, obie na siedząco. W pierwszej student przechodzi całość od tr
 
 Wynik podany 30 grudnia 2026 r., Quest 3, kompilacja `c134411`. Student potwierdził jednym zdaniem, że obie części przeszły bez uwag, także z osobą, która nie zna gogli. Nie wypełnił szablonu, więc nie ma liczb z okienka „Pomiary”, oceny nudności, słów tej osoby ani czasu testu.
 
+Tego samego dnia student podał listę zmian do następnej wersji. Jedna z nich opisuje to, co widać w tym teście: na siedząco głowa gracza jest w scenie 2 za nisko (U-18). Pozostałe to życzenia: przycisk „Dalej” zawsze po prawej, dłonie zamiast kontrolerów i bogatsza grafika.
+
 | Nr | Co zrobić | Oczekiwany wynik | Wynik |
 | --- | --- | --- | --- |
 | 1 | Otwórz adres w przeglądarce gogli i rozwiń okienko „Pomiary” | Kod „Kompilacja” jest taki sam jak w wiadomości. „Ładowanie” to najwyżej 20 s | Bez uwag. Czasu ładowania brak |
@@ -202,6 +205,7 @@ Wynik podany 30 grudnia 2026 r., Quest 3, kompilacja `c134411`. Student potwierd
 | U-15 | K4 | Brat biegnie do kraty sztucznie | Brat idzie szybkim krokiem, macha krótko, zwalnia przed kratą i wyciąga rękę po paczkę (D-46, D-47) | poprawione, w K5 bez uwag |
 | U-16 | K4 | Dźwig za krótko się przemieszcza | Droga ładunku ma 78 stopni zamiast 66, a żuraw obraca się wolniej. Praca dźwigniami trwa ok. 67 sekund zamiast 46 (D-49) | poprawione, w K5 bez uwag |
 | U-17 | K4 | Puste pola na liczby i niejasna skala samopoczucia | Wyniki obu scen są w jednym miejscu i wystarczy przepisać trzy wiersze (D-14). Pytanie dotyczy wprost nudności | zmienione. W K5 nikt nie zgłosił nudności, ale liczb dalej brak |
+| U-18 | K5 | Na siedząco w scenie 2 głowa gracza jest na wysokości brzucha ludzi | Aplikacja bierze prawdziwą wysokość gogli. Nie przeszkadza to przejść sceny, więc po zamrożeniu kod zostaje bez zmian (D-55). `README.md` i `INSTRUKCJA.md` radzą wstać przed sceną 2 | znane ograniczenie, do następnej wersji |
 
 ## Definicja ukończenia
 
@@ -220,10 +224,11 @@ Lista z `01_BRIEF.md`, stan na 30 grudnia 2026 r., wersja do oceny.
 
 ## Znane błędy i ograniczenia
 
-Nie znamy błędu, który przeszkadza w przejściu scen. W testach K0–K4 na goglach nie było żadnego komunikatu o błędzie, a do K5 nikt nie zgłosił uwag.
+Nie znamy błędu, który przeszkadza w przejściu scen. W testach K0–K4 na goglach nie było żadnego komunikatu o błędzie, a w K5 obie części przeszły bez uwag.
 
 **Sprzęt i uruchamianie**
 
+- Aplikacja bierze prawdziwą wysokość oczu. Kto siedzi w scenie 2, ma głowę na wysokości brzucha stojących ludzi (U-18). Dlatego tę scenę najlepiej oglądać na stojąco i wstać, zanim naciśnie się „Dalej” na planszy sceny 1.
 - Aplikacja była sprawdzana tylko na Quest 3. Jak działa na innych goglach, nie wiemy.
 - Potrzebne są dwa kontrolery. Samymi dłońmi nie da się sterować.
 - Internet jest potrzebny przy każdym otwarciu strony. Gdy na przycisku pojawi się „Wejdź do VR”, wszystko jest już pobrane i obie sceny działają bez sieci.
@@ -244,4 +249,5 @@ Nie znamy błędu, który przeszkadza w przejściu scen. W testach K0–K4 na go
 
 **Czego nikt nie sprawdził na goglach**
 
+- Wstawania między scenami bez wychodzenia z VR. Sprawdził je tylko emulator. Student przeszedł scenę 2 na stojąco w teście K3, ale stał od jej początku.
 - Całych scen bez żadnej czynności gracza. To, że scena sama prowadzi wtedy do planszy, potwierdzają testy automatyczne i emulator.
