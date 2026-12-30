@@ -312,7 +312,7 @@ Pierwsze rysowanie każdej rzeczy trwa długo, bo karta graficzna dostaje wtedy 
 
 Położenie budynków, bramy i ziemi liczymy raz, przy pierwszym rysowaniu. Obliczenia w pętli klatek używają wciąż tych samych obiektów pomocniczych. Przeglądarka rzadziej sprząta więc pamięć, a sprzątanie potrafi zatrzymać klatkę.
 
-W emulatorze najdłuższa klatka pracy procesora skróciła się z 10,4 do 8,1 ms, a zwykła z 1,3 do 1,1 ms. W teście K4 obraz był płynny, ale liczb nie udało się zebrać, więc wynik na goglach poda test K5.
+W emulatorze najdłuższa klatka pracy procesora skróciła się z 10,4 do 8,1 ms, a zwykła z 1,3 do 1,1 ms. W teście K4 obraz był płynny, a w K5 nie było uwag, ale liczb z gogli nie udało się zebrać.
 
 ### D-44. Licznik zgubionych klatek
 
@@ -375,6 +375,12 @@ Limit pozwala wytworzyć w generatorach sześć obrazów i sześć modeli. Nie k
 - Aplikacja pobiera na start tylko 4,4 MB.
 
 Żeby projekt dało się przenieść do Unity lub Unreal, `npm run make:models` zapisuje te same bryły do GLB: pięć plików obu scen, 28 postaci i plik z 43 ruchami. Test przy każdej kontroli porównuje je z aplikacją, więc nie mogą się rozejść. Sama aplikacja tych plików nie pobiera. Instrukcja jest w `PRZENOSZENIE.md`.
+
+### D-54. Wersja do oceny ma ten sam kod co wersja z testu K5
+
+Po teście K5 zmieniły się tylko `README.md` i dokumenty w `docs/`. Kod, dane scen i zasoby zostały takie, jakie przeszły na goglach, bo każda ich zmiana wymagałaby nowego testu.
+
+Każdy push do `main` publikuje nową wersję pod tym samym adresem. Dlatego do końca oceny nic tam nie trafia, a pod adresem aplikacji jest dokładnie to, co ma tag `v-ocena`.
 
 ## Odpowiedzi studenta
 

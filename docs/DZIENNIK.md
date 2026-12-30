@@ -242,3 +242,35 @@ Dwie odpowiedzi trzeba jeszcze potwierdzić w teście K5. Student wpisał „Sam
 **Dalej**
 
 Po teście K5: poprawki błędów, które przeszkadzają w przejściu, i zamrożenie. Wersja do oceny dostaje tag `v-ocena`.
+
+## Cykl 7, 30 grudnia 2026 r., wynik K5 i zamrożenie
+
+**Wynik K5**
+
+Punkt K5 jest zaliczony. Student potwierdził, że obie części testu przeszły bez uwag: jego przejście z poprawionymi ruchami i przejście osoby, która nie zna gogli. Wersja z testu to commit `c1344115e508c88079a5902c547692f3ba398866`, na nim powinien stanąć tag `k5`. Zakłada go student.
+
+Szablonu z wynikami student nie wypełnił, więc nie mamy liczb z okienka „Pomiary”, oceny nudności ani czasu testu. Zapisane jest to w `TESTY.md`, także przy warunkach z definicji ukończenia.
+
+Tagi od `k0` do `k4` są już na GitHubie, każdy na właściwym commicie.
+
+**Zamrożenie**
+
+- Kod, dane scen i zasoby zostały takie, jakie przeszły na goglach. Zmieniły się tylko `README.md` i dokumenty w `docs/` (D-54).
+- `TESTY.md` ma wyniki K5, uzupełnioną definicję ukończenia i listę znanych błędów i ograniczeń. Błędu, który przeszkadza w przejściu scen, nie znamy.
+- `PLAN.md` ma komplet zadań od T01 do T44 z ich stanem.
+- Wersja do oceny to ostatni commit na `main`. Na nim powinien stanąć tag `v-ocena`. Zakłada go student.
+
+**Sprawdzone przed zamrożeniem**
+
+- „Dzień oceny” w emulatorze: siedem osób po kolei przechodzi obie sceny, a nikt nie odświeża strony między nimi. Cztery wykonują polecenia, trzy nic nie robią. Każda dochodzi do końca i nie ma błędów. Po każdej osobie zostają w pamięci karty graficznej napisy przycisków z plansz, ok. 0,3 MB. To za mało, żeby przeszkadzało, więc kod zostaje bez zmian, a uwaga jest w `TESTY.md`.
+- Praca bez sieci: po załadowaniu strony internet można odłączyć, a obie sceny i tak grają od początku do końca.
+- Archiwum bez historii zmian, takie jak z tagu: instalacja, kontrole i budowanie przechodzą razem w 17 sekund. Wynik jest taki sam jak z repozytorium. Od wdrożonej aplikacji różni go tylko kod „Kompilacja”, bo poza GitHubem stoi tam słowo „lokalnie”.
+
+**Czego nie wiemy**
+
+- Ile klatek na sekundę dają teraz obie sceny na goglach. Ostatnie pomiary to 89,4 dla sceny 1 (K2) i 89,2 dla sceny 2 (K3).
+- Co odpowie konsultant na pytania z `DO_KONSULTANTA.md`.
+
+**Dalej**
+
+Ocena. Do jej końca na `main` nic nie trafia.

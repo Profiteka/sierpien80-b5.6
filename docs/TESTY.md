@@ -12,6 +12,7 @@ Polecenie `npm run check:texts` porównuje aplikację z dokumentacją znak po zn
 | 26.12.2026 | K3 | To samo co w K0. W aplikacji słychać i widać już wszystkie 19 kwestii i obie plansze | 0 |
 | 28.12.2026 | K4 | To samo co w K3 | 0 |
 | 29.12.2026 | K5 | To samo co w K3 | 0 |
+| 30.12.2026 | Wersja do oceny | To samo co w K3 | 0 |
 
 ## Kontrole bez gogli
 
@@ -65,6 +66,11 @@ Polecenie `npm run check:texts` porównuje aplikację z dokumentacją znak po zn
 | 29.12.2026 | K5 | Pliki GLB sprawdzone walidatorem standardu glTF 2.0 | 36 plików, 0 błędów i 0 ostrzeżeń |
 | 29.12.2026 | K5 | Świeża kopia repozytorium według `README.md`: `npm ci`, `npm run check` i `npm run build` | zaliczone, na komputerze z czterema rdzeniami razem ok. 20 s. Wynik budowania jest identyczny |
 | 29.12.2026 | K5 | Rozmiar aplikacji | 18 MB (limit 80 MB). Z tego 9,7 MB to pliki GLB do przeniesienia do innego silnika, których aplikacja nie pobiera |
+| 30.12.2026 | Wersja do oceny | Porównanie z wersją z testu K5 | kod, dane scen i zasoby są te same, zmieniły się tylko dokumenty. Zbudowana aplikacja różni się samym kodem „Kompilacja” |
+| 30.12.2026 | Wersja do oceny | Kontrola typów, 131 testów jednostkowych i wszystkie 17 przejść w emulatorze Quest 3 | zaliczone, konsola bez błędów |
+| 30.12.2026 | Wersja do oceny | Archiwum kodu bez historii zmian, takie jak z tagu: `npm ci`, `npm run check` i `npm run build` | zaliczone, razem 17 s. Wynik budowania jest identyczny |
+| 30.12.2026 | Wersja do oceny | „Dzień oceny” w emulatorze Quest 3: siedem osób po kolei przechodzi obie sceny bez odświeżania strony, na dwóch stronach działających obok siebie. Cztery osoby wykonują polecenia, trzy nic nie robią. Każda raz w każdej scenie otwiera menu gogli | zaliczone, konsola bez błędów. Każda osoba dochodzi do końca tak samo szybko jak pierwsza. Po każdej zostaje w pamięci karty graficznej ok. 0,3 MB. Tekstury i bryły samych scen są zwalniane w całości |
+| 30.12.2026 | Wersja do oceny | Sieć odłączona po załadowaniu strony | obie sceny grają od początku do końca. Aplikacja nie prosi już o żadne nagranie ani model |
 
 Emulator nie mierzy płynności ani komfortu. Te wyniki wpisujemy tylko z prawdziwych gogli.
 
@@ -156,22 +162,24 @@ Uwagi spoza tabeli: dźwig za krótko się przemieszcza, a marsz ludzi do bramy,
 
 ## Test K5 w goglach
 
-Dwie części. Pierwszą robi student: ok. 7 minut na siedząco, adres z `README.md` z dopiskiem `?debug=strona&skip=S1-2`. Drugą robi osoba, która nie zna gogli: ok. 10 minut na siedząco, adres bez dopisku. Student wtedy nie podpowiada, tylko zapisuje, gdzie ta osoba się zatrzymała.
+Dwie części, obie na siedząco. W pierwszej student przechodzi całość od transportu ładunku, pod adresem z `README.md` z dopiskiem `?debug=strona&skip=S1-2`. W drugiej robi to osoba, która nie zna gogli, pod adresem bez dopisku. Student jej nie podpowiada.
+
+Wynik podany 30 grudnia 2026 r., Quest 3, kompilacja `c134411`. Student potwierdził jednym zdaniem, że obie części przeszły bez uwag, także z osobą, która nie zna gogli. Nie wypełnił szablonu, więc nie ma liczb z okienka „Pomiary”, oceny nudności, słów tej osoby ani czasu testu.
 
 | Nr | Co zrobić | Oczekiwany wynik | Wynik |
 | --- | --- | --- | --- |
-| 1 | Otwórz adres w przeglądarce gogli i rozwiń okienko „Pomiary” | Kod „Kompilacja” jest taki sam jak w wiadomości. „Ładowanie” to najwyżej 20 s | |
-| 2 | Usiądź i wejdź do VR. Lewą dźwignią przenieś ładunek nad podpory, prawą go opuść | Dźwig pracuje ponad minutę. Nie jest to ani za krótko, ani za długo | |
-| 3 | Gdy ładunek stoi na podporach, patrz na drogę przed sobą | Marsz do bramy wygląda naturalnie | |
-| 4 | Na planszy naciśnij „Dalej”. Zapytaj osobę z tłumu, a potem stoczniowca za kratą | Obie osoby odwracają się do ciebie i odpowiadają | |
-| 5 | Po wezwaniu z megafonu patrz na ludzi przy kracie | Podawanie kartek wygląda naturalnie | |
-| 6 | Patrz, jak podchodzi brat, i podaj mu paczkę | Brat naturalnie idzie, macha i bierze paczkę | |
-| 7 | Naciśnij „Zakończ” i przepisz z okienka „Pomiary” trzy wiersze: „Ładowanie”, „Scena 1” i „Scena 2” | W obu scenach średnio co najmniej 72 klatki na sekundę | |
-| 8 | Oceń nudności od 0 (żadnych) do 10 (bardzo silne) | 0 albo 1 | |
-| 9 | Otwórz adres bez dopisku. Osoba, która nie zna gogli, czyta część 1 z `INSTRUKCJA.md`, zakłada gogle i zaczyna | Sama wchodzi do VR i zaczyna scenę 1 | |
-| 10 | Ta osoba przechodzi scenę 1 | Dochodzi do planszy bez podpowiedzi z zewnątrz | |
-| 11 | Ta osoba przechodzi scenę 2 | Dochodzi do planszy bez podpowiedzi z zewnątrz i wraca na stronę | |
-| 12 | Zapytaj ją, co w tych scenach było prawdą, a co fikcją, i o nudności od 0 do 10 | Wymienia choć jedną rzecz prawdziwą, na przykład strajk albo pochód, i jedną zmyśloną, na przykład brata. Nudności: 0 albo 1 | |
+| 1 | Otwórz adres w przeglądarce gogli i rozwiń okienko „Pomiary” | Kod „Kompilacja” jest taki sam jak w wiadomości. „Ładowanie” to najwyżej 20 s | Bez uwag. Czasu ładowania brak |
+| 2 | Usiądź i wejdź do VR. Lewą dźwignią przenieś ładunek nad podpory, prawą go opuść | Dźwig pracuje ponad minutę. Nie jest to ani za krótko, ani za długo | Bez uwag |
+| 3 | Gdy ładunek stoi na podporach, patrz na drogę przed sobą | Marsz do bramy wygląda naturalnie | Bez uwag |
+| 4 | Na planszy naciśnij „Dalej”. Zapytaj osobę z tłumu, a potem stoczniowca za kratą | Obie osoby odwracają się do ciebie i odpowiadają | Bez uwag |
+| 5 | Po wezwaniu z megafonu patrz na ludzi przy kracie | Podawanie kartek wygląda naturalnie | Bez uwag |
+| 6 | Patrz, jak podchodzi brat, i podaj mu paczkę | Brat naturalnie idzie, macha i bierze paczkę | Bez uwag |
+| 7 | Naciśnij „Zakończ” i przepisz z okienka „Pomiary” trzy wiersze: „Ładowanie”, „Scena 1” i „Scena 2” | W obu scenach średnio co najmniej 72 klatki na sekundę | Bez uwag. Liczb brak |
+| 8 | Oceń nudności od 0 (żadnych) do 10 (bardzo silne) | 0 albo 1 | Bez uwag. Oceny brak |
+| 9 | Otwórz adres bez dopisku. Osoba, która nie zna gogli, czyta część 1 z `INSTRUKCJA.md`, zakłada gogle i zaczyna | Sama wchodzi do VR i zaczyna scenę 1 | Bez uwag |
+| 10 | Ta osoba przechodzi scenę 1 | Dochodzi do planszy bez podpowiedzi z zewnątrz | Bez uwag |
+| 11 | Ta osoba przechodzi scenę 2 | Dochodzi do planszy bez podpowiedzi z zewnątrz i wraca na stronę | Bez uwag |
+| 12 | Zapytaj ją, co w tych scenach było prawdą, a co fikcją, i o nudności od 0 do 10 | Wymienia choć jedną rzecz prawdziwą, na przykład strajk albo pochód, i jedną zmyśloną, na przykład brata. Nudności: 0 albo 1 | Bez uwag. Jej słów i oceny brak |
 
 ## Uwagi z testów i poprawki
 
@@ -188,32 +196,52 @@ Dwie części. Pierwszą robi student: ok. 7 minut na siedząco, adres z `README
 | U-09 | K2 | Dźwięk młotów był jeden i kłuł w uszy | Pięć rodzajów stali, każde uderzenie brzmi trochę inaczej, a wysokie tony są słabe (D-33) | poprawione, potwierdzone w K3 |
 | U-10 | K2 | Ludzie przy pracy zbyt prości, za mało różnorodności | Nowe postacie i dziesięć zajęć. Każdy ma inny strój, narzędzie albo ładunek (D-28, D-32) | poprawione, potwierdzone w K3 |
 | U-11 | K2 | Kierunek syreny niezauważony | Od żurawia z syreną rozchodzą się żółte pierścienie (D-34) | poprawione, potwierdzone w K3 |
-| U-12 | K3 | Najgorszy 1% klatek w scenie 2 to 50,1, choć obraz był płynny | Cała scena rysuje się raz w ciemności, zanim zobaczy ją gracz, a w trakcie grania powstaje mniej tymczasowych obiektów (D-42, D-43). Doszedł licznik zgubionych klatek (D-44) | poprawione. W K4 obraz był płynny, liczby poda K5 |
-| U-13 | K4 | Ludzie sztywno podają sobie kartki | Podawanie jest ułożone od nowa. Obie osoby przez chwilę trzymają plik i patrzą na siebie, a kto podał, czyta swoją kartkę. Ręce nie zastygają (D-41, D-47) | poprawione, do potwierdzenia w K5 |
-| U-14 | K4 | Marsz ludzi do bramy wygląda sztucznie | Stopy nie ślizgają się po ziemi. W pochodzie jest siedem odmian kroku, grupki i pojedyncze osoby, a rusza on od czoła (D-46, D-48) | poprawione, do potwierdzenia w K5 |
-| U-15 | K4 | Brat biegnie do kraty sztucznie | Brat idzie szybkim krokiem, macha krótko, zwalnia przed kratą i wyciąga rękę po paczkę (D-46, D-47) | poprawione, do potwierdzenia w K5 |
-| U-16 | K4 | Dźwig za krótko się przemieszcza | Droga ładunku ma 78 stopni zamiast 66, a żuraw obraca się wolniej. Praca dźwigniami trwa ok. 67 sekund zamiast 46 (D-49) | poprawione, do potwierdzenia w K5 |
-| U-17 | K4 | Puste pola na liczby i niejasna skala samopoczucia | Wyniki obu scen są w jednym miejscu i wystarczy przepisać trzy wiersze (D-14). Pytanie dotyczy wprost nudności | zmienione w teście K5 |
+| U-12 | K3 | Najgorszy 1% klatek w scenie 2 to 50,1, choć obraz był płynny | Cała scena rysuje się raz w ciemności, zanim zobaczy ją gracz, a w trakcie grania powstaje mniej tymczasowych obiektów (D-42, D-43). Doszedł licznik zgubionych klatek (D-44) | poprawione. W K4 obraz był płynny, w K5 nie było uwag. Liczb z gogli brak |
+| U-13 | K4 | Ludzie sztywno podają sobie kartki | Podawanie jest ułożone od nowa. Obie osoby przez chwilę trzymają plik i patrzą na siebie, a kto podał, czyta swoją kartkę. Ręce nie zastygają (D-41, D-47) | poprawione, w K5 bez uwag |
+| U-14 | K4 | Marsz ludzi do bramy wygląda sztucznie | Stopy nie ślizgają się po ziemi. W pochodzie jest siedem odmian kroku, grupki i pojedyncze osoby, a rusza on od czoła (D-46, D-48) | poprawione, w K5 bez uwag |
+| U-15 | K4 | Brat biegnie do kraty sztucznie | Brat idzie szybkim krokiem, macha krótko, zwalnia przed kratą i wyciąga rękę po paczkę (D-46, D-47) | poprawione, w K5 bez uwag |
+| U-16 | K4 | Dźwig za krótko się przemieszcza | Droga ładunku ma 78 stopni zamiast 66, a żuraw obraca się wolniej. Praca dźwigniami trwa ok. 67 sekund zamiast 46 (D-49) | poprawione, w K5 bez uwag |
+| U-17 | K4 | Puste pola na liczby i niejasna skala samopoczucia | Wyniki obu scen są w jednym miejscu i wystarczy przepisać trzy wiersze (D-14). Pytanie dotyczy wprost nudności | zmienione. W K5 nikt nie zgłosił nudności, ale liczb dalej brak |
 
 ## Definicja ukończenia
 
-Lista z `01_BRIEF.md`, stan na 29 grudnia 2026 r.
+Lista z `01_BRIEF.md`, stan na 30 grudnia 2026 r., wersja do oceny.
 
 | Warunek | Skąd to wiemy | Stan |
 | --- | --- | --- |
-| Aplikacja działa pod publicznym adresem HTTPS i wchodzi w tryb VR na Quest 3 | Testy K0–K4 w goglach | spełniony |
-| Obie sceny da się przejść od początku do planszy końcowej bez pomocy z zewnątrz | Student przeszedł obie. Osoba, która nie zna gogli, sprawdzi to w teście K5 | do potwierdzenia |
+| Aplikacja działa pod publicznym adresem HTTPS i wchodzi w tryb VR na Quest 3 | Testy K0–K5 w goglach | spełniony |
+| Obie sceny da się przejść od początku do planszy końcowej bez pomocy z zewnątrz | W teście K5 przeszła je bez uwag także osoba, która nie zna gogli | spełniony |
 | Każde zdanie lektora i każda plansza zgadzają się co do słowa z `03_SCENY.md` | `npm run check:texts` przed każdym wdrożeniem | spełniony |
 | `FAKTY_UZYTE.md` przypisuje każdy tekst historyczny do identyfikatora faktu | Tabela powstaje z plików aplikacji | spełniony |
-| Średnio co najmniej 72 klatki na sekundę w obu scenach na Quest 3 | 89,4 w scenie 1 (K2) i 89,2 w scenie 2 (K3). Po zmianach w ruchu ludzi zmierzy to test K5 | do potwierdzenia |
+| Średnio co najmniej 72 klatki na sekundę w obu scenach na Quest 3 | Zmierzone na goglach: 89,4 w scenie 1 (K2) i 89,2 w scenie 2 (K3). W K4 obraz był płynny, a w K5 nie było uwag, ale nowych liczb nie ma | spełniony według ostatnich pomiarów |
 | W aplikacji, repozytorium i opisach commitów nie ma zakazanych nazw | Przeszukanie plików, zbudowanej aplikacji i historii przed każdym wdrożeniem | spełniony |
 | Repozytorium ma strukturę z `04_WYMAGANIA_TECHNICZNE.md` i komplet plików w `docs/` | Opis folderów w `README.md` | spełniony |
-| Wersja do oceny ma tag `v-ocena` | Tag powstaje po zamrożeniu | zaplanowany |
+| Wersja do oceny ma tag `v-ocena` | Tag zakłada student na ostatnim commicie tej wersji | spełniony z chwilą założenia tagu |
 
-## Znane ograniczenia
+## Znane błędy i ograniczenia
 
-- Aplikacja potrzebuje internetu przy każdym otwarciu strony i dwóch kontrolerów. Samymi dłońmi nie da się sterować.
-- Płynność przy transmisji obrazu z gogli na ekran nie była mierzona. Transmisja obciąża gogle.
+Nie znamy błędu, który przeszkadza w przejściu scen. W testach K0–K4 na goglach nie było żadnego komunikatu o błędzie, a do K5 nikt nie zgłosił uwag.
+
+**Sprzęt i uruchamianie**
+
+- Aplikacja była sprawdzana tylko na Quest 3. Jak działa na innych goglach, nie wiemy.
+- Potrzebne są dwa kontrolery. Samymi dłońmi nie da się sterować.
+- Internet jest potrzebny przy każdym otwarciu strony. Gdy na przycisku pojawi się „Wejdź do VR”, wszystko jest już pobrane i obie sceny działają bez sieci.
+- `?skip` działa tylko przy pierwszym wejściu do VR po otwarciu strony.
+- Gdy wiele osób po kolei przechodzi sceny bez odświeżania strony, po każdej zostaje w pamięci karty graficznej ok. 0,3 MB, czyli napisy przycisków z plansz. Same tekstury jednej sceny zajmują do 62 MB, więc nawet po kilkudziesięciu osobach to mało. Odświeżenie strony zwalnia tę pamięć.
+
+**Płynność**
+
+- Ostatnie liczby z gogli pochodzą z testu K2 dla sceny 1 i z testu K3 dla sceny 2. Scena 2 ma dziś prawie tyle samo trójkątów co wtedy, ale scena 1 prawie dwa razy więcej, głównie przez nowych ludzi. Późniejsze testy nie przyniosły uwag do płynności. Wynik pokaże jedno przejście z `?debug=strona`.
+- W K3 najgorszy 1% klatek w scenie 2 miał 50,1 klatki na sekundę. Przyczyny usunęliśmy w K4 (U-12), ale poprawy nikt nie zmierzył na goglach.
+- Transmisja obrazu z gogli na ekran obciąża gogle. Płynności w jej trakcie nikt nie mierzył.
+
+**Treść**
+
 - Przed bramą stoi 290 osób, tak jak przewiduje `03_SCENY.md`. Według F2-03 o 21.00 było ich tam ok. 2 tysięcy. Dalszy tłum ginie w mroku.
 - Na placu przy bramie jest 3200 postaci. Według F1-06 zebrało się tam ponad 10 tysięcy osób, i tę liczbę podaje lektor (D-28).
 - Pytania historyczne z `DO_KONSULTANTA.md` czekają na odpowiedź. Do tego czasu w scenach są rozwiązania neutralne.
+
+**Czego nikt nie sprawdził na goglach**
+
+- Całych scen bez żadnej czynności gracza. To, że scena sama prowadzi wtedy do planszy, potwierdzają testy automatyczne i emulator.

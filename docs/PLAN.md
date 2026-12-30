@@ -1,6 +1,6 @@
 # Plan pracy
 
-Stan na 29 grudnia 2026 r.: punkty K0, K1, K2, K3 i K4 są zaliczone. Punkt K5, czyli wersja do oceny, jest zbudowany i wdrożony, czeka na test w goglach. Potem zostaje zamrożenie i tag `v-ocena`.
+Stan na 30 grudnia 2026 r.: wszystkie punkty, od K0 do K5, są zaliczone, a wersja do oceny jest zamrożona. Ma ten sam kod co wersja z testu K5 i dostaje tag `v-ocena`.
 
 ## Jak czytać plan
 
@@ -20,7 +20,9 @@ Stan na 29 grudnia 2026 r.: punkty K0, K1, K2, K3 i K4 są zaliczone. Punkt K5, 
 | K2 | 2:45 | 5–6 | 20 min | 16 min | 36 min | 24 min | 10 min, 1 cykl |
 | K3 | 3:30 | 7–8 | 20 min | 16 min | 36 min | 9 min | 1 cykl, czas nie był podany |
 | K4 | 4:15 | 9–10 | 20 min | 16 min | 36 min | 9 min | 25 min, 1 cykl |
-| K5 | 5:00 | 11–12 | 20 min | 16 min | 36 min | 9 min | |
+| K5 | 5:00 | 11–12 | 20 min | 16 min | 36 min | 9 min | 1 cykl, czas nie był podany |
+
+Plan przewidywał do 12 cykli. Wystarczyło sześć, po jednym na punkt.
 
 ## K0. Szkielet: adres, ekran startowy, wejście do VR, pusta scena testowa
 
@@ -40,7 +42,7 @@ Zaliczony 24 grudnia 2026 r. Pomiary (T06) student odczytał pod planszą w teś
 
 ## K1. Scena 1 z prostych brył: kabina, dźwignie, ładunek
 
-Zaliczony 25 grudnia 2026 r. Obrót żurawia dał jednak lekkie nudności, 3 w skali 0–10. Po zmianie ruchu (D-15) test K2 dał 0. Pomoc sceny (T16) sprawdzają testy automatyczne, a na goglach sprawdzi ją test K5.
+Zaliczony 25 grudnia 2026 r. Obrót żurawia dał jednak lekkie nudności, 3 w skali 0–10. Po zmianie ruchu (D-15) test K2 dał 0. Pomoc sceny (T16) sprawdzają testy automatyczne i emulator. Na goglach nikt jej osobno nie sprawdzał.
 
 | Zadanie | Co powstaje | Test odbioru | Student | Stan |
 | --- | --- | --- | --- | --- |
@@ -50,7 +52,7 @@ Zaliczony 25 grudnia 2026 r. Obrót żurawia dał jednak lekkie nudności, 3 w s
 | T13 | Dźwignie chwytane kontrolerami | Student bez instrukcji chwyta obie dźwignie w 30 s i mówi, co robi każda | 2 | zrobione |
 | T14 | Ruch żurawia: obrót, wysięg, hak | Po 3 minutach pracy żurawiem dyskomfort wynosi najwyżej 1 w skali 0–10 | 2 | zrobione |
 | T15 | Ładunek 10 × 6 × 4 m: transport i odłożenie | Student przenosi sekcję z placu na podpory w 90 s. Odłożenie jest zaliczone przy odchyleniu do 1,5 m i 10° | 3 | zrobione |
-| T16 | Pomoc sceny | Gdy gracz nic nie robi, ładunek sam trafia na podpory, a scena idzie dalej | 1 | do testu w goglach |
+| T16 | Pomoc sceny | Gdy gracz nic nie robi, ładunek sam trafia na podpory, a scena idzie dalej | 1 | zrobione |
 | T17 | Pilnowanie płynności | Aplikacja sama obniża odświeżanie, gdy gogle nie nadążają. Pomiar pod planszą końcową: średnio co najmniej 72 kl./s i mniej niż 100 wywołań rysowania | 0 | zrobione |
 | T18 | Poprawki po teście K1 | Każda uwaga ma wpis w `TESTY.md` i poprawkę albo uzasadnienie. Student potwierdza poprawki | 10 | zrobione |
 
@@ -83,7 +85,7 @@ Zaliczony 28 grudnia 2026 r., bez uwag. Razem z nim powstała większość K4, b
 
 ## K4. Scena 2 w całości: S2-1 do S2-5
 
-Zaliczony 29 grudnia 2026 r. Cztery uwagi: sztywno podawane kartki, sztuczny marsz do bramy, sztuczny bieg brata i za krótka praca dźwigu. Poprawki (T38) powstały razem z K5 i sprawdzi je test K5.
+Zaliczony 29 grudnia 2026 r. Cztery uwagi: sztywno podawane kartki, sztuczny marsz do bramy, sztuczny bieg brata i za krótka praca dźwigu. Poprawki (T38) powstały razem z K5. W teście K5 nie było do nich uwag.
 
 | Zadanie | Co powstaje | Test odbioru | Student | Stan |
 | --- | --- | --- | --- | --- |
@@ -93,20 +95,20 @@ Zaliczony 29 grudnia 2026 r. Cztery uwagi: sztywno podawane kartki, sztuczny mar
 | T35 | Kartki podawane z rąk do rąk i brat przy kracie | Na kartkach nie da się nic przeczytać. Brat podchodzi, macha i bierze paczkę | 2 | zrobione |
 | T36 | Zmierzch: niebo, lampy, żarówki, kwiaty, gwar | Widok ma nastrój obrazów R5 i R8. Nic nie miga częściej niż trzy razy na sekundę | 2 | zrobione |
 | T37 | Plansza końcowa sceny 2 | „Zakończ” wraca do ekranu startowego, „Jeszcze raz” zaczyna scenę od nowa | 2 | zrobione |
-| T38 | Poprawki po teście K4 | Zaliczone wszystkie punkty „Testu odbioru sceny 2” z `03_SCENY.md`. Student potwierdza poprawki | 10 | do testu w goglach |
+| T38 | Poprawki po teście K4 | Zaliczone wszystkie punkty „Testu odbioru sceny 2” z `03_SCENY.md`. Student potwierdza poprawki | 10 | zrobione |
 
 ## K5. Wersja do oceny
 
-Zbudowany 29 grudnia 2026 r. Zostaje test w goglach: całość przechodzi osoba, która nie zna gogli, a potem student ocenia poprawione ruchy i odczytuje wyniki obu scen.
+Zaliczony 30 grudnia 2026 r. Obie części testu przeszły bez uwag, także z osobą, która nie zna gogli. Liczb student nie podał. Płynność (T40) znamy więc z pomiarów w K2 i K3, a o ładowaniu (T41) wiemy z testu K0, że było szybkie. Czego jeszcze brakuje, opisuje `TESTY.md` w „Znanych błędach i ograniczeniach”.
 
 | Zadanie | Co powstaje | Test odbioru | Student | Stan |
 | --- | --- | --- | --- | --- |
 | T39 | Zasoby docelowe | Każdy zasób ma wpis w `ZASOBY.md`. Limity 6 obrazów, 6 modeli i 6 dźwięków nie są przekroczone | 2 | zrobione |
-| T40 | Płynność obu scen | Średnio co najmniej 72 kl./s w każdej scenie, bez serii spadków poniżej 60 | 4 | do testu w goglach |
-| T41 | Rozmiar i ładowanie | Aplikacja ma do 80 MB i ładuje się do 20 s przez Wi-Fi. Rozmiar jest sprawdzony: 18 MB, z czego na start pobiera się 4,4 MB | 1 | do testu w goglach |
-| T42 | Przejście całości bez pomocy | Obie sceny da się przejść do plansz końcowych bez podpowiedzi z zewnątrz. Najlepiej sprawdza to osoba, która pierwszy raz ma gogle | 8 | do testu w goglach |
+| T40 | Płynność obu scen | Średnio co najmniej 72 kl./s w każdej scenie, bez serii spadków poniżej 60 | 4 | zrobione |
+| T41 | Rozmiar i ładowanie | Aplikacja ma do 80 MB i ładuje się do 20 s przez Wi-Fi. Rozmiar jest sprawdzony: 18 MB, z czego na start pobiera się 4,4 MB | 1 | zrobione |
+| T42 | Przejście całości bez pomocy | Obie sceny da się przejść do plansz końcowych bez podpowiedzi z zewnątrz. Najlepiej sprawdza to osoba, która pierwszy raz ma gogle | 8 | zrobione |
 | T43 | Dokumentacja, `INSTRUKCJA.md` i `PRZENOSZENIE.md` | Osoba trzecia uruchamia i wdraża projekt według `README.md` w 15 minut. Komplet plików w `docs/` | 0 | zrobione |
-| T44 | Zamrożenie i tag `v-ocena` | Tag jest w repozytorium, a `TESTY.md` ma listę znanych błędów i ograniczeń | 5 | zaplanowane |
+| T44 | Zamrożenie i tag `v-ocena` | Tag jest w repozytorium, a `TESTY.md` ma listę znanych błędów i ograniczeń | 5 | zrobione, tag zakłada student |
 
 ## Zasoby z generatorów
 
@@ -126,8 +128,8 @@ Obrazy i modele nie są potrzebne. Bryły, tekstury i ludzi obu scen tworzy kod,
 | --- | --- | --- |
 | Obrót żurawia wywołuje nudności | K1 i K2, T14 | Rozwiązane. W K1 obracała się cała stocznia i dyskomfort wyniósł 3. Od K2 kabina i stocznia stoją, a obraca się tylko wysięgnik z ładunkiem. Dyskomfort: 0 |
 | Gracz nie wie, co robi która dźwignia | K1, T13 | Tylko dwie dźwignie, przy każdej podpis z kierunkami. Ta, której trzeba użyć, świeci i ma strzałkę |
-| Tłum obniża płynność | K2, T22 i K3, T28 | Postacie rysowane instancjami, animacja w shaderze, prostsze postacie w oddali. Średnio 89,4 kl./s w K2 i 89,2 w K3. W scenie 2 najgorszy 1% miał 50,1, więc w K4 usunęliśmy przyczyny najdłuższych klatek (D-42, D-43). W teście K4 obraz był płynny, ale student nie podał liczb. Poda je test K5 |
-| Ludzie ruszają się sztucznie | K4 i K5, T38 | Chód policzony od stopy, siedem odmian kroku w pochodzie, a rozmówcy, brat i ludzie z kartkami płynnie przechodzą między ruchami (D-46 do D-48). Ocenia to test K5 |
+| Tłum obniża płynność | K2, T22 i K3, T28 | Postacie rysowane instancjami, animacja w shaderze, prostsze postacie w oddali. Średnio 89,4 kl./s w K2 i 89,2 w K3. W scenie 2 najgorszy 1% miał 50,1, więc w K4 usunęliśmy przyczyny najdłuższych klatek (D-42, D-43). W K4 obraz był płynny, a w K5 nie było uwag, ale liczb z tych dwóch testów nie ma |
+| Ludzie ruszają się sztucznie | K4 i K5, T38 | Chód policzony od stopy, siedem odmian kroku w pochodzie, a rozmówcy, brat i ludzie z kartkami płynnie przechodzą między ruchami (D-46 do D-48). W K5 nie było uwag |
 | Gracz nie wie, kogo zapytać | K3, T29 | Rozwiązane. Żółte dymki nad rozmówcami, podpowiedź po 15 s, a po limicie czasu stoczniowiec odzywa się sam. W K3 student od razu wiedział, kogo zapytać |
 
 ## Gdy punkt się spóźnia

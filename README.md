@@ -4,7 +4,7 @@ Aplikacja WebXR na gogle Meta Quest 3. Zwiedzający przez kilka minut jest uczes
 
 **Adres aplikacji: <https://profiteka.github.io/sierpien80-b5.6/>**
 
-Stan: punkt kontrolny K5, ostatni przed wersją do oceny. Obie sceny są gotowe w całości, od pierwszej kwestii lektora do planszy z faktami, i działają na goglach. Wyniki testów są w [docs/TESTY.md](docs/TESTY.md), a plan w [docs/PLAN.md](docs/PLAN.md).
+Stan: wersja do oceny, zamrożona 30 grudnia 2026 r., tag `v-ocena`. Obie sceny są gotowe w całości, od pierwszej kwestii lektora do planszy z faktami. Na goglach przeszła je bez uwag także osoba, która nie zna gogli. Wyniki testów i lista znanych ograniczeń są w [docs/TESTY.md](docs/TESTY.md), a plan w [docs/PLAN.md](docs/PLAN.md).
 
 ## Uruchomienie w goglach
 
